@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as CANNON from 'cannon-es';
 import { CONFIG } from '../config.js';
 import { CharacterAnimator } from './CharacterAnimator.js';
 import { WardrobeManager } from './WardrobeManager.js';
@@ -20,6 +21,7 @@ export class CharacterController {
     this.physics = physics;
     this.debug = debug;
     this.height = height;
+    this.radius = radius;
     this.defaultModelUrl = modelUrl;
 
     this.speed = speed;
@@ -28,12 +30,11 @@ export class CharacterController {
 
     this.group = new THREE.Group();
     this.group.position.copy(position);
-    scene.add(this.group);
+    this.scene.add(this.group);
 
     this.model = null;
     this.loader = new GLTFLoader();
 
-    // Módulos dedicados (Animação e Guarda-Roupa)
     this.animator = new CharacterAnimator(this.loader);
     this.wardrobe = new WardrobeManager(this);
 
@@ -43,16 +44,36 @@ export class CharacterController {
     this.ready = false;
     this.idleTimer = 0;
 
-    this.body = physics.addPlayerBody(radius, height, position);
-    physics.link(this.body, this.group, -height / 2);
-
+    this._initPhysics(position);
     this._setupCollisionDetection();
     this._load(modelUrl, walkAnimationUrl);
   }
 
-  // Getters de compatibilidade para outros scripts que acessem player.actions ou player.mixer
   get actions() { return this.animator.actions; }
   get mixer() { return this.animator.mixer; }
+
+  _initPhysics(position) {
+    if (!this.physics || !this.physics.world) return;
+
+    const radius = this.radius;
+    const height = this.height - radius * 2;
+
+    const sphereShape = new CANNON.Sphere(radius);
+    const cylinderShape = new CANNON.Cylinder(radius, radius, height, 16);
+
+    this.body = new CANNON.Body({
+      mass: 70,
+      fixedRotation: true,
+      linearDamping: 0.9,
+      position: new CANNON.Vec3(position.x, position.y + this.height / 2, position.z),
+    });
+
+    this.body.addShape(sphereShape, new CANNON.Vec3(0, height / 2, 0));
+    this.body.addShape(cylinderShape, new CANNON.Vec3(0, 0, 0));
+    this.body.addShape(sphereShape, new CANNON.Vec3(0, -height / 2, 0));
+
+    this.physics.world.addBody(this.body);
+  }
 
   _setupCollisionDetection() {
     this.body.addEventListener('collide', (event) => {
@@ -61,6 +82,7 @@ export class CharacterController {
       const contact = event.contact;
       const relativeVelocity = contact.getImpactVelocityAlongNormal();
 
+      // Recuo caso caia muito forte no chão
       if (relativeVelocity > 2.0 && this.actions['falling']) {
         const recoilDir = this.velocity.clone().negate().normalize();
         if (recoilDir.lengthSq() < 0.1) {
@@ -161,6 +183,23 @@ export class CharacterController {
     }
   }
 
+  jump() {
+    if (!this.ready || this.wardrobe.isSwapping || this.animator.isStunned) return;
+    
+    // Verificação de chão
+    if (Math.abs(this.body.velocity.y) > 0.5) return;
+
+    this.body.velocity.y = 6.5;
+    
+    if (this.actions['jump']) {
+      this.animator.fadeTo('jump', 0.2);
+      this.animator.isSpecialActionPlaying = true;
+      setTimeout(() => {
+        this.animator.isSpecialActionPlaying = false;
+      }, 800);
+    }
+  }
+
   update(delta) {
     if (!this.ready || this.wardrobe.isSwapping) return;
 
@@ -168,14 +207,41 @@ export class CharacterController {
       this.body.velocity.set(0, 0, 0);
       this.velocity.set(0, 0, 0);
       this.animator.update(delta);
+      this.group.position.set(this.body.position.x, this.body.position.y - this.height / 2, this.body.position.z);
       return;
     }
 
     if (this.isMoving) this.body.wakeUp();
 
+    // ==========================================
+    // 1. DETECÇÃO DE ESCADA / INCLINAÇÃO
+    // ==========================================
+    let isOnSlope = false;
+    if (this.physics && this.physics.world) {
+      this.physics.world.contacts.forEach((contact) => {
+        if (contact.bi === this.body || contact.bj === this.body) {
+          const normal = contact.bi === this.body ? contact.ni.clone().negate() : contact.ni;
+          // Se a normal indica que estamos pisando numa rampa (Y entre 0.1 e 0.95)
+          if (normal.y > 0.1 && normal.y < 0.95) {
+            isOnSlope = true;
+          }
+        }
+      });
+    }
+
     const currentSpeed = this.isRunning ? this.runSpeed : this.baseSpeed;
     this.body.velocity.x = this.velocity.x * currentSpeed;
     this.body.velocity.z = this.velocity.z * currentSpeed;
+
+    // ==========================================
+    // 2. IMPULSO SUAVE DE SUBIDA (Evita o travamento físico)
+    // ==========================================
+    if (this.isMoving && isOnSlope) {
+      this.body.velocity.y = currentSpeed * 0.45;
+    }
+
+    // Move o Mesh Visual colado no Body da Física
+    this.group.position.set(this.body.position.x, this.body.position.y - this.height / 2, this.body.position.z);
 
     if (this.isMoving) {
       const targetRot = Math.atan2(this.velocity.x, this.velocity.z);
@@ -184,9 +250,15 @@ export class CharacterController {
       this.group.rotation.y += diff * Math.min(delta * 12, 1);
     }
 
+    // ==========================================
+    // 3. ANIMAÇÃO DINÂMICA TIPO GTA V
+    // ==========================================
     if (!this.animator.isSpecialActionPlaying) {
       if (this.isMoving) {
-        if (this.isRunning && this.actions['run']) {
+        // Se estiver subindo a rampa e a animação stairs.fbx estiver configurada
+        if (isOnSlope && this.actions['stairs']) {
+          this.animator.fadeTo('stairs', 0.2);
+        } else if (this.isRunning && this.actions['run']) {
           this.animator.fadeTo('run', 0.15);
         } else if (this.actions['walk']) {
           this.animator.fadeTo('walk', 0.15);

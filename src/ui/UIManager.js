@@ -4,7 +4,7 @@ import { MainMenu } from './MainMenu.js';
 import { PauseMenu } from './PauseMenu.js';
 
 export class UIManager {
-  constructor({ player, dragon, moto, dogs, loja, input, orbitCamera, water, ground, dayNight }) {
+  constructor({ player, dragon, moto, dogs, loja, input, orbitCamera, water, ground, dayNight, castle, escada }) {
     this.player = player;
     this.dragon = dragon;
     this.moto = moto;
@@ -15,6 +15,9 @@ export class UIManager {
     this.water = water;
     this.ground = ground;
     this.dayNight = dayNight;
+    
+    this.castle = castle;
+    this.escada = escada;
 
     this.isGameStarted = false;
     this.lastPadTime = 0;
@@ -169,13 +172,55 @@ export class UIManager {
     });
   }
 
+  // =========================================================================
+  // GUI DO MUNDO — Oceano (ondas), Dia/Noite (hora) e Castelo/Escada  [Tecla G]
+  // =========================================================================
   _initWaterGUI() {
-    if (!this.water && !this.ground) return;
-    this.waterGui = new GUI({ title: '🌍 Mundo, Oceano & Clima (Tecla G)' });
-    if (this.water) this.water.attachGUI(this.waterGui, this.dayNight);
-    if (this.ground) this.ground.attachGUI(this.waterGui, null, this.water);
-    this.waterGui.close();
+    if (this.waterGui) return;                 // idempotente
+    if (!this.water && !this.escada) return;
+
+    this.waterGui = new GUI({ title: '🌍 Mundo, Oceano & Castelo (Tecla G)' });
+    this._waterGuiHidden = false;
+
+    // Fica acima de qualquer outra GUI que nasça no mesmo canto (ex.: a do CityGenerator).
+    this.waterGui.domElement.style.zIndex = '1002';
+
+    // Cada seção é isolada: se uma falhar, as outras continuam aparecendo.
+    if (this.water) {
+      if (typeof this.water.attachGUI === 'function') {
+        try {
+          this.water.attachGUI(this.waterGui, this.dayNight); // ondas + hora do dia
+        } catch (err) {
+          console.error('[UIManager] Falha em water.attachGUI():', err);
+        }
+      } else {
+        console.warn('[UIManager] WaterSystem não possui attachGUI(gui, dayNight) — seção de oceano/horário ignorada.');
+      }
+    }
+
+    if (this.escada) {
+      if (typeof this.escada.attachGUI === 'function') {
+        try {
+          this.escada.attachGUI(this.waterGui); // castelo + escada
+        } catch (err) {
+          console.error('[UIManager] Falha em escada.attachGUI():', err);
+        }
+      } else {
+        console.warn('[UIManager] Escada não possui attachGUI(gui) — seção do castelo ignorada.');
+      }
+    }
+
+    this.waterGui.close(); // começa recolhida (clique no título para expandir) — tecla G esconde/mostra
   }
+
+  _toggleWaterGUI() {
+    if (!this.waterGui) return;
+    this._waterGuiHidden = !this._waterGuiHidden;
+    if (this._waterGuiHidden) this.waterGui.hide();
+    else this.waterGui.show();
+  }
+
+  //window.selectCharacter
 
   async _waitForPlayerReady() {
     if (this.player && this.player.ready) return;
@@ -262,8 +307,11 @@ export class UIManager {
     window.addEventListener('keydown', (e) => {
       const key = (e.key || '').toLowerCase();
 
-      if (key === 'g' && this.waterGui) {
-        this.waterGui._hidden ? this.waterGui.show() : this.waterGui.hide();
+      // Tecla G: mostra/esconde a GUI do Mundo (ignora se estiver digitando num campo da GUI)
+      if (key === 'g' && !e.repeat && this.waterGui) {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        this._toggleWaterGUI();
         return;
       }
 
@@ -481,3 +529,5 @@ export class UIManager {
     }
   }
 }
+
+//_initWaterGUI()

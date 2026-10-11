@@ -5,9 +5,8 @@ import { CharacterController } from './player/CharacterController.js';
 import { OrbitCameraRig } from './player/OrbitCameraRig.js';
 import { DayNightCycle } from './world/DayNightCycle.js';
 import { WaterSystem } from './world/WaterSystem.js';
-import { GroundSystem } from './world/GroundSystem.js';
-import { World } from './world/World.js';
-import { Castle } from './world/Castle.js'; 
+import { CityGenerator } from './world/CityGenerator.js';
+import { Castle } from './world/Castle.js';
 import { Escada } from './world/Escada.js';
 import { Animals } from './world/Animals.js';
 import { Collectibles } from './world/Collectibles.js';
@@ -49,68 +48,78 @@ const clock = new THREE.Clock();
 const debug = new DebugHelper(CONFIG.DEBUG);
 const physics = new PhysicsWorld();
 
-// Com landSize = 250 (ilha vai de -125 a +125), o jogador nasce em z = 95 na estrada de pedras
+// Jogador nasce no centro da Praça Central, alto suficiente (Y=5) para cair suave
 const player = new CharacterController({
   scene,
   physics,
   debug,
   modelUrl: CONFIG.ACTIVE_MODEL,
   walkAnimationUrl: CONFIG.WALK_ANIMATION_URL,
-  position: new THREE.Vector3(0, 0, 95), 
+  position: new THREE.Vector3(0, 5, 0),
   radius: CONFIG.PLAYER_RADIUS,
   height: CONFIG.PLAYER_HEIGHT,
   speed: CONFIG.PLAYER_SPEED,
 });
 
-// Passamos um Group isolado (não adicionado ao scene) para o World.js:
-// Isso mantém a física do solo funcionando, mas REMOVE 100% o piso antigo (.glb) da tela!
-const legacyWorldContainer = new THREE.Group();
-const world = new World({ scene: legacyWorldContainer, physics });
-
-// Oceano AAA com Batimetria 3D (Solo = 250, Mar = 600)
+// Oceano AAA com Batimetria 3D
 const water = new WaterSystem({
   scene,
   landSize: 250,
   oceanSize: 600,
-  resolution: 48
+  resolution: 48,
 });
 
-// Novo Sistema de Solo Procedural, Estrada de Pedras, Poças e Grama 3D Otimizada
-const ground = new GroundSystem({
+// ==========================================
+// A NOVA CIDADE: IMPÉRIO DE CINZAS E FOGO
+// ==========================================
+// O CityGenerator agora constrói e gerencia a física internamente.
+// Ele expõe o chão (groundMesh) separado para o Raycaster do CharacterController o enxergar e anular a T-Pose.
+const city = new CityGenerator({
+  scene, // ← IMPORTANTE: a scene principal deve ser enviada aqui!
+  physicsWorld: physics.world,
+  physicsMaterial: physics.defaultMaterial,
+  worldSize: 900,
+  baseHeight: 0,
+  debugGUI: true, // Ativa a janela de edição em tempo real no canto superior direito
+});
+
+// Referência do chão para a UIManager
+const world = { obstacleMeshes: [] };
+const ground = city.groundMesh;
+
+// ==========================================
+const castle = new Castle({
   scene,
-  landSize: 250,
-  waterLevel: -0.15,
-  resolution: 128
+  physics,
+  position: new THREE.Vector3(0, -0.35, -250),
+  rotationYDeg: 0,
+  footprint: 64,
 });
 
-const castle = new Castle({ scene });
+const escada = new Escada({
+  scene,
+  physics,
+  castle,
+});
 
-const escada = new Escada({ 
-  scene, 
-  physics, 
-  position: new THREE.Vector3(0, 0, -35) });
-
-  //
-
-const forestManager = new ForestManager({ scene, physics, obstacleMeshes: world.obstacleMeshes });
-const animals = new Animals({ scene, physics, obstacleMeshes: world.obstacleMeshes });
+const forestManager = new ForestManager({ scene, physics, obstacleMeshes: world.obstacleMeshes, city });
+const animals = new Animals({ scene, physics, obstacleMeshes: world.obstacleMeshes, city });
 const collectibles = new Collectibles({ scene });
 const loja = new Shop(scene);
 
-const dragon = new Dragon({ 
-  scene, 
-  physics, 
-  player, 
+const dragon = new Dragon({
+  scene,
+  physics,
+  player,
   listener,
-  spawnPosition: new THREE.Vector3(0, 45.0, -60) 
+  spawnPosition: new THREE.Vector3(0, 45.0, -10),
 });
-//const escada = new Escada({
 
 const moto = new Motorcycle({
   scene,
   physics,
   player,
-  spawnPosition: new THREE.Vector3(5, 0, 88)
+  spawnPosition: new THREE.Vector3(5, 5, 5),
 });
 
 const dogs = new Dogs({ scene, player });
@@ -120,7 +129,6 @@ const gameModeManager = new GameModeManager({ scene, player });
 const minimap = new Minimap({ player, gameModeManager });
 const input = new Input();
 
-// Gerenciador central de UI, Menus, Atalhos e Controle Xbox
 const ui = new UIManager({
   player,
   dragon,
@@ -131,7 +139,9 @@ const ui = new UIManager({
   orbitCamera,
   water,
   ground,
-  dayNight
+  dayNight,
+  castle,
+  escada,
 });
 
 // ==========================================
@@ -147,7 +157,9 @@ function animate() {
 
   dayNight.update(delta, activePlayerPos);
   water.update(delta, elapsed, activePlayerPos, dayNight);
-  ground.update(delta, elapsed, activePlayerPos, dayNight, moto);
+
+  city.update(delta);
+
   ui.updateGamepad(elapsed, activePlayerPos);
 
   if (ui.isGameStarted && !ui.isPaused) {
@@ -179,7 +191,6 @@ function animate() {
     gameModeManager.update(delta, elapsed);
     minimap.update(orbitCamera.yaw);
 
-    world.update(delta);
     forestManager.update(delta);
     animals.update(delta, elapsed);
 
@@ -187,11 +198,11 @@ function animate() {
       loja.update(activePlayerPos);
     }
 
+    escada.update(delta, elapsed, dayNight);
     orbitCamera.update(activePlayerPos, delta);
   } else if (!ui.isGameStarted) {
     orbitCamera.yaw += 0.15 * delta;
 
-    world.update(delta);
     forestManager.update(delta);
     animals.update(delta, elapsed);
     dragon.update(delta, player, input, orbitCamera.yaw, dogs);
@@ -213,10 +224,9 @@ function animate() {
 }
 
 animate();
-
+//const city = new CityGenerator({
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
-//const dragon = new Dragon({

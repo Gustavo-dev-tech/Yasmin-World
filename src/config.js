@@ -33,31 +33,49 @@ export const PATHS = {
 };
 
 export const CONFIG = {
-  PATHS,
-
-  ACTIVE_MODEL: PATHS.characters.yasmin,
-  WALK_ANIMATION_URL: PATHS.characters.yasminWalk,
-
-  // Biblioteca de Animações Organizada por Categoria
-  ANIMATIONS: {
-    // Locomoção
-    run: './assets/animacoes/locomocao/anim_run.glb',
-    idle_dwarf: './assets/animacoes/locomocao/anim_dwarf.glb',
-    falling: './assets/animacoes/locomocao/anim_falling.glb',
-
-    // Combate
-    boxing: './assets/animacoes/combate/anim_boxing.glb',
-
-    // Interações & Comemorações
-    hiphop: './assets/animacoes/interacoes/anim_hiphop.glb',
-    dance_macarena: './assets/animacoes/interacoes/anim_macarena.glb',
-    victory: './assets/animacoes/interacoes/anim_victory.glb',
-    excited: './assets/animacoes/interacoes/anim_excited.glb',
-    dragonMount: './assets/animacoes/interacoes/montada_dragon.fbx',
-  },
-
-  PLAYER_SPEED: 40.5,
+  DEBUG: true, 
+  
+  ACTIVE_MODEL: './assets/models/personagens/garota.glb',
   PLAYER_RADIUS: 0.48,
   PLAYER_HEIGHT: 1.75,
-  DEBUG: true,
+  PLAYER_SPEED: 90.0,
+
+  // AQUI FOI A CORREÇÃO: Apontando para os arquivos que realmente existem na pasta
+  WALK_ANIMATION_URL: './assets/animacoes/locomocao/anim_run.glb',
+  
+  ANIMATIONS: {
+    idle: './assets/animacoes/locomocao/anim_dwarf.glb',
+    walk: './assets/animacoes/locomocao/anim_run.glb',
+    run: './assets/animacoes/locomocao/anim_run.glb',
+    jump: './assets/animacoes/locomocao/anim_falling.glb', 
+    falling: './assets/animacoes/locomocao/anim_falling.glb',
+    stairs: './assets/animacoes/locomocao/anim_dwarf2.glb',
+  }
 };
+
+
+/* VERSAO ANTIGA FUNCIONAL
+export const CONFIG = {
+  DEBUG: true, 
+  
+  // CORREÇÃO: Apontando para o arquivo real declarado nos PATHS
+  ACTIVE_MODEL: './assets/models/personagens/garota.glb',
+  PLAYER_RADIUS: 0.48,
+  PLAYER_HEIGHT: 1.75,
+  PLAYER_SPEED: 90.0,
+
+  // Sistema de Animações Centralizado
+  WALK_ANIMATION_URL: './assets/animacoes/locomocao/walk.fbx',
+  
+  ANIMATIONS: {
+    idle: './assets/animacoes/locomocao/idle.fbx',
+    walk: './assets/animacoes/locomocao/walk.fbx',
+    run: './assets/animacoes/locomocao/run.fbx',
+    jump: './assets/animacoes/locomocao/jump.fbx',
+    falling: './assets/animacoes/locomocao/falling.fbx',
+    
+    // Animação da escada
+    stairs: './assets/animacoes/locomocao/stairs.fbx',
+  }
+};
+*/

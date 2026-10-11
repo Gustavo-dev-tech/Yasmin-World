@@ -265,3 +265,5 @@ export class CharacterAnimator {
     if (this.mixer) this.mixer.update(delta);
   }
 }
+
+//loadSingleAnimation

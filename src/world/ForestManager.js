@@ -3,10 +3,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { PATHS } from '../config.js';
 
 export class ForestManager {
-  constructor({ scene, physics, obstacleMeshes }) {
+  // ADICIONAMOS "city" AQUI
+  constructor({ scene, physics, obstacleMeshes, city }) {
     this.scene = scene;
     this.physics = physics;
     this.obstacleMeshes = obstacleMeshes;
+    this.city = city; 
     this.loader = new GLTFLoader();
     this.mixers = [];
 
@@ -34,23 +36,21 @@ export class ForestManager {
       const targetHeight = 6.0;
       const baseScale = nativeHeight > 0.1 ? targetHeight / nativeHeight : 0.25;
 
-      // Aléia de árvores ladeando o caminho norte rumo à Escada e ao Castelo
       const parkourPath = [
-        { x: 18, z: -18 },
-        { x: -18, z: -18 },
-        { x: 22, z: -34 },
-        { x: -22, z: -34 },
-        { x: 18, z: -50 },
-        { x: -18, z: -50 },
-        { x: 24, z: -66 },
-        { x: -24, z: -66 },
+        { x: 18, z: -18 }, { x: -18, z: -18 },
+        { x: 22, z: -34 }, { x: -22, z: -34 },
+        { x: 18, z: -50 }, { x: -18, z: -50 },
+        { x: 24, z: -66 }, { x: -24, z: -66 },
       ];
 
       parkourPath.forEach((point, index) => {
         const treeInstance = fullModel.clone(true);
         const randScale = baseScale * (0.9 + Math.random() * 0.2);
 
-        treeInstance.position.set(point.x, 0, point.z);
+        // A MÁGICA: Pega a altura do chão da cidade no ponto X, Z exato!
+        const groundY = this.city ? this.city.getTerrainHeight(point.x, point.z) : 0;
+
+        treeInstance.position.set(point.x, groundY, point.z);
         treeInstance.rotation.y = index % 2 === 0 ? 0 : Math.PI / 2;
         treeInstance.scale.setScalar(randScale);
 
@@ -58,7 +58,6 @@ export class ForestManager {
           if (child.isMesh) {
             child.castShadow = true;
             child.receiveShadow = false;
-
             const oldMat = child.material;
             const matName = (oldMat?.name || child.name || '').toLowerCase();
             const isTrunk = matName.includes('trunk') || matName.includes('wood') || matName.includes('bark');
@@ -72,14 +71,14 @@ export class ForestManager {
               transparent: true,
               alphaTest: 0.4,
             });
-
             child.material.needsUpdate = true;
           }
         });
 
         this.scene.add(treeInstance);
 
-        this.physics.addStaticCylinder(0.8, targetHeight, new THREE.Vector3(point.x, targetHeight / 2, point.z));
+        // A colisão agora também respeita a altura da cidade
+        this.physics.addStaticCylinder(0.8, targetHeight, new THREE.Vector3(point.x, groundY + targetHeight / 2, point.z));
         this.obstacleMeshes.push(treeInstance);
 
         if (gltf.animations && gltf.animations.length > 0) {
@@ -91,7 +90,7 @@ export class ForestManager {
         }
       });
 
-      console.log('[ForestManager] Árvores carregadas com sucesso!');
+      console.log('[ForestManager] Árvores plantadas e alinhadas ao terreno!');
     } catch (err) {
       console.error('[ForestManager] Erro ao carregar árvores:', err);
     }
