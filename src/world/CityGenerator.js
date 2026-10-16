@@ -1,10 +1,6 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 
-/**
- * Biblioteca GLSL compartilhada (hash / value-noise / fbm) injetada em todos os
- * materiais procedurais desta classe.
- */
 const NOISE_GLSL = `
   float cityHash12(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -33,50 +29,121 @@ const NOISE_GLSL = `
   }
 `;
 
-/**
- * CityGenerator
- * =============================================================================
- * Gerador procedural da Ilha de Nova Dracônia ('Império de Cinzas e Fogo').
- *
- * REGRA DE OURO DESTA VERSÃO — EDIÇÃO EM TEMPO REAL 100% NÃO-DESTRUTIVA
- * ---------------------------------------------------------------------
- * Tudo (geometrias, materiais, InstancedMesh, corpos Cannon) é criado UMA
- * ÚNICA VEZ em `_constructWorld()` / `_buildPhysics()`. Depois disso o
- * lil-gui (ou `setParameters()`) só atualiza DADOS dentro dos objetos que já
- * existem:
- *
- *   baseHeight / plazaRadius / roadOffset
- *     ├─ ground:   atributo `position` (Y) do groundMesh  + normais + bounds
- *     ├─ asfalto:  buffers `position` dos ribbons (curva Catmull-Rom reavaliada)
- *     ├─ prédios, calçadas, meios-fios, postes, clutter:  `instanceMatrix`
- *     ├─ neons, armazéns, píer, oceano:  `.position` / `.scale` dos Mesh
- *     ├─ proxies de colisão:  `.position` dos Mesh invisíveis
- *     └─ física:  `.position` dos CANNON.Body já existentes (nunca recriados)
- *
- * NUNCA são chamados: geometry.dispose(), material.dispose(), group.remove(),
- * nem recriados InstancedMesh/BufferGeometry/CANNON.Body após o construtor.
- * Os buffers mantêm exatamente o mesmo tamanho (só `needsUpdate = true`), então
- * o WebGL jamais precisa realocar/destruir nada com o frame em andamento.
- * As mudanças da GUI são apenas marcadas (`_dirty`) e aplicadas no início de
- * `update()`, ou seja, num ponto bem definido do frame, antes do render.
- *
- * OUTRAS GARANTIAS MANTIDAS
- *  - `this.groundMesh` é um Mesh independente, filho direto da cena (raycast).
- *  - Piso físico = UMA CANNON.Box plana gigante (sem Trimesh/Heightfield).
- *  - Asfalto com polygonOffset(-4) + renderOrder = 1 (anti z-fighting).
- *  - Todo visual da cidade vive em `this.group` (agora adicionado à cena pelo
- *    próprio construtor — antes ninguém fazia `scene.add(city.group)`, e por
- *    isso prédios, calçadas, neons e asfalto "sumiam").
- *
- * Uso (main.js — nenhuma mudança necessária):
- *   const city = new CityGenerator({
- *     scene, physicsWorld: physics.world, physicsMaterial: physics.defaultMaterial,
- *     worldSize: 900, baseHeight: 0, debugGUI: true,
- *   });
- *   // loop: city.update(delta);
- *   // programático: city.setParameters({ baseHeight: 2, plazaRadius: 150, roadOffset: 0.15 });
- * =============================================================================
- */
+const _tmpBoxA = new THREE.Box3();
+const _tmpM4 = new THREE.Matrix4();
+const _r1 = (v) => Math.round(v * 10) / 10;
+const _r2 = (v) => Math.round(v * 100) / 100;
+
+class CityEditable {
+  constructor(city, kind, label, ox, oz, customId = null) {
+    this.city = city;
+    this.kind = kind;
+    this.label = label;
+    this.ox = ox;
+    this.oz = oz;
+    this.id = customId || `${kind}@${ox.toFixed(1)},${oz.toFixed(1)}`;
+    this.x = ox;
+    this.z = oz;
+    this.rot = 0;
+    this.scale = 1;
+    this.hidden = false;
+    this.modified = false;
+    this.canTransform = true;
+    this.clonedFrom = null;
+    this._undoRemoved = false;
+    this.members = [];
+    this.objects = [];
+  }
+
+  get baseRy() {
+    if (this.members.length) return this.members[0].ry;
+    if (this.objects.length) return this.objects[0].ry0;
+    return 0;
+  }
+
+  get rotDeg() {
+    const d = THREE.MathUtils.radToDeg(this.baseRy + this.rot);
+    return ((d + 180) % 360 + 360) % 360 - 180;
+  }
+
+  isModified() { return !this._undoRemoved && (this.modified || !!this.clonedFrom); }
+
+  _recompute() {
+    this.modified = !!this.clonedFrom
+      || this.hidden
+      || Math.abs(this.x - this.ox) > 1e-4
+      || Math.abs(this.z - this.oz) > 1e-4
+      || Math.abs(this.rot) > 1e-6
+      || Math.abs(this.scale - 1) > 1e-6;
+  }
+
+  setTransform({ x, z, rotDeg, scale } = {}, refresh = true) {
+    if (x !== undefined) this.x = x;
+    if (z !== undefined) this.z = z;
+    if (rotDeg !== undefined) this.rot = THREE.MathUtils.degToRad(rotDeg) - this.baseRy;
+    if (scale !== undefined) this.scale = Math.max(0.05, scale);
+    this._recompute();
+    if (refresh) this.city._refreshEditable(this);
+  }
+
+  setHidden(hidden, refresh = true) {
+    this.hidden = !!hidden;
+    this._recompute();
+    if (refresh) this.city._refreshEditable(this);
+  }
+
+  reset() {
+    this.x = this.ox;
+    this.z = this.oz;
+    this.rot = 0;
+    this.scale = 1;
+    this.hidden = false;
+    this._recompute();
+    this.city._refreshEditable(this);
+  }
+
+  toOverride() {
+    if (this._undoRemoved || !this.isModified()) return null;
+    const o = this.clonedFrom
+      ? { op: 'clone', sourceId: this.clonedFrom, id: this.id, x: _r1(this.x), z: _r1(this.z) }
+      : { id: this.id };
+
+    if (!this.clonedFrom && (Math.abs(this.x - this.ox) > 0.04 || Math.abs(this.z - this.oz) > 0.04)) {
+      o.x = _r1(this.x);
+      o.z = _r1(this.z);
+    }
+    if (Math.abs(this.rot) > 1e-4) o.rotDeg = _r1(this.rotDeg);
+    if (Math.abs(this.scale - 1) > 1e-4) o.scale = _r2(this.scale);
+    if (this.hidden) o.hidden = true;
+    return o;
+  }
+
+  getBounds(out) {
+    out.makeEmpty();
+    if (this.hidden) return out;
+    for (const r of this.members) {
+      const geo = r.mesh.geometry;
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      r.mesh.getMatrixAt(r.i, _tmpM4);
+      out.union(_tmpBoxA.copy(geo.boundingBox).applyMatrix4(_tmpM4));
+    }
+    for (const o of this.objects) {
+      o.obj.updateMatrixWorld(true);
+      out.union(_tmpBoxA.setFromObject(o.obj));
+    }
+    return out;
+  }
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export class CityGenerator {
   constructor({
     scene,
@@ -84,43 +151,55 @@ export class CityGenerator {
     physicsMaterial = null,
     worldSize = 900,
     groundSegments = 180,
+    seed = 20240611,
     baseHeight = 0,
     plazaRadius = 130,
-    roadOffset = 0.3, // > topo da calçada (0.22): o asfalto flutua visivelmente acima dela
     debugGUI = false,
   } = {}) {
     this.scene = scene;
     this.physicsWorld = physicsWorld;
     this.physicsMaterial = physicsMaterial;
     this.worldSize = worldSize;
+    this.baseWorldSize = worldSize;
+    this.worldScale = 1;
+    this.onWorldSizeChange = null;
+    this.seed = seed;
+    this._rng = mulberry32(seed);
     this.groundSegments = groundSegments;
 
-    // ---- Parâmetros editáveis em tempo real (GUI) ----
-    this.baseHeight = baseHeight;   // "botão mestre": nível Y da cidade
-    this.plazaRadius = plazaRadius; // raio do platô plano da Praça Central
-    this.roadOffset = roadOffset;   // elevação do asfalto sobre o terreno (anti z-fighting)
-    this.roadOffsetBoost = 1;       // multiplicador de teste (GUI: "Offset x10") para enxergar a mudança
+    this.baseHeight = baseHeight;
+    this.plazaRadius = plazaRadius;
 
     this.group = new THREE.Group();
     this.group.name = 'NovaDraconiaCity';
 
-    this.groundMesh = null; // filho direto da cena (fora de this.group)
+    this.groundMesh = null;
     this.oceanMesh = null;
 
-    /** Proxies Box invisíveis (inclui this.groundMesh) — para inspeção/raycast externos. */
     this.collisionMeshes = [];
-    this._physicsBodies = []; // corpos Cannon criados no construtor (nunca recriados)
-    this._proxyBodyPairs = []; // { mesh, body } — para mover o body quando o proxy move
+    this._physicsBodies = [];
+    this._proxyBodyPairs = [];
     this._floorBody = null;
 
-    // ---- Registros que permitem re-posicionar tudo sem recriar nada ----
-    this._instRecords = [];   // transformações de instâncias (InstancedMesh)
-    this._objRecords = [];    // Mesh avulsos ancorados no terreno
+    this._instRecords = [];
+    this._objRecords = [];
     this._pierParts = [];
     this._pierDeckProxy = null;
-    this._roadCurves = [];
 
-    // Uniforms compartilhados por referência (alterar .value atualiza o shader vivo)
+    this.roadSystem = null;
+    this.terrainRevision = 0;
+    this._populated = false;
+
+    this.editables = [];
+    this._editableById = new Map();
+    this._editableByInstance = new Map();
+    this._pickMeshes = [];
+    this._pickObjects = [];
+    this._bodiedMeshes = new Set();
+    this._collidableInstancedMeshes = new Set();
+    this._structuralOps = [];
+    this._cloneSeq = 1;
+
     this._groundUniforms = {
       uTime: { value: 0 },
       uPlazaRadius: { value: this.plazaRadius },
@@ -137,7 +216,6 @@ export class CityGenerator {
     this._lampBaseColors = [];
     this._lampDefective = [];
 
-    // Temporários reutilizados (zero alocação no loop)
     this._dummy = new THREE.Object3D();
     this._tmpMat = new THREE.Matrix4();
     this._tmpPos = new THREE.Vector3();
@@ -147,17 +225,13 @@ export class CityGenerator {
 
     this._constructWorld();
     if (this.scene) {
-      this.scene.add(this.group);       // CORREÇÃO: sem isto nada de this.group era renderizado
+      this.scene.add(this.group);
       if (this.groundMesh) this.scene.add(this.groundMesh);
     }
-    this._buildPhysics();
+    this._buildFloorPhysics();
 
     if (debugGUI) this._initDebugGUI();
   }
-
-  // ===========================================================================
-  // CONSTRUÇÃO (executa uma única vez)
-  // ===========================================================================
 
   _constructWorld() {
     if (this._built) return;
@@ -165,80 +239,89 @@ export class CityGenerator {
 
     this._buildGround();
     this._buildOcean();
-
-    const crossRoad = this._buildRoadRibbon(
-      [[-this.worldSize * 0.42, 0], [-40, 0], [40, 0], [this.worldSize * 0.42, 0]], 16
-    );
-    const northRoad = this._buildRoadRibbon(
-      [[0, 40], [30, 70], [65, 105], [95, 142], [92, 182]], 14
-    );
-    const southRoad = this._buildRoadRibbon(
-      [[0, -40], [-18, -95], [8, -165], [-12, -235], [6, -300]], 14
-    );
-
-    this._roadCurves = [crossRoad, northRoad, southRoad];
-    this._roadCurves.forEach((r) => this.group.add(r.mesh));
-
-    this._buildPlazaBlocksAndBuildings();
-    this._buildStreetLamps(this._roadCurves);
-    this._buildPier();
-    this._buildWarehouses();
-    this._buildUrbanClutter(this._roadCurves);
   }
 
-  // ===========================================================================
-  // EDIÇÃO EM TEMPO REAL — API PÚBLICA (não-destrutiva)
-  // ===========================================================================
+  populate(roadSystem = this.roadSystem) {
+    if (this._populated) return;
+    this._populated = true;
+    if (roadSystem) this.roadSystem = roadSystem;
 
-  /**
-   * Altera parâmetros da cidade. A aplicação é adiada para o início do próximo
-   * `update()` (vários sliders no mesmo frame viram UMA única atualização).
-   */
-  setParameters({ baseHeight, plazaRadius, roadOffset, roadOffsetBoost } = {}) {
+    this._buildPlazaBlocksAndBuildings();
+    this._buildStreetLamps();
+    this._buildPier();
+    this._buildWarehouses();
+    this._buildUrbanClutter();
+    this._buildPhysicsProxies();
+  }
+
+  _roadHit(x, z, margin = 0) {
+    return !!(this.roadSystem && this.roadSystem.isPointOnRoad(x, z, margin));
+  }
+
+  _rectHitsRoad(cx, cz, hx, hz, margin = 0, step = 4) {
+    if (!this.roadSystem) return false;
+    const nx = Math.max(1, Math.ceil((hx * 2) / step));
+    const nz = Math.max(1, Math.ceil((hz * 2) / step));
+    for (let i = 0; i <= nx; i++) {
+      const x = cx - hx + (2 * hx * i) / nx;
+      for (let j = 0; j <= nz; j++) {
+        const z = cz - hz + (2 * hz * j) / nz;
+        if (this.roadSystem.isPointOnRoad(x, z, margin)) return true;
+      }
+    }
+    return false;
+  }
+
+  setParameters({ baseHeight, plazaRadius, worldSize } = {}) {
     if (baseHeight !== undefined) this.baseHeight = baseHeight;
     if (plazaRadius !== undefined) this.plazaRadius = Math.max(20, plazaRadius);
-    if (roadOffset !== undefined) this.roadOffset = roadOffset;
-    if (roadOffsetBoost !== undefined) this.roadOffsetBoost = roadOffsetBoost;
+    if (worldSize !== undefined) this.worldSize = THREE.MathUtils.clamp(worldSize, 200, 6000);
     this._dirty = true;
   }
 
-  /**
-   * Compatibilidade: antes destruía e recriava tudo. Agora é só um alias
-   * NÃO-destrutivo que reaplica os parâmetros sobre os objetos existentes.
-   * (`worldSize` não é mais alterável em tempo real — exigiria novos buffers.)
-   */
   rebuild(overrides = {}) {
     this.setParameters(overrides);
     this._applyParameters();
   }
 
-  /** Reaplica TODOS os parâmetros sobre os recursos já existentes. */
   _applyParameters() {
     this._dirty = false;
 
-    // 1) Shader do chão (blend da praça / costa / sul seguem plazaRadius)
     this._groundUniforms.uPlazaRadius.value = this.plazaRadius;
 
-    // 2) Malha do chão: apenas atributo Y existente + normais + bounds
+    const scale = this.worldSize / this.baseWorldSize;
+    let sizeChanged = false;
+    if (Math.abs(scale - this.worldScale) > 1e-6) {
+      this.worldScale = scale;
+      this.groundMesh.scale.set(scale, 1, scale);
+      if (this.oceanMesh) this.oceanMesh.scale.set(scale, 1, scale);
+      this._resizeFloorPhysics();
+      sizeChanged = true;
+    }
+
     this._writeGroundHeights();
+    this.terrainRevision++;
 
-    // 3) Asfalto: reavalia CatmullRom e reescreve os buffers existentes
-    for (const road of this._roadCurves) this._writeRoadRibbon(road);
-
-    // 4) Instâncias (prédios, calçadas, postes, clutter...) e Mesh avulsos
     this._applyInstanceTransforms();
     this._applyObjectTransforms();
     this._updatePier();
     if (this.oceanMesh) this.oceanMesh.position.y = this.baseHeight - 0.4;
 
-    // 5) Proxies de colisão e corpos Cannon (só .position)
     this._syncInstancedProxies();
     this._syncPhysics();
+
+    if (sizeChanged && this.onWorldSizeChange) this.onWorldSizeChange(this.worldSize);
   }
 
-  // ===========================================================================
-  // RELEVO
-  // ===========================================================================
+  _resizeFloorPhysics() {
+    if (!this._floorBody) return;
+    const shape = this._floorBody.shapes[0];
+    shape.halfExtents.set(this.worldSize / 2, this._floorHalfY, this.worldSize / 2);
+    shape.updateConvexPolyhedronRepresentation();
+    shape.updateBoundingSphereRadius();
+    this._floorBody.updateBoundingRadius();
+    this._floorBody.aabbNeedsUpdate = true;
+  }
 
   _cheapNoise(x, z) {
     return (
@@ -248,12 +331,6 @@ export class CityGenerator {
     );
   }
 
-  /**
-   * Altura do terreno em (x,z). A Praça Central é SEMPRE perfeitamente plana
-   * em `this.baseHeight` (piso físico infalível + raycast confiável). Fora
-   * dela, desce suavemente rumo à costa/cais (leste) e fica irregular rumo à
-   * Rota da Fortaleza (sul) — tudo relativo a `this.baseHeight`.
-   */
   getTerrainHeight(x, z) {
     const base = this.baseHeight;
     const plazaRadius = this.plazaRadius;
@@ -261,7 +338,7 @@ export class CityGenerator {
     const distCenter = Math.hypot(x, z);
     const plazaBlend = 1 - THREE.MathUtils.smoothstep(distCenter, plazaRadius * 0.6, plazaRadius);
 
-    const coastZ = 85 + x * 0.22; // geografia da costa — não depende de baseHeight
+    const coastZ = 85 + x * 0.22;
     const coastBlend = THREE.MathUtils.smoothstep(z, coastZ - 10, coastZ + 40);
 
     const southFactor = THREE.MathUtils.smoothstep(-z, plazaRadius * 0.5, 420);
@@ -275,29 +352,54 @@ export class CityGenerator {
     return h;
   }
 
-  _randomRange(min, max) {
-    return min + Math.random() * (max - min);
+  _rand() { return this._rng(); }
+
+  _reseed(a, b = 0) {
+    this._rng = mulberry32((this.seed ^ Math.imul(a + 1, 73856093) ^ Math.imul(b + 1, 19349663)) >>> 0);
   }
 
-  // ===========================================================================
-  // REGISTROS DE TRANSFORMAÇÃO (a espinha dorsal da edição não-destrutiva)
-  // ===========================================================================
+  _randomRange(min, max) {
+    return min + this._rand() * (max - min);
+  }
 
-  /**
-   * Registra a transformação de UMA instância e já a escreve na matriz.
-   * Y final = getTerrainHeight(ax, az) + rel  → recalculável a qualquer momento.
-   */
-  _place(mesh, i, { x, z, ax = x, az = z, rel, ry = 0, sx = 1, sy = 1, sz = 1 }) {
-    const rec = { mesh, i, x, z, ax, az, rel, ry, sx, sy, sz };
+  _newEditable(kind, label, ox, oz, customId = null) {
+    const g = new CityEditable(this, kind, label, ox, oz, customId);
+    this.editables.push(g);
+    this._editableById.set(g.id, g);
+    return g;
+  }
+
+  _registerPick(...meshes) { for (const m of meshes) this._pickMeshes.push(m); }
+
+  _place(mesh, i, { x, z, ax = x, az = z, rel, ry = 0, sx = 1, sy = 1, sz = 1 }, group = null) {
+    const rec = { mesh, i, x, z, ax, az, rel, ry, sx, sy, sz, group };
     this._instRecords.push(rec);
+    if (group) {
+      group.members.push(rec);
+      this._editableByInstance.set(`${mesh.uuid}:${i}`, group);
+    }
     this._writeRecord(rec);
+    return rec;
   }
 
   _writeRecord(r) {
-    const d = this._dummy;
-    d.position.set(r.x, this.getTerrainHeight(r.ax, r.az) + r.rel, r.z);
-    d.rotation.set(0, r.ry, 0);
-    d.scale.set(r.sx, r.sy, r.sz);
+    const d = this._dummy, g = r.group;
+    if (g && g.modified) {
+      const ox = r.x - g.ox, oz = r.z - g.oz;
+      const c = Math.cos(g.rot), sn = Math.sin(g.rot);
+      d.position.set(
+        g.x + (ox * c + oz * sn) * g.scale,
+        this.getTerrainHeight(g.x, g.z) + r.rel * g.scale,
+        g.z + (-ox * sn + oz * c) * g.scale
+      );
+      d.rotation.set(0, r.ry + g.rot, 0);
+      if (g.hidden) d.scale.set(0, 0, 0);
+      else d.scale.set(r.sx * g.scale, r.sy * g.scale, r.sz * g.scale);
+    } else {
+      d.position.set(r.x, this.getTerrainHeight(r.ax, r.az) + r.rel, r.z);
+      d.rotation.set(0, r.ry, 0);
+      d.scale.set(r.sx, r.sy, r.sz);
+    }
     d.updateMatrix();
     r.mesh.setMatrixAt(r.i, d.matrix);
   }
@@ -310,31 +412,298 @@ export class CityGenerator {
     }
     for (const m of touched) {
       m.instanceMatrix.needsUpdate = true;
-      // Bounds do InstancedMesh (r153+) — evita culling/raycast com esfera velha.
       if (typeof m.computeBoundingSphere === 'function') m.computeBoundingSphere();
     }
   }
 
-  /** Mesh avulsos ancorados ao terreno (neons, armazéns...). */
-  _trackObject(obj, ax, az, rel) {
-    this._objRecords.push({ obj, ax, az, rel });
+  _trackObject(obj, ax, az, rel, group = null) {
+    const rec = {
+      obj, ax, az, rel, group,
+      px: obj.position.x, pz: obj.position.z, ry0: obj.rotation.y,
+      sx0: obj.scale.x, sy0: obj.scale.y, sz0: obj.scale.z,
+    };
+    this._objRecords.push(rec);
+    if (group) {
+      group.objects.push(rec);
+      obj.userData.editable = group;
+      this._pickObjects.push(obj);
+    }
+    return rec;
   }
 
-  _applyObjectTransforms() {
-    for (const r of this._objRecords) {
-      r.obj.position.y = this.getTerrainHeight(r.ax, r.az) + r.rel;
+  _writeObjectRecord(r) {
+    const o = r.obj, g = r.group;
+    if (g && g.modified) {
+      const ox = r.px - g.ox, oz = r.pz - g.oz;
+      const c = Math.cos(g.rot), sn = Math.sin(g.rot);
+      o.position.set(
+        g.x + (ox * c + oz * sn) * g.scale,
+        this.getTerrainHeight(g.x, g.z) + r.rel * g.scale,
+        g.z + (-ox * sn + oz * c) * g.scale
+      );
+      o.rotation.y = r.ry0 + g.rot;
+      o.scale.set(r.sx0 * g.scale, r.sy0 * g.scale, r.sz0 * g.scale);
+      o.visible = !g.hidden;
+      o.userData.editorHidden = g.hidden;
+    } else {
+      o.position.set(r.px, this.getTerrainHeight(r.ax, r.az) + r.rel, r.pz);
+      o.rotation.y = r.ry0;
+      o.scale.set(r.sx0, r.sy0, r.sz0);
+      o.visible = true;
+      o.userData.editorHidden = false;
     }
   }
 
-  // ===========================================================================
-  // FÍSICA (Cannon-es) — criada uma vez; depois só se move .position
-  // ===========================================================================
+  _applyObjectTransforms() {
+    for (const r of this._objRecords) this._writeObjectRecord(r);
+  }
 
-  /**
-   * Piso infalível: UMA caixa plana cobrindo o mundo inteiro em `baseHeight`
-   * mais um Box por proxy simplificado (prédios, píer, caixotes, barricadas).
-   */
-  _buildPhysics() {
+  _refreshEditable(g) {
+    const touched = new Set();
+    for (const r of g.members) { this._writeRecord(r); touched.add(r.mesh); }
+    for (const o of g.objects) this._writeObjectRecord(o);
+    for (const m of touched) {
+      m.instanceMatrix.needsUpdate = true;
+      if (typeof m.computeBoundingSphere === 'function') m.computeBoundingSphere();
+    }
+    this._syncInstancedProxies();
+    this._syncPhysics();
+  }
+
+  cloneEditable(sourceGroup, targetX, targetZ, customId = null) {
+    if (!sourceGroup) return null;
+    const id = customId || `${sourceGroup.id}#clone${this._cloneSeq++}`;
+    const cloneGroup = this._newEditable(sourceGroup.kind, `${sourceGroup.label} (cópia)`, sourceGroup.ox, sourceGroup.oz, id);
+    cloneGroup.clonedFrom = sourceGroup.id;
+    cloneGroup.x = targetX;
+    cloneGroup.z = targetZ;
+    cloneGroup.rot = sourceGroup.rot;
+    cloneGroup.scale = sourceGroup.scale;
+    cloneGroup.modified = true;
+
+    for (const r of sourceGroup.members) {
+      const mesh = r.mesh;
+      const maxCap = mesh.instanceMatrix.count;
+      if (mesh.count >= maxCap) continue;
+      const newIdx = mesh.count++;
+      if (mesh.instanceColor) {
+        mesh.getColorAt(r.i, this._tmpColor);
+        mesh.setColorAt(newIdx, this._tmpColor);
+        mesh.instanceColor.needsUpdate = true;
+      }
+      if (mesh === this.lampLightMesh) {
+        this._lampBaseColors[newIdx] = (this._lampBaseColors[r.i] || new THREE.Color(0xffb066)).clone();
+        this._lampDefective[newIdx] = !!this._lampDefective[r.i];
+      }
+
+      this._place(mesh, newIdx, {
+        x: r.x, z: r.z, ax: r.ax, az: r.az, rel: r.rel,
+        ry: r.ry, sx: r.sx, sy: r.sy, sz: r.sz,
+      }, cloneGroup);
+
+      if (this._collidableInstancedMeshes.has(mesh)) {
+        this._pushSingleInstancedProxy(mesh, newIdx, 'ClonedCollisionProxy');
+      }
+    }
+
+    for (const o of sourceGroup.objects) {
+      const clonedMesh = o.obj.clone();
+      if (o.obj.name === 'BaseNeon') {
+        clonedMesh.material = o.obj.material.clone();
+        this._neonLights.push({
+          mesh: clonedMesh,
+          baseIntensity: 1.4,
+          phase: this._rand() * Math.PI * 2,
+          defective: false,
+        });
+      }
+      this.group.add(clonedMesh);
+      this._trackObject(clonedMesh, o.ax, o.az, o.rel, cloneGroup);
+      if (o.obj.name === 'Warehouse') {
+        this.collisionMeshes.push(clonedMesh);
+      }
+    }
+
+    this._buildPhysicsProxies();
+    this._refreshEditable(cloneGroup);
+    return cloneGroup;
+  }
+
+  splitEditable(group, recordOp = true) {
+    if (!group) return { parts: [], undo: null };
+    const totalParts = group.members.length + group.objects.length;
+    if (totalParts <= 1) return { parts: [group], undo: null };
+
+    // Salva estado completo antes do split para permitir Ctrl+Z
+    const preGroup = {
+      ox: group.ox, oz: group.oz, x: group.x, z: group.z, rot: group.rot, scale: group.scale,
+      members: group.members.map((r) => ({ rec: r, x: r.x, z: r.z, ax: r.ax, az: r.az, rel: r.rel, ry: r.ry, sx: r.sx, sy: r.sy, sz: r.sz })),
+      objects: group.objects.map((o) => ({ rec: o, px: o.px, pz: o.pz, ax: o.ax, az: o.az, rel: o.rel, ry0: o.ry0, sx0: o.sx0, sy0: o.sy0, sz0: o.sz0 })),
+    };
+
+    const c = Math.cos(group.rot), sn = Math.sin(group.rot);
+    const s = group.scale;
+    const result = [group];
+    const createdSubs = [];
+    let subIdx = 1;
+
+    if (group.members.length > 0) {
+      const mainR = group.members[0];
+      const ox = mainR.x - group.ox, oz = mainR.z - group.oz;
+      const wx = group.x + (ox * c + oz * sn) * s;
+      const wz = group.z + (-ox * sn + oz * c) * s;
+
+      const extraMembers = group.members.slice(1);
+      group.members.length = 1;
+
+      mainR.x = wx; mainR.z = wz; mainR.ax = wx; mainR.az = wz;
+      mainR.rel *= s;
+      mainR.ry += group.rot;
+      mainR.sx *= s; mainR.sy *= s; mainR.sz *= s;
+
+      group.ox = wx; group.oz = wz; group.x = wx; group.z = wz;
+      group.rot = 0; group.scale = 1;
+      group._recompute();
+
+      for (const r of extraMembers) {
+        const rox = r.x - preGroup.ox, roz = r.z - preGroup.oz;
+        const rwx = preGroup.x + (rox * c + roz * sn) * s;
+        const rwz = preGroup.z + (-rox * sn + roz * c) * s;
+        const subId = `${group.id}#part${subIdx++}`;
+        const subGroup = this._newEditable(`${group.kind}_parte`, `${group.label} — Parte ${subIdx - 1}`, rwx, rwz, subId);
+
+        r.x = rwx; r.z = rwz; r.ax = rwx; r.az = rwz;
+        r.rel *= s;
+        r.ry += preGroup.rot;
+        r.sx *= s; r.sy *= s; r.sz *= s;
+        r.group = subGroup;
+
+        subGroup.members.push(r);
+        this._editableByInstance.set(`${r.mesh.uuid}:${r.i}`, subGroup);
+        this._refreshEditable(subGroup);
+        result.push(subGroup);
+        createdSubs.push(subGroup);
+      }
+    }
+
+    if (group.objects.length > 0) {
+      const extraObjects = group.objects.slice();
+      group.objects.length = 0;
+
+      for (const o of extraObjects) {
+        const oox = o.px - preGroup.ox, ooz = o.pz - preGroup.oz;
+        const owx = preGroup.x + (oox * c + ooz * sn) * s;
+        const owz = preGroup.z + (-oox * sn + ooz * c) * s;
+        const subId = `${group.id}#part${subIdx++}`;
+        const subGroup = this._newEditable(`${group.kind}_neon`, `${group.label} — Neon`, owx, owz, subId);
+
+        o.px = owx; o.pz = owz; o.ax = owx; o.az = owz;
+        o.rel *= s;
+        o.ry0 += preGroup.rot;
+        o.sx0 *= s; o.sy0 *= s; o.sz0 *= s;
+        o.group = subGroup;
+        o.obj.userData.editable = subGroup;
+
+        subGroup.objects.push(o);
+        this._refreshEditable(subGroup);
+        result.push(subGroup);
+        createdSubs.push(subGroup);
+      }
+    }
+
+    this._refreshEditable(group);
+    const opRecord = { op: 'split', id: group.id };
+    if (recordOp) this._structuralOps.push(opRecord);
+
+    const undo = () => {
+      for (const sub of createdSubs) {
+        sub._undoRemoved = true;
+        const idx = this.editables.indexOf(sub);
+        if (idx !== -1) this.editables.splice(idx, 1);
+        this._editableById.delete(sub.id);
+      }
+      const opIdx = this._structuralOps.indexOf(opRecord);
+      if (opIdx !== -1) this._structuralOps.splice(opIdx, 1);
+
+      group.ox = preGroup.ox; group.oz = preGroup.oz;
+      group.x = preGroup.x; group.z = preGroup.z;
+      group.rot = preGroup.rot; group.scale = preGroup.scale;
+      group.members = preGroup.members.map((m) => {
+        Object.assign(m.rec, { x: m.x, z: m.z, ax: m.ax, az: m.az, rel: m.rel, ry: m.ry, sx: m.sx, sy: m.sy, sz: m.sz, group });
+        this._editableByInstance.set(`${m.rec.mesh.uuid}:${m.rec.i}`, group);
+        return m.rec;
+      });
+      group.objects = preGroup.objects.map((m) => {
+        Object.assign(m.rec, { px: m.px, pz: m.pz, ax: m.ax, az: m.az, rel: m.rel, ry0: m.ry0, sx0: m.sx0, sy0: m.sy0, sz0: m.sz0, group });
+        m.rec.obj.userData.editable = group;
+        return m.rec;
+      });
+      group._recompute();
+      this._refreshEditable(group);
+    };
+
+    return { parts: result, undo };
+  }
+
+  getEditables() { return this.editables; }
+
+  getPickTargets() { return { instanced: this._pickMeshes, objects: this._pickObjects }; }
+
+  resolvePick(hit) {
+    if (!hit || !hit.object) return null;
+    if (hit.instanceId !== undefined && hit.instanceId !== null) {
+      return this._editableByInstance.get(`${hit.object.uuid}:${hit.instanceId}`) || null;
+    }
+    return hit.object.userData.editable || null;
+  }
+
+  exportOverrides() {
+    const ops = this._structuralOps.slice();
+    const mods = this.editables.map((g) => g.toOverride()).filter(Boolean);
+    return [...ops, ...mods];
+  }
+
+  applyOverrides(list = []) {
+    let applied = 0;
+    const missing = [];
+    const touched = [];
+    for (const o of list) {
+      if (o.op === 'split') {
+        const g = this._editableById.get(o.id);
+        if (g) {
+          this.splitEditable(g, true);
+          applied++;
+        } else {
+          missing.push(o.id);
+        }
+        continue;
+      }
+      if (o.op === 'clone') {
+        const src = this._editableById.get(o.sourceId);
+        if (!src) { missing.push(o.sourceId); continue; }
+        const cloned = this.cloneEditable(src, o.x ?? src.x, o.z ?? src.z, o.id);
+        if (cloned) {
+          cloned.setTransform({ x: o.x, z: o.z, rotDeg: o.rotDeg, scale: o.scale }, false);
+          cloned.setHidden(!!o.hidden, false);
+          touched.push(cloned);
+          applied++;
+        }
+        continue;
+      }
+
+      const g = this._editableById.get(o.id);
+      if (!g) { missing.push(o.id); continue; }
+      g.setTransform({ x: o.x, z: o.z, rotDeg: o.rotDeg, scale: o.scale }, false);
+      g.setHidden(!!o.hidden, false);
+      touched.push(g);
+      applied++;
+    }
+    for (const g of touched) this._refreshEditable(g);
+    if (missing.length) console.warn(`[CityGenerator] ${missing.length} override(s) sem correspondência:`, missing);
+    return applied;
+  }
+
+  _buildFloorPhysics() {
     if (!this.physicsWorld) return;
 
     const halfY = 10;
@@ -346,9 +715,13 @@ export class CityGenerator {
     this.physicsWorld.addBody(floorBody);
     this._physicsBodies.push(floorBody);
     this._floorBody = floorBody;
+  }
+
+  _buildPhysicsProxies() {
+    if (!this.physicsWorld) return;
 
     for (const mesh of this.collisionMeshes) {
-      if (mesh === this.groundMesh) continue; // coberto pela caixa-piso acima
+      if (mesh === this.groundMesh || this._bodiedMeshes.has(mesh)) continue;
 
       const sx = Math.max(mesh.scale.x / 2, 0.05);
       const sy = Math.max(mesh.scale.y / 2, 0.05);
@@ -363,10 +736,10 @@ export class CityGenerator {
       this.physicsWorld.addBody(body);
       this._physicsBodies.push(body);
       this._proxyBodyPairs.push({ mesh, body });
+      this._bodiedMeshes.add(mesh);
     }
   }
 
-  /** Move (sem recriar) o piso e todos os corpos estáticos para as novas posições. */
   _syncPhysics() {
     if (!this.physicsWorld) return;
 
@@ -375,12 +748,23 @@ export class CityGenerator {
       this._floorBody.aabbNeedsUpdate = true;
     }
     for (const { mesh, body } of this._proxyBodyPairs) {
-      body.position.set(mesh.position.x, mesh.position.y, mesh.position.z);
+      const hidden = !!mesh.userData.editorHidden;
+      body.position.set(mesh.position.x, hidden ? -9999 : mesh.position.y, mesh.position.z);
+      body.quaternion.set(mesh.quaternion.x, mesh.quaternion.y, mesh.quaternion.z, mesh.quaternion.w);
+
+      const shape = body.shapes[0];
+      const hx = Math.max(mesh.scale.x / 2, 0.05), hy = Math.max(mesh.scale.y / 2, 0.05), hz = Math.max(mesh.scale.z / 2, 0.05);
+      const he = shape.halfExtents;
+      if (Math.abs(he.x - hx) > 1e-4 || Math.abs(he.y - hy) > 1e-4 || Math.abs(he.z - hz) > 1e-4) {
+        he.set(hx, hy, hz);
+        shape.updateConvexPolyhedronRepresentation();
+        shape.updateBoundingSphereRadius();
+        body.updateBoundingRadius();
+      }
       body.aabbNeedsUpdate = true;
     }
   }
 
-  /** Reposiciona os proxies "instanciados" a partir das matrizes já atualizadas. */
   _syncInstancedProxies() {
     const m = this._tmpMat, pos = this._tmpPos, quat = this._tmpQuat, scale = this._tmpScale;
     for (const proxy of this.collisionMeshes) {
@@ -389,12 +773,11 @@ export class CityGenerator {
       src.mesh.getMatrixAt(src.i, m);
       m.decompose(pos, quat, scale);
       proxy.position.copy(pos);
+      proxy.quaternion.copy(quat);
+      proxy.scale.copy(scale);
+      proxy.userData.editorHidden = scale.x < 1e-4;
     }
   }
-
-  // ===========================================================================
-  // GUI DE DEBUG (lil-gui — opcional, carregada dinamicamente)
-  // ===========================================================================
 
   async _initDebugGUI() {
     try {
@@ -402,9 +785,6 @@ export class CityGenerator {
       const GUI = mod.default || mod.GUI;
       this._gui = new GUI({ title: 'Nova Dracônia — Cidade' });
 
-      // O lil-gui nasce em top-right, o MESMO canto do menu "Mundo, Oceano & Castelo (G)".
-      // Como esta GUI é criada depois (import assíncrono), ela ficava POR CIMA da outra
-      // e escondia o menu do mundo. Movemos esta para o canto superior esquerdo.
       const el = this._gui.domElement;
       el.style.right = 'auto';
       el.style.left = '15px';
@@ -412,27 +792,19 @@ export class CityGenerator {
       const state = {
         baseHeight: this.baseHeight,
         plazaRadius: this.plazaRadius,
-        roadOffset: this.roadOffset,
-        roadBoost10x: this.roadOffsetBoost > 1,
+        worldSize: this.worldSize,
       };
 
-      // onChange (ao vivo) apenas MARCA os parâmetros; o update() aplica no frame.
       this._gui.add(state, 'baseHeight', -20, 20, 0.5).name('Altura base (Y)')
         .onChange((v) => this.setParameters({ baseHeight: v }));
       this._gui.add(state, 'plazaRadius', 60, 220, 1).name('Raio da praça')
         .onChange((v) => this.setParameters({ plazaRadius: v }));
-      this._gui.add(state, 'roadOffset', 0.02, 1.0, 0.01).name('Offset do asfalto (Y)')
-        .onChange((v) => this.setParameters({ roadOffset: v }));
-      this._gui.add(state, 'roadBoost10x').name('Offset do asfalto x10 (teste)')
-        .onChange((on) => this.setParameters({ roadOffsetBoost: on ? 10 : 1 }));
+      this._gui.add(state, 'worldSize', 300, 6000, 10).name('Tamanho do solo (m)')
+        .onChange((v) => this.setParameters({ worldSize: v }));
     } catch (err) {
       console.warn('[CityGenerator] lil-gui não disponível — debugGUI ignorado.', err);
     }
   }
-
-  // ===========================================================================
-  // INFRAESTRUTURA DE SHADER PROCEDURAL (onBeforeCompile)
-  // ===========================================================================
 
   _attachCityShader(material, {
     uniforms = {},
@@ -491,15 +863,9 @@ export class CityGenerator {
     if (uniforms.uTime) this._shaderMaterials.push(material);
   }
 
-  // ===========================================================================
-  // MATERIAIS PROCEDURAIS "HERO"
-  // ===========================================================================
-
   _groundMaterial() {
     const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0, metalness: 0.0 });
     this._attachCityShader(material, {
-      // Uniforms COMPARTILHADOS por referência: mudar uPlazaRadius.value na GUI
-      // atualiza o shader já compilado, sem recompilar nem recriar o material.
       uniforms: this._groundUniforms,
       sharedDeclGLSL: 'uniform float uTime;\nuniform float uPlazaRadius;',
       cacheKey: 'city_ground_v4',
@@ -550,55 +916,6 @@ export class CityGenerator {
       `,
       fragmentRoughnessExtra: `
         roughnessFactor = mix(0.1, 0.4, cityNoise2(vCityWorldPos.xz * 0.1 + uTime * 0.03));
-      `,
-    });
-    return material;
-  }
-
-  _roadMaterial() {
-    const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0, metalness: 0.0 });
-
-    // Anti z-fighting: polygonOffset no rasterizador (+ offset geométrico em Y
-    // via `roadOffset`) e renderOrder = 1 no mesh.
-    material.polygonOffset = true;
-    material.polygonOffsetFactor = -4;
-    material.polygonOffsetUnits = -4;
-
-    this._attachCityShader(material, {
-      uniforms: { uTime: { value: 0 } },
-      sharedDeclGLSL: 'uniform float uTime;\nvarying vec2 vCityUv;',
-      cacheKey: 'city_road_v2',
-      vertexExtra: `vCityUv = uv;`,
-      fragmentColorExtra: `
-        float grainA = cityFbm(vCityWorldPos.xz * 3.2);
-        float grainB = cityFbm(vCityWorldPos.xz * 9.5 + vec2(53.7, -21.3));
-        float grain = grainA * 0.6 + grainB * 0.4;
-        vec3 asphalt = vec3(0.078, 0.075, 0.070) * mix(0.94, 1.06, grain);
-        float speckle = cityHash12(floor(vCityWorldPos.xz * 45.0));
-        asphalt += (speckle - 0.5) * 0.018;
-
-        float yellowA = 1.0 - smoothstep(0.010, 0.018, abs(vCityUv.x - 0.47));
-        float yellowB = 1.0 - smoothstep(0.010, 0.018, abs(vCityUv.x - 0.53));
-        float centerDoubleYellow = max(yellowA, yellowB);
-
-        float dash = step(0.5, fract(vCityUv.y / 6.0));
-        float laneLeft  = (1.0 - smoothstep(0.008, 0.016, abs(vCityUv.x - 0.25))) * dash;
-        float laneRight = (1.0 - smoothstep(0.008, 0.016, abs(vCityUv.x - 0.75))) * dash;
-        float dashedLaneLines = max(laneLeft, laneRight);
-
-        float edgeDist = min(vCityUv.x, 1.0 - vCityUv.x);
-        float dustMask = 1.0 - smoothstep(0.0, 0.09, edgeDist);
-        vec3 dustColor = vec3(0.20, 0.18, 0.14);
-
-        vec3 roadColor = mix(asphalt, dustColor, dustMask * 0.55);
-        roadColor = mix(roadColor, vec3(0.95, 0.78, 0.14), centerDoubleYellow);
-        roadColor = mix(roadColor, vec3(0.88, 0.87, 0.82), dashedLaneLines);
-
-        diffuseColor.rgb = roadColor;
-      `,
-      fragmentRoughnessExtra: `
-        float puddle = smoothstep(0.5, 0.78, cityFbm(vCityWorldPos.xz * 0.12 + vec2(uTime * 0.015, 0.0)));
-        roughnessFactor = mix(roughnessFactor, 0.12, puddle);
       `,
     });
     return material;
@@ -729,10 +1046,6 @@ export class CityGenerator {
   _crateMaterial() { return new THREE.MeshStandardMaterial({ color: 0x5c4630, roughness: 0.9, metalness: 0.0 }); }
   _barricadeMaterial() { return new THREE.MeshStandardMaterial({ color: 0xc8c3b8, roughness: 0.9, metalness: 0.0 }); }
 
-  // ===========================================================================
-  // CHÃO E OCEANO
-  // ===========================================================================
-
   _buildGround() {
     const geo = new THREE.PlaneGeometry(this.worldSize, this.worldSize, this.groundSegments, this.groundSegments);
     geo.rotateX(-Math.PI / 2);
@@ -746,20 +1059,17 @@ export class CityGenerator {
     this.collisionMeshes.push(this.groundMesh);
   }
 
-  /**
-   * Reescreve APENAS o atributo Y do buffer já existente (X/Z são fixos), as
-   * normais e as bounds. O buffer nunca é recriado nem muda de tamanho.
-   */
   _writeGroundHeights() {
     const geo = this.groundMesh.geometry;
     const pos = geo.attributes.position;
+    const s = this.groundMesh.scale.x;
     for (let i = 0; i < pos.count; i++) {
-      pos.setY(i, this.getTerrainHeight(pos.getX(i), pos.getZ(i)));
+      pos.setY(i, this.getTerrainHeight(pos.getX(i) * s, pos.getZ(i) * s));
     }
     pos.needsUpdate = true;
-    geo.computeVertexNormals(); // reescreve o atributo 'normal' existente
+    geo.computeVertexNormals();
     geo.attributes.normal.needsUpdate = true;
-    geo.computeBoundingSphere(); // culling/raycast corretos após mover vértices
+    geo.computeBoundingSphere();
     geo.computeBoundingBox();
   }
 
@@ -773,113 +1083,22 @@ export class CityGenerator {
     this.group.add(mesh);
   }
 
-  // ===========================================================================
-  // ESTRADAS
-  // ===========================================================================
-
-  /**
-   * Cria o ribbon UMA vez, com buffers de tamanho fixo (divisions+1 amostras).
-   * A geometria é (re)preenchida por `_writeRoadRibbon`, que também é usada em
-   * tempo real — sem nunca alocar buffers novos.
-   */
-  _buildRoadRibbon(waypointsXZ, width) {
-    const controlPoints = waypointsXZ.map(([x, z]) => new THREE.Vector3(x, 0, z));
-    const curve = new THREE.CatmullRomCurve3(controlPoints, false, 'catmullrom', 0.5);
-
-    const divisions = Math.max(waypointsXZ.length * 14, 48);
-    const samples = divisions + 1; // getPoints(n) devolve n+1 pontos
-
-    const positions = new Float32Array(samples * 2 * 3);
-    const uvs = new Float32Array(samples * 2 * 2);
-    const indices = [];
-    for (let i = 0; i < samples - 1; i++) {
-      const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
-      // Winding anti-horário visto de CIMA (+Y) => normais para cima. A ordem antiga
-      // (a, c, b, b, c, d) gerava faces voltadas p/ BAIXO e o FrontSide as descartava.
-      indices.push(a, b, c, b, d, c);
-    }
-
-    const geo = new THREE.BufferGeometry();
-    const posAttr = new THREE.BufferAttribute(positions, 3);
-    posAttr.setUsage(THREE.DynamicDrawUsage);
-    geo.setAttribute('position', posAttr);
-    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-    geo.setIndex(indices);
-    // 'normal' é criado aqui (1ª vez) por computeVertexNormals e depois só reescrito.
-    geo.computeVertexNormals();
-    geo.attributes.normal.setUsage(THREE.DynamicDrawUsage);
-
-    const mesh = new THREE.Mesh(geo, this._roadMaterial());
-    mesh.receiveShadow = true;
-    mesh.renderOrder = 1; // desenhado depois do chão (renderOrder 0 por padrão)
-    mesh.name = 'Road';
-
-    const road = { mesh, curve, points: null, width, divisions };
-    this._writeRoadRibbon(road);
-    return road;
-  }
-
-  /** Reavalia a curva Catmull-Rom e reescreve position/uv/normal do ribbon existente. */
-  _writeRoadRibbon(road) {
-    const { curve, width, divisions, mesh } = road;
-    const geo = mesh.geometry;
-
-    curve.updateArcLengths(); // garante consistência caso os control points mudem
-    const points = curve.getPoints(divisions);
-    road.points = points; // lamps/clutter usam `points` (mesma contagem sempre)
-
-    const pos = geo.attributes.position;
-    const uv = geo.attributes.uv;
-    const up = this._tmpUp || (this._tmpUp = new THREE.Vector3(0, 1, 0));
-    const tangent = new THREE.Vector3();
-    const side = new THREE.Vector3();
-
-    const lift = this.roadOffset * this.roadOffsetBoost; // elevação efetiva do asfalto
-
-    let arcLength = 0;
-    for (let i = 0; i < points.length; i++) {
-      const p = points[i];
-      if (i > 0) arcLength += p.distanceTo(points[i - 1]);
-
-      const t = i / (points.length - 1);
-      curve.getTangentAt(Math.min(Math.max(t, 0.0001), 0.9999), tangent).normalize();
-      side.crossVectors(up, tangent).normalize();
-
-      const y = this.getTerrainHeight(p.x, p.z) + lift;
-      const lx = p.x + side.x * (width / 2), lz = p.z + side.z * (width / 2);
-      const rx = p.x - side.x * (width / 2), rz = p.z - side.z * (width / 2);
-
-      pos.setXYZ(i * 2, lx, y, lz);
-      pos.setXYZ(i * 2 + 1, rx, y, rz);
-      uv.setXY(i * 2, 0, arcLength);
-      uv.setXY(i * 2 + 1, 1, arcLength);
-    }
-
-    pos.needsUpdate = true;
-    uv.needsUpdate = true;
-    geo.computeVertexNormals();
-    geo.attributes.normal.needsUpdate = true;
-    geo.computeBoundingSphere();
-    geo.computeBoundingBox();
-  }
-
-  // ===========================================================================
-  // PRAÇA — quarteirões, prédios, AC, marquises
-  // ===========================================================================
-
   _buildPlazaBlocksAndBuildings() {
     const cell = 46;
     const half = 2;
-    const MAX_CONCRETE = 260;
-    const MAX_GLASS = 140;
-    const MAX_AC = 400;
-    const MAX_MARQUEE = 80;
+    const EXTRA = 160;
+    const MAX_CONCRETE = 260 + EXTRA;
+    const MAX_GLASS = 140 + EXTRA;
+    const MAX_AC = 400 + EXTRA * 2;
+    const MAX_MARQUEE = 80 + EXTRA;
+    const MAX_SIDEWALK = (half * 2 + 1) * (half * 2 + 1) + EXTRA;
+    const MAX_CURB = (half * 2 + 1) * (half * 2 + 1) * 4 + EXTRA * 4;
 
     const boxGeo = new THREE.BoxGeometry(1, 1, 1);
     const concreteMesh = new THREE.InstancedMesh(boxGeo, this._concreteBuildingMaterial(), MAX_CONCRETE);
     const glassMesh = new THREE.InstancedMesh(boxGeo, this._glassBuildingMaterial(), MAX_GLASS);
-    const sidewalkMesh = new THREE.InstancedMesh(boxGeo, this._sidewalkMaterial(), (half * 2 + 1) * (half * 2 + 1));
-    const curbMesh = new THREE.InstancedMesh(boxGeo, this._curbMaterial(), (half * 2 + 1) * (half * 2 + 1) * 4);
+    const sidewalkMesh = new THREE.InstancedMesh(boxGeo, this._sidewalkMaterial(), MAX_SIDEWALK);
+    const curbMesh = new THREE.InstancedMesh(boxGeo, this._curbMaterial(), MAX_CURB);
     const acGeo = new THREE.BoxGeometry(1, 1, 1);
     const acMesh = new THREE.InstancedMesh(acGeo, this._acUnitMaterial(), MAX_AC);
     const marqueeGeo = this._buildMarqueeGeometry();
@@ -887,6 +1106,7 @@ export class CityGenerator {
 
     for (const m of [concreteMesh, glassMesh, sidewalkMesh, curbMesh, acMesh, marqueeMesh]) {
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.frustumCulled = false;
     }
 
     const color = new THREE.Color();
@@ -896,90 +1116,100 @@ export class CityGenerator {
       for (let gz = -half; gz <= half; gz++) {
         if (gx === 0 || gz === 0) continue;
 
+        this._reseed(gx + 11, gz + 29);
+
         const cx = gx * cell;
         const cz = gz * cell;
         const blockSize = cell * 0.92;
         const curbH = 0.22, curbT = 0.5, halfBlock = blockSize / 2;
 
-        // Calçada
+        if (this._rectHitsRoad(cx, cz, halfBlock, halfBlock, 2.0)) continue;
+
+        const swGroup = this._newEditable('calcada', 'Calçada do quarteirão', cx, cz);
         this._place(sidewalkMesh, sidewalkIdx++, {
           x: cx, z: cz, rel: 0.12, sx: blockSize, sy: 0.2, sz: blockSize,
-        });
+        }, swGroup);
 
-        // Meios-fios (4 lados)
         const curbRel = 0.12 + curbH / 2;
-        this._place(curbMesh, curbIdx++, { x: cx, z: cz - halfBlock + curbT / 2, ax: cx, az: cz, rel: curbRel, sx: blockSize, sy: curbH, sz: curbT });
-        this._place(curbMesh, curbIdx++, { x: cx, z: cz + halfBlock - curbT / 2, ax: cx, az: cz, rel: curbRel, sx: blockSize, sy: curbH, sz: curbT });
-        this._place(curbMesh, curbIdx++, { x: cx + halfBlock - curbT / 2, z: cz, ax: cx, az: cz, rel: curbRel, sx: curbT, sy: curbH, sz: blockSize });
-        this._place(curbMesh, curbIdx++, { x: cx - halfBlock + curbT / 2, z: cz, ax: cx, az: cz, rel: curbRel, sx: curbT, sy: curbH, sz: blockSize });
+        this._place(curbMesh, curbIdx++, { x: cx, z: cz - halfBlock + curbT / 2, ax: cx, az: cz, rel: curbRel, sx: blockSize, sy: curbH, sz: curbT }, swGroup);
+        this._place(curbMesh, curbIdx++, { x: cx, z: cz + halfBlock - curbT / 2, ax: cx, az: cz, rel: curbRel, sx: blockSize, sy: curbH, sz: curbT }, swGroup);
+        this._place(curbMesh, curbIdx++, { x: cx + halfBlock - curbT / 2, z: cz, ax: cx, az: cz, rel: curbRel, sx: curbT, sy: curbH, sz: blockSize }, swGroup);
+        this._place(curbMesh, curbIdx++, { x: cx - halfBlock + curbT / 2, z: cz, ax: cx, az: cz, rel: curbRel, sx: curbT, sy: curbH, sz: blockSize }, swGroup);
 
-        const isGlass = Math.random() < 0.38;
+        const isGlass = this._rand() < 0.38;
         const height = this._randomRange(22, 78);
         const footprint = cell * 0.5 + this._randomRange(-3, 5);
         const px = cx + this._randomRange(-4, 4);
         const pz = cz + this._randomRange(-4, 4);
         const rotY = this._randomRange(-0.05, 0.05);
 
-        const bRec = { x: px, z: pz, ax: cx, az: cz, rel: height / 2, ry: rotY, sx: footprint, sy: height, sz: footprint };
-        if (isGlass) {
-          color.setHSL(0.58, 0.25, this._randomRange(0.12, 0.22));
-          this._place(glassMesh, glassIdx, bRec);
-          glassMesh.setColorAt(glassIdx, color);
-          glassIdx++;
-        } else {
-          color.setHSL(0.08, 0.05, this._randomRange(0.16, 0.26));
-          this._place(concreteMesh, concreteIdx, bRec);
-          concreteMesh.setColorAt(concreteIdx, color);
-          concreteIdx++;
-        }
+        const placeBuilding = !this._rectHitsRoad(px, pz, footprint / 2, footprint / 2, 1.0);
 
-        const acCount = 1 + Math.floor(Math.random() * 3);
-        for (let a = 0; a < acCount && acIdx < MAX_AC; a++) {
-          const ox = this._randomRange(-footprint * 0.3, footprint * 0.3);
-          const oz = this._randomRange(-footprint * 0.3, footprint * 0.3);
-          const acSize = this._randomRange(1.4, 2.4);
-          this._place(acMesh, acIdx++, {
-            x: px + ox, z: pz + oz, ax: cx, az: cz, rel: height + acSize * 0.4,
-            ry: Math.random() * Math.PI, sx: acSize, sy: acSize * 0.7, sz: acSize,
-          });
-        }
+        if (placeBuilding) {
+          const bGroup = this._newEditable('predio', isGlass ? 'Prédio de vidro' : 'Prédio de concreto', px, pz);
+          const bRec = { x: px, z: pz, ax: cx, az: cz, rel: height / 2, ry: rotY, sx: footprint, sy: height, sz: footprint };
+          if (isGlass) {
+            color.setHSL(0.58, 0.25, this._randomRange(0.12, 0.22));
+            this._place(glassMesh, glassIdx, bRec, bGroup);
+            glassMesh.setColorAt(glassIdx, color);
+            glassIdx++;
+          } else {
+            color.setHSL(0.08, 0.05, this._randomRange(0.16, 0.26));
+            this._place(concreteMesh, concreteIdx, bRec, bGroup);
+            concreteMesh.setColorAt(concreteIdx, color);
+            concreteIdx++;
+          }
 
-        if (Math.random() < 0.4 && marqueeIdx < MAX_MARQUEE) {
-          const faceAngle = Math.atan2(-pz, -px);
-          this._place(marqueeMesh, marqueeIdx++, {
-            x: px - Math.cos(faceAngle) * footprint * 0.5,
-            z: pz - Math.sin(faceAngle) * footprint * 0.5,
-            ax: cx, az: cz, rel: 3.4,
-            ry: faceAngle + Math.PI / 2, sx: 1, sy: 1, sz: this._randomRange(3.5, 6),
-          });
-        }
+          const acCount = 1 + Math.floor(this._rand() * 3);
+          for (let a = 0; a < acCount && acIdx < MAX_AC; a++) {
+            const ox = this._randomRange(-footprint * 0.3, footprint * 0.3);
+            const oz = this._randomRange(-footprint * 0.3, footprint * 0.3);
+            const acSize = this._randomRange(1.4, 2.4);
+            this._place(acMesh, acIdx++, {
+              x: px + ox, z: pz + oz, ax: cx, az: cz, rel: height + acSize * 0.4,
+              ry: this._rand() * Math.PI, sx: acSize, sy: acSize * 0.7, sz: acSize,
+            }, bGroup);
+          }
 
-        if (Math.random() < 0.55) this._addBaseNeon(px, pz, cx, cz, footprint);
+          if (this._rand() < 0.4 && marqueeIdx < MAX_MARQUEE) {
+            const faceAngle = Math.atan2(-pz, -px);
+            this._place(marqueeMesh, marqueeIdx++, {
+              x: px - Math.cos(faceAngle) * footprint * 0.5,
+              z: pz - Math.sin(faceAngle) * footprint * 0.5,
+              ax: cx, az: cz, rel: 3.4,
+              ry: faceAngle + Math.PI / 2, sx: 1, sy: 1, sz: this._randomRange(3.5, 6),
+            }, bGroup);
+          }
+
+          if (this._rand() < 0.55) this._addBaseNeon(px, pz, cx, cz, footprint, bGroup);
+        }
       }
     }
 
     const skylineCount = 130;
-    for (let i = 0; i < skylineCount && (concreteIdx < MAX_CONCRETE || glassIdx < MAX_GLASS); i++) {
-      const angle = Math.random() * Math.PI * 2;
+    for (let i = 0; i < skylineCount && (concreteIdx < 260 || glassIdx < 140); i++) {
+      this._reseed(5000 + i);
+      const angle = this._rand() * Math.PI * 2;
       const radius = this._randomRange(150, 400);
       const px = Math.cos(angle) * radius;
       const pz = Math.sin(angle) * radius;
       const groundY = this.getTerrainHeight(px, pz);
-      if (groundY < this.baseHeight - 2.0) continue; // não planta prédio na água
+      if (groundY < this.baseHeight - 2.0) continue;
+      if (this._roadHit(px, pz, 16)) continue;
 
-      const isGlass = Math.random() < 0.3;
+      const isGlass = this._rand() < 0.3;
       const height = this._randomRange(18, 95);
       const footprint = this._randomRange(14, 26);
       const rec = { x: px, z: pz, rel: height / 2, ry: this._randomRange(0, Math.PI), sx: footprint, sy: height, sz: footprint };
 
-      if (isGlass && glassIdx < MAX_GLASS) {
+      if (isGlass && glassIdx < 140) {
         color.setHSL(0.58, 0.2, this._randomRange(0.1, 0.18));
-        this._place(glassMesh, glassIdx, rec);
+        this._place(glassMesh, glassIdx, rec, this._newEditable('predio', 'Prédio de vidro (skyline)', px, pz));
         glassMesh.setColorAt(glassIdx, color);
         glassIdx++;
-      } else if (concreteIdx < MAX_CONCRETE) {
+      } else if (concreteIdx < 260) {
         color.setHSL(0.07, 0.04, this._randomRange(0.13, 0.22));
-        this._place(concreteMesh, concreteIdx, rec);
+        this._place(concreteMesh, concreteIdx, rec, this._newEditable('predio', 'Prédio de concreto (skyline)', px, pz));
         concreteMesh.setColorAt(concreteIdx, color);
         concreteIdx++;
       }
@@ -995,30 +1225,36 @@ export class CityGenerator {
     if (glassMesh.instanceColor) glassMesh.instanceColor.needsUpdate = true;
 
     this.group.add(concreteMesh, glassMesh, sidewalkMesh, curbMesh, acMesh, marqueeMesh);
+    this._registerPick(concreteMesh, glassMesh, sidewalkMesh, curbMesh, acMesh, marqueeMesh);
     this.buildingConcreteMesh = concreteMesh;
     this.buildingGlassMesh = glassMesh;
 
+    this._collidableInstancedMeshes.add(concreteMesh);
+    this._collidableInstancedMeshes.add(glassMesh);
     this._pushInstancedBoxProxies(concreteMesh, concreteIdx, 'BuildingCollisionProxy');
     this._pushInstancedBoxProxies(glassMesh, glassIdx, 'BuildingCollisionProxy');
   }
 
-  /** Cria proxies Box invisíveis ligados (userData.src) às suas instâncias de origem. */
-  _pushInstancedBoxProxies(instancedMesh, count, name) {
+  _pushSingleInstancedProxy(instancedMesh, i, name) {
     const m = this._tmpMat, pos = this._tmpPos, quat = this._tmpQuat, scale = this._tmpScale;
+    instancedMesh.getMatrixAt(i, m);
+    m.decompose(pos, quat, scale);
 
+    const proxy = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1));
+    proxy.position.copy(pos);
+    proxy.quaternion.copy(quat);
+    proxy.scale.copy(scale);
+    proxy.visible = false;
+    proxy.name = name;
+    proxy.userData.src = { mesh: instancedMesh, i };
+
+    this.collisionMeshes.push(proxy);
+    return proxy;
+  }
+
+  _pushInstancedBoxProxies(instancedMesh, count, name) {
     for (let i = 0; i < count; i++) {
-      instancedMesh.getMatrixAt(i, m);
-      m.decompose(pos, quat, scale);
-
-      const proxy = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1));
-      proxy.position.copy(pos);
-      proxy.quaternion.copy(quat);
-      proxy.scale.copy(scale);
-      proxy.visible = false;
-      proxy.name = name;
-      proxy.userData.src = { mesh: instancedMesh, i };
-
-      this.collisionMeshes.push(proxy);
+      this._pushSingleInstancedProxy(instancedMesh, i, name);
     }
   }
 
@@ -1034,8 +1270,8 @@ export class CityGenerator {
     return geo;
   }
 
-  _addBaseNeon(x, z, ax, az, footprint) {
-    const isOrange = Math.random() < 0.5;
+  _addBaseNeon(x, z, ax, az, footprint, group = null) {
+    const isOrange = this._rand() < 0.5;
     const hex = isOrange ? 0xff5522 : 0xff2222;
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), this._neonMaterial(hex));
 
@@ -1043,22 +1279,19 @@ export class CityGenerator {
     mesh.scale.set(footprint * 0.9, 0.5, footprint * 0.9 + 0.3);
     mesh.name = 'BaseNeon';
     this.group.add(mesh);
-    this._trackObject(mesh, ax, az, 1.3);
+    this._trackObject(mesh, ax, az, 1.3, group);
 
     this._neonLights.push({
       mesh,
       baseIntensity: this._randomRange(1.0, 1.8),
-      phase: Math.random() * Math.PI * 2,
-      defective: Math.random() < 0.4,
+      phase: this._rand() * Math.PI * 2,
+      defective: this._rand() < 0.4,
     });
   }
 
-  // ===========================================================================
-  // POSTES
-  // ===========================================================================
-
-  _buildStreetLamps(roadCurves) {
-    const MAX_LAMPS = 220;
+  _buildStreetLamps() {
+    const routes = this.roadSystem ? this.roadSystem.getRoutes() : [];
+    const MAX_LAMPS = 220 + 160;
 
     const postGeo = new THREE.CylinderGeometry(0.15, 0.2, 6, 8);
     const baseGeo = new THREE.CylinderGeometry(0.42, 0.5, 0.5, 10);
@@ -1072,33 +1305,37 @@ export class CityGenerator {
 
     for (const m of [this.lampPostMesh, lampBaseMesh, lampArmMesh, this.lampLightMesh]) {
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.frustumCulled = false;
     }
 
-    const up = new THREE.Vector3(0, 1, 0);
     const color = new THREE.Color();
     let idx = 0;
+    this._reseed(7001);
 
-    for (const { curve, points, width } of roadCurves) {
-      for (let i = 4; i < points.length - 4 && idx < MAX_LAMPS; i += 7) {
-        const p = points[i];
-        const t = i / (points.length - 1);
-        const tangent = curve.getTangentAt(t).normalize();
-        const side = new THREE.Vector3().crossVectors(up, tangent).normalize();
+    for (const route of routes) {
+      const stride = Math.max(1, Math.round(28 / route.spacing));
+      let n = 0;
+      for (let i = 2; i < route.samples.length - 1 && idx < 220; i += stride, n++) {
+        const s = route.samples[i];
+        const sign = n % 2 === 0 ? 1 : -1;
+        const dist = route.width / 2 + 2.2;
+        const bx = s.x + s.tz * sign * dist;
+        const bz = s.z - s.tx * sign * dist;
 
-        const base = new THREE.Vector3(p.x, 0, p.z).addScaledVector(side, width / 2 + 2.2);
-        const facing = Math.atan2(tangent.x, tangent.z);
+        if (this._roadHit(bx, bz, 1.0)) continue;
 
-        // Âncora = pé do poste; cada peça só difere no `rel` (altura relativa)
-        const common = { x: base.x, z: base.z };
-        this._place(lampBaseMesh, idx, { ...common, rel: 0.25, ry: facing });
-        this._place(this.lampPostMesh, idx, { ...common, rel: 3, ry: facing });
-        this._place(lampArmMesh, idx, { ...common, rel: 5.9, ry: facing + Math.PI / 2 });
-        this._place(this.lampLightMesh, idx, { ...common, rel: 6.1, ry: 0 });
+        const facing = Math.atan2(s.tx, s.tz);
+        const common = { x: bx, z: bz };
+        const lampGroup = this._newEditable('poste', 'Poste de luz', bx, bz);
+        this._place(lampBaseMesh, idx, { ...common, rel: 0.25, ry: facing }, lampGroup);
+        this._place(this.lampPostMesh, idx, { ...common, rel: 3, ry: facing }, lampGroup);
+        this._place(lampArmMesh, idx, { ...common, rel: 5.9, ry: facing + Math.PI / 2 }, lampGroup);
+        this._place(this.lampLightMesh, idx, { ...common, rel: 6.1, ry: 0 }, lampGroup);
 
         color.set(0xffb066);
         this.lampLightMesh.setColorAt(idx, color);
         this._lampBaseColors.push(color.clone());
-        this._lampDefective.push(Math.random() < 0.15);
+        this._lampDefective.push(this._rand() < 0.15);
 
         idx++;
       }
@@ -1111,11 +1348,8 @@ export class CityGenerator {
     if (this.lampLightMesh.instanceColor) this.lampLightMesh.instanceColor.needsUpdate = true;
 
     this.group.add(this.lampPostMesh, lampBaseMesh, lampArmMesh, this.lampLightMesh);
+    this._registerPick(this.lampPostMesh, lampBaseMesh, lampArmMesh, this.lampLightMesh);
   }
-
-  // ===========================================================================
-  // CAIS
-  // ===========================================================================
 
   _buildPier() {
     const pierMat = this._pierMaterial();
@@ -1174,7 +1408,6 @@ export class CityGenerator {
     this._updatePier();
   }
 
-  /** Reposiciona tábuas/pilares/proxy do píer (só position/scale dos Mesh existentes). */
   _updatePier() {
     if (!this._pierParts.length) return;
     let deckSum = 0;
@@ -1201,7 +1434,9 @@ export class CityGenerator {
       { x: 70, z: 172, w: 20, h: 14, d: 18, rot: 0.3 },
     ];
 
+    this._reseed(9001);
     for (const s of spots) {
+      if (this._roadHit(s.x, s.z, Math.max(s.w, s.d) * 0.7)) continue;
       const material = this._warehouseMaterial();
       material.color.offsetHSL(0, this._randomRange(-0.04, 0.04), this._randomRange(-0.08, 0.08));
 
@@ -1214,14 +1449,10 @@ export class CityGenerator {
       mesh.name = 'Warehouse';
 
       this.group.add(mesh);
-      this._trackObject(mesh, s.x, s.z, s.h / 2);
+      this._trackObject(mesh, s.x, s.z, s.h / 2, this._newEditable('armazem', 'Armazém', s.x, s.z));
       this.collisionMeshes.push(mesh);
     }
   }
-
-  // ===========================================================================
-  // CLUTTER URBANO
-  // ===========================================================================
 
   _buildBarricadeGeometry() {
     const shape = new THREE.Shape();
@@ -1235,10 +1466,12 @@ export class CityGenerator {
     return geo;
   }
 
-  _buildUrbanClutter(roadCurves) {
-    const MAX_TRASH = 140;
-    const MAX_CRATE = 90;
-    const MAX_BARRICADE = 70;
+  _buildUrbanClutter() {
+    const routes = this.roadSystem ? this.roadSystem.getRoutes() : [];
+    const EXTRA = 160;
+    const MAX_TRASH = 140 + EXTRA;
+    const MAX_CRATE = 90 + EXTRA;
+    const MAX_BARRICADE = 70 + EXTRA;
 
     const trashGeo = new THREE.CylinderGeometry(0.4, 0.35, 0.9, 10);
     const crateGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -1247,38 +1480,43 @@ export class CityGenerator {
     const trashMesh = new THREE.InstancedMesh(trashGeo, this._trashCanMaterial(), MAX_TRASH);
     const crateMesh = new THREE.InstancedMesh(crateGeo, this._crateMaterial(), MAX_CRATE);
     const barricadeMesh = new THREE.InstancedMesh(barricadeGeo, this._barricadeMaterial(), MAX_BARRICADE);
-    for (const m of [trashMesh, crateMesh, barricadeMesh]) m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    for (const m of [trashMesh, crateMesh, barricadeMesh]) {
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.frustumCulled = false;
+    }
 
     const color = new THREE.Color();
-    const up = new THREE.Vector3(0, 1, 0);
     let trashIdx = 0, crateIdx = 0, barricadeIdx = 0;
+    this._reseed(8001);
 
-    for (const { curve, points, width } of roadCurves) {
-      for (let i = 6; i < points.length - 6; i += 11) {
-        const p = points[i];
-        const t = i / (points.length - 1);
-        const tangent = curve.getTangentAt(t).normalize();
-        const side = new THREE.Vector3().crossVectors(up, tangent).normalize();
+    for (const route of routes) {
+      const stride = Math.max(1, Math.round(33 / route.spacing));
+      for (let i = 3; i < route.samples.length - 2; i += stride) {
+        const s = route.samples[i];
+        const sign = this._rand() < 0.5 ? 1 : -1;
+        const off = route.width / 2 + this._randomRange(1.5, 4);
+        const sx = s.x + s.tz * sign * off;
+        const sz = s.z - s.tx * sign * off;
 
-        const spot = new THREE.Vector3(p.x, 0, p.z).addScaledVector(side, -(width / 2 + this._randomRange(1.5, 4)));
+        if (this._roadHit(sx, sz, 1.0)) continue;
 
-        const roll = Math.random();
-        if (roll < 0.45 && trashIdx < MAX_TRASH) {
-          this._place(trashMesh, trashIdx, { x: spot.x, z: spot.z, rel: 0.45, ry: Math.random() * Math.PI * 2 });
+        const roll = this._rand();
+        if (roll < 0.45 && trashIdx < 140) {
+          this._place(trashMesh, trashIdx, { x: sx, z: sz, rel: 0.45, ry: this._rand() * Math.PI * 2 }, this._newEditable('lixeira', 'Lixeira', sx, sz));
           color.setHSL(0.3, 0.1, this._randomRange(0.18, 0.3));
           trashMesh.setColorAt(trashIdx, color);
           trashIdx++;
-        } else if (roll < 0.75 && crateIdx < MAX_CRATE) {
-          const s = this._randomRange(1.1, 1.8);
-          this._place(crateMesh, crateIdx, { x: spot.x, z: spot.z, rel: s / 2, ry: Math.random() * Math.PI * 2, sx: s, sy: s, sz: s });
+        } else if (roll < 0.75 && crateIdx < 90) {
+          const k = this._randomRange(1.1, 1.8);
+          this._place(crateMesh, crateIdx, { x: sx, z: sz, rel: k / 2, ry: this._rand() * Math.PI * 2, sx: k, sy: k, sz: k }, this._newEditable('caixote', 'Caixote', sx, sz));
           color.setHSL(0.08, 0.35, this._randomRange(0.22, 0.34));
           crateMesh.setColorAt(crateIdx, color);
           crateIdx++;
-        } else if (barricadeIdx < MAX_BARRICADE) {
+        } else if (barricadeIdx < 70) {
           this._place(barricadeMesh, barricadeIdx, {
-            x: spot.x, z: spot.z, rel: 0.45,
-            ry: Math.atan2(tangent.x, tangent.z) + (Math.random() < 0.5 ? 0 : Math.PI / 2),
-          });
+            x: sx, z: sz, rel: 0.45,
+            ry: Math.atan2(s.tx, s.tz) + (this._rand() < 0.5 ? 0 : Math.PI / 2),
+          }, this._newEditable('barricada', 'Barricada de concreto', sx, sz));
           barricadeIdx++;
         }
       }
@@ -1291,17 +1529,19 @@ export class CityGenerator {
     if (crateMesh.instanceColor) crateMesh.instanceColor.needsUpdate = true;
 
     this.group.add(trashMesh, crateMesh, barricadeMesh);
+    this._registerPick(trashMesh, crateMesh, barricadeMesh);
 
+    this._collidableInstancedMeshes.add(crateMesh);
+    this._collidableInstancedMeshes.add(barricadeMesh);
     this._pushInstancedBoxProxies(crateMesh, crateIdx, 'CrateCollisionProxy');
     this._pushInstancedBoxProxies(barricadeMesh, barricadeIdx, 'BarricadeCollisionProxy');
   }
 
-  // ===========================================================================
-  // UPDATE
-  // ===========================================================================
-
   update(delta) {
-    // Aplica edições pendentes da GUI num ponto bem definido do frame (pré-render).
+    if (!this._populated) {
+      this.populate(this.roadSystem);
+    }
+
     if (this._dirty) this._applyParameters();
 
     this._time += delta;

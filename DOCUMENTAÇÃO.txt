@@ -1,0 +1,247 @@
+DOCUMENTAÇÃO TÉCNICA E ARQUITETURAL: IMPÉRIO DE CINZAS E FOGO
+Este documento descreve detalhadamente a arquitetura, os sistemas, as lógicas de renderização e física, e o estado atual do desenvolvimento do jogo "Império de Cinzas e Fogo". Ele foi projetado para fornecer contexto absoluto a qualquer Engenheiro de Software ou IA de assistência, garantindo que futuras implementações não quebrem as lógicas estruturais já consolidadas.
+
+1. Visão Geral do Projeto
+Império de Cinzas e Fogo é um jogo de mundo aberto em terceira pessoa focado em exploração, parkour, uso de montarias (veículos e criaturas) e missões.
+
+Renderização: Three.js (WebGL). Utiliza amplamente InstancedMesh e shaders GLSL procedurais via onBeforeCompile em MeshStandardMaterial. O jogo não utiliza texturas de imagem (albedo/roughness maps) para o ambiente da cidade, gerando todo o detalhe de superfície matematicamente na GPU.
+
+Física: Cannon-es. Trabalha com CANNON.Body e CANNON.Box para colisões de construções e um sistema misto para o terreno.
+
+Animação: Sistema de retargeting customizado que adapta clipes genéricos (.glb) para o esqueleto principal do jogador em tempo real.
+
+Controles: Suporte a Teclado/Mouse e Gamepad integrado nativamente.
+
+2. Árvore de Diretórios e Dependências
+A estrutura do projeto segue a seguinte organização hierárquica rigorosa:
+
+Plaintext
+C:.
+├── index.html                  # Ponto de entrada, menus UI, botões e modais (HUD)
+├── style.css                   # Estilização da interface (HUD, menus de pausa, lojas)
+├── assets/
+│   ├── animacoes/locomocao/    # Arquivos .glb contendo clipes de animação (anim_run, anim_falling, etc)
+│   ├── audio/                  # Trilha sonora, SFX (ex: dragon-voando.mp3) e dublagens
+│   ├── fmv/                    # Cutscenes em vídeo (.mp4)
+│   ├── models/
+│   │   ├── city/               # Modelos estáticos (castle.glb, escada.glb)
+│   │   ├── creatures/          # Dragão, cães, coelhos
+│   │   ├── personagens/        # Malhas base (garota.glb, gustavo.glb)
+│   │   ├── veiculos/           # Moto Twister 300
+│   │   └── vestuario/          # Roupas e capacetes separáveis
+│   └── photos/                 # Ícones da loja e avatares de seleção
+└── src/
+    ├── config.js               # Gerenciador de PATHS de assets e constantes (CONFIG)
+    ├── main.js                 # Core Loop, inicialização do Three.js e Cannon-es
+    ├── DebugHelper.js          # Painel de métricas (FPS, posições, colisões)
+    ├── Input.js                # Mapeamento de teclado e Gamepad
+    ├── game/                   # Modos de jogo (Parkour, ControlPoints)
+    ├── physics/
+    │   └── Physics.js          # Wrapper do Cannon-es, materiais de atrito e step
+    ├── player/
+    │   ├── CharacterAnimator.js# Retargeting e Mixer de animações
+    │   ├── CharacterController # Raycast de chão, física de movimento, states
+    │   ├── OrbitCameraRig.js   # Câmera em 3ª pessoa com colisão
+    │   └── WardrobeManager.js  # Sistema de troca de malhas corporais/roupas
+    ├── ui/
+    │   └── UIManager.js        # Lógica de botões, interação com lojas, menus
+    └── world/
+        ├── Animals.js          # IA básica de fauna
+        ├── Castle.js           # Gerenciador da estrutura da fortaleza
+        ├── CityGenerator.js    # Geração PROCEDURAL da cidade (Prédios, Terreno)
+        ├── DayNightCycle.js    # Ciclo de sol/lua direcional, atualização de skybox
+        ├── Dogs.js             # IA do cão companheiro (Follow/Sit)
+        ├── Dragon.js           # Criatura voadora montável
+        ├── Escada.js           # Gerador de degraus para o castelo
+        ├── ForestManager.js    # Posicionamento de árvores via instancing
+        ├── GroundSystem.js     # (Sendo depreciado em favor do CityGenerator)
+        ├── Mirror.js           # Reflexos planares
+        ├── Motorcycle.js       # Veículo terrestre com física de roda/suspensão
+        ├── Shop.js             # Lógica de compra de vestuário
+        └── WaterSystem.js      # Shader paramétrico de oceano e batimetria
+3. O Core Loop (main.js)
+O main.js atua como o maestro do jogo. A ordem de inicialização é estritamente definida para evitar concorrências de carregamento:
+
+Setup de WebGL: Instanciação do THREE.WebGLRenderer, Scene e PerspectiveCamera.
+
+Ambiente e Física: Instanciação do DayNightCycle e PhysicsWorld.
+
+Geração do Mundo: O CityGenerator é instanciado recebendo a cena e o mundo físico.
+
+Entidades DInâmicas: CharacterController (Jogador), WaterSystem, Castle, ForestManager, Dragon, Motorcycle, e Dogs.
+
+Interface: O UIManager é injetado com referências de todas as entidades para controlar a visibilidade dos botões contextuais (ex: botão de montar só aparece quando o player está perto do dragão).
+
+Loop (animate):
+
+Atualiza o tempo (delta, elapsed).
+
+Atualiza o ambiente (dayNight, water, city).
+
+Avalia estado da UI (se pausado, cessa a física).
+
+Processa a física (physics.step(delta)).
+
+Atualiza a máquina de estados dinâmicos (quem controla o input: o player a pé, montado na moto ou montado no dragão).
+
+4. Geração Procedural da Cidade (CityGenerator.js)
+Este é o arquivo mais complexo do projeto e a fonte dos desafios de integração recentes. Ele gera uma cidade densa sem carregar nenhum arquivo de modelo 3D externo (exceto para decorações avulsas).
+
+4.1. Filosofia de Renderização (Shaders Injetados)
+Em vez de usar .jpg ou .png para texturas de asfalto, concreto ou vidro, o sistema intercepta o onBeforeCompile do THREE.MeshStandardMaterial padrão.
+
+NOISE_GLSL: Uma biblioteca de funções de ruído rápido em GPU (cityHash12, cityNoise2, cityFbm) é injetada no topo de todos os shaders.
+
+Espaço de Mundo: As texturas procedurais são mapeadas usando coordenadas de mundo absolutas (vCityWorldPos), garantindo que InstancedMeshes (prédios copiados centenas de vezes) não pareçam idênticos, pois o ruído flui continuamente pelo espaço.
+
+Materiais Heroicos:
+
+_concreteBuildingMaterial(): Cria linhas de andar matemáticas a cada 3.1 metros de altura absoluta e aplica sujeira gerada por FBM baseada na proximidade do chão.
+
+_glassBuildingMaterial(): Usa um hash espacial para decidir aleatoriamente quais "janelas" (células de uma grade matemática) estão acesas à noite, gerando brilho (emissive) dinâmico.
+
+_groundMaterial(): Mescla areia, asfalto molhado e sujeira dependendo da distância do centro da praça e da costa.
+
+4.2. Instancing e Greebles
+A cidade é construída no método _buildPlazaBlocksAndBuildings().
+
+A cidade é separada em uma "Grade Jogável" (blocos de 46m) e um "Skyline" (anel externo).
+
+Usa THREE.InstancedMesh extensivamente para prédios, calçadas, meios-fios (curbMesh), ar-condicionados no telhado (acMesh), barricadas e postes de luz.
+
+As luzes dos postes e neons utilizam um sistema matemático no update(delta) do CityGenerator para piscarem com senoides defasadas de forma independente, simulando defeitos elétricos sem sobrecarregar a CPU com centenas de luzes dinâmicas do Three.js (usa-se cores emissivas no material).
+
+4.3. Topologia e Física (getTerrainHeight)
+A base matemática de elevação reside na função getTerrainHeight(x, z).
+
+A Praça Central (até um raio plazaRadius) é perfeitamente plana na altura baseHeight.
+
+A partir desse raio, o terreno desce via smoothstep em direção ao oceano (Z negativo/costa) e sobe com ruído em direção ao castelo (Z positivo/sul).
+
+Colisão do Chão: Usa um único CANNON.Box gigantesco na altura exata da baseHeight sob a praça. Fora da praça, a física desalinha da malha se não houver um CANNON.Heightfield (simplificação arquitetural aceita no momento para evitar travamentos de CANNON.Trimesh).
+
+Colisão de Instâncias: O sistema lê a matriz de cada InstancedMesh, decompõe em Posição, Rotação e Escala, e gera proxies físicos CANNON.Box e THREE.BoxGeometry invisíveis associados.
+
+5. Sistema de Animação (CharacterAnimator.js)
+A animação do jogador teve problemas recentes relacionados ao formato de arquivo e extensões.
+
+A classe recebe um arquivo base .glb (o personagem em T-Pose com os ossos essenciais).
+
+O método scanSkeleton varre a malha em busca de hips, leftArm, head, etc., normalizando nomes bizarros vindos do Mixamo (mixamorig_hips vira hips).
+
+Retargeting em Tempo Real (_retargetClip): Como os clipes de animação são carregados separadamente, o script reescreve os tracks de animação do Three.js. Ele substitui os nomes dos ossos do arquivo de animação genérico pelos nomes reais dos ossos da malha do jogador.
+
+O Bug Resolvido: O config.js originalmente requisitava arquivos .fbx que não existiam na pasta assets/animacoes/locomocao/. A correção apontou a constante CONFIG.ANIMATIONS para os arquivos .glb existentes (anim_run.glb, anim_falling.glb), o que destravou o carregamento da tela inicial.
+
+6. O Problema Atual: Ruas e Level Design
+6.1. Histórico da Falha do WebGL
+Recentemente, tentou-se implementar um sistema de edição em tempo real (rebuild()) atrelado à interface lil-gui para modificar a altura da cidade durante o jogo.
+
+A implementação inicial usava geometry.dispose() e group.remove() para apagar a cidade velha e instanciar tudo de novo a cada milímetro que o slider de altura era movido.
+
+Isso causou colapsos violentos no Garbage Collector do WebGL: GL_INVALID_FRAMEBUFFER_OPERATION: glDrawElements: Framebuffer is incomplete: Attachment has zero size.
+
+Solução Atual Aplicada: A cidade agora constrói os buffers apenas uma vez. O lil-gui apenas define flags (_dirty = true), e o update() sobrescreve os atributos já alocados na memória de vídeo (needsUpdate = true). Isso estabilizou a GPU.
+
+6.2. O Z-Fighting da Rua
+O Asfalto procedural (_buildRoadRibbon) é uma BufferGeometry gerada através de uma CatmullRomCurve3.
+
+O asfalto e a praça de concreto ficam coplanares. Para evitar Z-fighting (texturas piscando), o shader de asfalto tem as propriedades polygonOffset = true, polygonOffsetFactor = -4 ativadas nativamente.
+
+Erro de Winding: Houve um momento em que a pista ficou invisível debaixo da praça. A causa era a ordem dos vértices nos triângulos (indices.push(a, b, c, b, d, c)). O Winding estava no sentido horário visto de cima, o que fazia o FrontSide do material descartar a malha. Isso já foi corrigido no último backup funcional.
+
+6.3. O Grande Desafio Arquitetural (Próximo Passo Inegociável)
+O gerador de cidade atual (CityGenerator.js) cria rodovias procedurais que cruzam a cidade. No entanto, ele posiciona os prédios e as calçadas em um grid matemático rigoroso que ignora completamente as estradas.
+
+Consequência: As rodovias atravessam o meio dos arranha-céus. Os prédios nascem no meio da pista.
+
+Solução Exigida: A lógica das estradas deve ser EXTRAÍDA do CityGenerator.js e movida para uma classe nova e independente chamada RoadSystem.js.
+
+7. Instruções e Requisitos Rigorosos para a Próxima IA
+Se você é a IA responsável por continuar o desenvolvimento a partir deste documento, sua única e principal missão é executar a refatoração das estradas. Não altere o CharacterController, não modifique as lógicas de importação do config.js e preserve o funcionamento do lil-gui já estabilizado no UIManager.js.
+
+Sua Tarefa Técnica:
+
+Criar src/world/RoadSystem.js:
+
+Este arquivo deve ser responsável por gerar as malhas de asfalto (CatmullRom).
+
+Deve conter materiais procedurais que se adaptem ao tipo de via: 'via-dupla' (faixa amarela no centro) e 'mao-unica' (múltiplas faixas tracejadas).
+
+Crucial: Deve fornecer um método isPointOnRoad(x, z, margin) otimizado (sem alocação de objetos em loop) que retorne true se as coordenadas baterem com a área do asfalto gerado.
+
+Atualizar src/world/CityGenerator.js:
+
+Remova toda a geometria, materiais e instâncias de asfalto/ruas desta classe.
+
+A classe deve receber uma função ou método populate(roadSystem).
+
+No loop _buildPlazaBlocksAndBuildings(), ao varrer a grade matemática de quarteirões, adicione a verificação: if (roadSystem.isPointOnRoad(cx, cz, 3.0)) continue;. Isso fará com que o gerador aborte a criação de prédios, caixotes, calçadas ou meios-fios sempre que a coordenada cair em cima do asfalto, criando quarteirões e ruas perfeitamente lógicos.
+
+Atualizar src/main.js:
+
+Instancie a cidade.
+
+Instancie o RoadSystem.
+
+Declare rotas manuais usando o novo sistema. A instrução do desenvolvedor humano exige a criação de uma Rotatória Perfeita no centro do mapa (0, 0) e avenidas Leste/Oeste e Norte/Sul interligadas a ela.
+
+Chame city.populate(roads) para que a cidade brote em volta do desenho manual que você fez das ruas.
+
+
+
+
+Entendi perfeitamente. Como a IA não vai tocar no código fonte e o objetivo é apenas apresentar a ela o universo, a estética, as mecânicas e a essência do "Império de Cinzas e Fogo", o tom deve ser outro. Precisamos de um Game Design Document (GDD) narrativo e conceitual que a faça "respirar" o ar de Nova Dracônia.
+
+Vou escrever uma documentação expandida e rica em lore, detalhando a visão do jogo, os sistemas de forma lúdica (sem scripts) e o que queremos alcançar com a atmosfera. Assim ela saberá o que é o jogo e poderá ajudar a criar missões, diálogos ou expandir o mundo.
+
+
+
+
+
+
+
+
+
+
+**DOCUMENTO DE VISÃO E GAME DESIGN: IMPÉRIO DE CINZAS E FOGO**
+
+**1. Visão Geral do Jogo**
+"Império de Cinzas e Fogo" é um jogo de mundo aberto em terceira pessoa que mistura exploração urbana, mobilidade extrema e elementos de fantasia épica dentro de um cenário contemporâneo-distópico. A premissa gira em torno da "Ilha de Nova Dracônia", uma metrópole costeira que contrasta arranha-céus imponentes e becos de concreto com a magia ancestral de um castelo insular e o poder de feras mitológicas.
+A estética do jogo é vibrante, utilizando iluminação dinâmica avançada (ciclo de dia/noite), oceanos volumétricos e shaders procedurais para dar textura ao mundo (asfalto desgastado, fachadas de prédios refletivas, areia úmida), dispensando o uso de texturas planas e criando uma identidade visual única e estilizada.
+
+**2. A Ambientação: Ilha de Nova Dracônia**
+A ilha é o palco principal das operações. Ela é dividida em zonas de interesse distintas:
+
+* **A Praça Central (Downtown):** O coração financeiro e comercial. Arranha-céus de vidro espelhado e blocos de concreto armado criam um labirinto vertical. O asfalto corta os quarteirões ligando-se a uma grande rotatória central, iluminada à noite por luzes de neon e postes amarelados.
+* **A Costa e o Oceano:** As praias de areia fina cedem espaço para um oceano profundo que reage ao clima. Há um grande Píer de madeira abandonado a leste, ladeado por velhos armazéns de tijolos que guardam segredos (ou contrabando).
+* **O Castelo (A Fortaleza Insular):** Ao sul da metrópole, repousando ligeiramente abaixo do nível do mar, repousa uma imponente fortaleza medieval. É o contraste absoluto com a cidade moderna. Conectado ao continente por uma ponte/escadaria de pedra, ele é um bastião de tempos antigos, portões maciços e segredos arcanos.
+* **A Floresta e as Bordas:** Bosques densos pontuam os limites da cidade, abrigando fauna local (como coelhos) e servindo de cobertura.
+
+**3. O Protagonista e a Mobilidade**
+O jogador controla um Operador (com modelos customizáveis, como "Yasmin" ou "Gustavo", podendo trocar de roupas, de um vestido branco elegante a um capacete off-road agressivo). A mobilidade é o trunfo do jogo:
+
+* **A Pé (Parkour):** O jogador pode correr, pular, e navegar verticalmente e horizontalmente pela geometria urbana. O sistema de animação permite transições suaves entre caminhada, corrida, pulo e queda livre. Existem comandos de "Dançar" e "Comemorar" para interações lúdicas.
+* **A Moto (Honda Twister 300):** Para rasgar o asfalto de Nova Dracônia, o jogador pode pilotar uma motocicleta realista. Ela conta com física de suspensão, aderência de rodas, farol funcional (acionável pelo jogador) e buzina.
+* **A Besta (O Dragão):** O elemento surpresa e de poder máximo. Com um chamado (um assobio tático ou comando), o jogador invoca um enorme dragão voador. Ao montar, o jogo ganha escala total. O jogador pode levantar voo sobre os arranha-céus, dominar os céus e aterrissar em telhados. O rugido e o som das asas cortando o vento (sfx `dragon-voando`) anunciam sua presença.
+
+**4. A Fauna e Companheiros**
+O mundo não é vazio. Além de animais silvestres, o jogador conta com a lealdade de companheiros caninos (como um Pastor Alemão ou um Golden Retriever). Eles têm inteligência artificial própria, seguindo o jogador pelas ruas, farejando pistas ou apenas acompanhando a caminhada urbana e sentando ao lado do dono quando ele para.
+
+**5. Modos de Jogo e Missões**
+O mundo serve como *hub* para três tipos principais de atividades que exploram as mecânicas de jogo:
+
+* **Exploração Livre (Free Roam):** A essência da sandbox. Pilotar a moto pelas orlas, voar de dragão até o topo do castelo, testar os reflexos na água e buscar "Memórias" (colecionáveis brilhantes que liberam fotografias).
+* **Parkour Contrarrelógio:** Desafios de mobilidade vertical. O jogador precisa ativar pontos de controle (checkpoints) espalhados pelos telhados, usando caixotes, marquises e saltos precisos. O objetivo é bater o recorde de tempo, com o HUD mostrando o progresso em tempo real.
+* **Domínio de Altares (Control Points):** Um modo competitivo e territorial. Zonas espalhadas pelo mapa (os "altares") precisam ser capturadas e mantidas. O jogador (Azul) disputa a pontuação contra uma IA ou Facção Rival (Vermelha) que tenta invadir e roubar esses territórios. Exige pensamento tático sobre qual área defender e velocidade para cruzar a cidade para impedir invasões.
+
+**6. Atmosfera e Direção de Arte**
+
+* **Tempo Dinâmico:** O sol nasce e se põe. Durante o dia, as praias são claras e o castelo projeta longas sombras. À noite, a poluição visual toma conta: as janelas dos prédios acendem sozinhas em padrões matemáticos de "escritórios trabalhando até tarde", neons tremeluzem na base dos edifícios por falhas elétricas, e os postes de luz iluminam as marcações no asfalto gasto.
+* **A Física Sutil:** Barris de óleo, lixeiras, caixotes de madeira e barricadas de concreto estão espalhados como "clutter" (entulho urbano). Eles possuem massa e colisão, servindo tanto de cobertura em tiroteios quanto de obstáculos para o pneu da moto.
+
+**7. O Objetivo Narrativo Atual**
+A infraestrutura principal está operante. A cidade existe, o jogador controla seus veículos, e a loja funciona. Nosso desafio e foco de design atual é **Costurar a Coerência do Level Design**.
+Em vez de ruas caóticas, a cidade precisa respirar lógica de engenharia urbana. O asfalto não deve colidir com o concreto, as avenidas devem ligar o cais à praça e desembocar na rotatória central. As docas e o castelo devem parecer destinos lógicos de uma via. Estamos no estágio de polir o "traçado" da ilha, garantindo que o palco do jogo faça tanto sentido arquitetônico quanto tem de impacto visual.
+
+Este documento encerra o escopo do que é "Império de Cinzas e Fogo". Entenda essas regras de mundo e essas opções de gameplay para sugerirmos as próximas missões, os próximos passos do Level Design e como integrar o lore da magia do dragão no cenário distópico-urbano de Nova Dracônia.

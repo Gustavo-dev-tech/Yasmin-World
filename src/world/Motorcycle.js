@@ -37,7 +37,7 @@ export class Motorcycle {
     scene,
     physics,
     player,
-    spawnPosition = new THREE.Vector3(6, 0, 142),
+    spawnPosition = new THREE.Vector3(9, 0, 122),
     modelUrl = './assets/models/veiculos/moto_twister_300.glb'
   }) {
     this.scene = scene;

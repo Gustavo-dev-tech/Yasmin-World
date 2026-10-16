@@ -58,6 +58,8 @@ export class WaterSystem {
     };
 
     this._buildMaterial();
+    this.onWorldSizeChange = null; // callback(landSize, oceanSize) — o main.js liga o CityGenerator
+    this._pendingSize = null;
     this._rebuildGeometry();
 
     this.mesh.position.y = this.params.waterLevel;
@@ -127,34 +129,62 @@ export class WaterSystem {
     }
 
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const posAttr = new THREE.BufferAttribute(positions, 3);
+    posAttr.setUsage(THREE.DynamicDrawUsage); // reescrito no lugar em setWorldSize()
+    geo.setAttribute('position', posAttr);
     geo.setIndex(indices);
     geo.computeVertexNormals();
     return geo;
   }
 
+  /**
+   * REDIMENSIONAMENTO NÃO-DESTRUTIVO: reescreve APENAS os floats do buffer `position`
+   * existente (e normais/bounds). O índice não muda: a quantidade e a ORDEM das
+   * coordenadas do anel independem dos tamanhos (só os valores mudam), então a mesma
+   * topologia vale para qualquer landSize/oceanSize. Zero geometry.dispose().
+   */
+  _rewriteRingGeometry(geo, coords, heightFn) {
+    const n = coords.length;
+    const pos = geo.attributes.position;
+    if (pos.count !== n * n) {
+      console.warn('[WaterSystem] topologia do anel mudou; redimensionamento ignorado.');
+      return;
+    }
+    const arr = pos.array;
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const x = coords[i], z = coords[j];
+        const d = Math.max(Math.abs(x), Math.abs(z)) - this.landHalf;
+        const idx = (j * n + i) * 3;
+        arr[idx] = x;
+        arr[idx + 1] = heightFn(Math.max(d, 0));
+        arr[idx + 2] = z;
+      }
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();               // reaproveita o atributo 'normal' existente
+    geo.attributes.normal.needsUpdate = true;
+    geo.computeBoundingSphere();
+    geo.computeBoundingBox();
+  }
+
   _rebuildGeometry() {
     const coords = this._axisCoords();
-    const waterGeo = this._buildRingGeometry(coords, () => 0);
-    const seabedGeo = this._buildRingGeometry(coords, (d) => this._seabedHeightJS(d));
 
-    if (this.mesh) {
-      this.mesh.geometry.dispose();
-      this.mesh.geometry = waterGeo;
+    if (this.mesh && this.seabed) {
+      // Já existe: só reescreve os vértices (nada de dispose / geometria nova).
+      this._rewriteRingGeometry(this.mesh.geometry, coords, () => 0);
+      this._rewriteRingGeometry(this.seabed.geometry, coords, (d) => this._seabedHeightJS(d));
     } else {
-      this.mesh = new THREE.Mesh(waterGeo, this.material);
-    }
-
-    if (this.seabed) {
-      this.seabed.geometry.dispose();
-      this.seabed.geometry = seabedGeo;
-    } else {
-      this.seabed = new THREE.Mesh(seabedGeo, this._buildSeabedMaterial());
+      this.mesh = new THREE.Mesh(this._buildRingGeometry(coords, () => 0), this.material);
+      this.seabed = new THREE.Mesh(
+        this._buildRingGeometry(coords, (d) => this._seabedHeightJS(d)),
+        this._buildSeabedMaterial()
+      );
       this.seabed.receiveShadow = true;
+      this.scene.add(this.mesh);
+      this.scene.add(this.seabed);
     }
-
-    if (!this.mesh.parent) this.scene.add(this.mesh);
-    if (!this.seabed.parent) this.scene.add(this.seabed);
 
     this.uniforms.uLandHalf.value = this.landHalf;
     this.uniforms.uShelfWidth.value = this.shelfWidth;
@@ -162,15 +192,33 @@ export class WaterSystem {
     this.uniforms.uAbyssDepth.value = this.abyssDepth;
   }
 
-  setWorldSize(landSize, oceanSize) {
+  /**
+   * Redimensiona solo (buraco central) e oceano em tempo real, sem recriar geometria.
+   * `silent: true` não dispara onWorldSizeChange (evita eco quando a cidade é quem manda).
+   */
+  setWorldSize(landSize, oceanSize, { silent = false } = {}) {
+    landSize = THREE.MathUtils.clamp(landSize, 60, 6000);
+    oceanSize = Math.max(oceanSize, landSize + 40); // garante a faixa de água (topologia estável)
+    if (landSize === this.landSize && oceanSize === this.oceanSize) return;
+
     this.landSize = landSize;
     this.oceanSize = oceanSize;
     this.landHalf = landSize / 2;
     this.oceanHalf = oceanSize / 2;
+    this.params.landSize = landSize;     // sliders da GUI (.listen) acompanham
+    this.params.oceanSize = oceanSize;
+
     const band = Math.max(this.oceanHalf - this.landHalf, 1);
     this.shelfWidth = THREE.MathUtils.clamp(band * 0.18, 6, 40);
     this.abyssDistance = THREE.MathUtils.clamp(band * 0.85, this.shelfWidth * 2, band);
     this._rebuildGeometry();
+
+    if (!silent && this.onWorldSizeChange) this.onWorldSizeChange(landSize, oceanSize);
+  }
+
+  /** Para sliders: só enfileira; o update() aplica 1x por frame (arrastar = 1 reescrita/frame). */
+  requestWorldSize(landSize, oceanSize) {
+    this._pendingSize = { landSize, oceanSize };
   }
 
   _makeWaveDirections() {
@@ -574,9 +622,9 @@ export class WaterSystem {
   attachGUI(gui, dayNight) {
     const p = this.params;
 
-    const fWorld = gui.addFolder('🗺️ Mundo (reconstrói a malha)');
-    fWorld.add(p, 'landSize', 60, 2000, 10).name('Tamanho do solo').onFinishChange((v) => this.setWorldSize(v, p.oceanSize));
-    fWorld.add(p, 'oceanSize', 200, 5000, 50).name('Extensão do oceano').onFinishChange((v) => this.setWorldSize(p.landSize, v));
+    const fWorld = gui.addFolder('🗺️ Mundo (redimensiona sem recriar)');
+    fWorld.add(p, 'landSize', 60, 2000, 10).name('Tamanho do solo').listen().onChange((v) => this.requestWorldSize(v, p.oceanSize));
+    fWorld.add(p, 'oceanSize', 200, 5000, 50).name('Extensão do oceano').listen().onChange((v) => this.requestWorldSize(p.landSize, v));
     fWorld.add(p, 'waterLevel', -5, 2, 0.05).name('Nível do mar').onChange((v) => { this.mesh.position.y = v; });
 
     const fWave = gui.addFolder('🌊 Ondas');
@@ -605,6 +653,11 @@ export class WaterSystem {
   }
 
   update(delta, elapsed, activePlayerPos = null, dayNight = null) {
+    if (this._pendingSize) {
+      const { landSize, oceanSize } = this._pendingSize;
+      this._pendingSize = null;
+      this.setWorldSize(landSize, oceanSize);
+    }
     this.elapsedTime = elapsed;
     const u = this.uniforms;
     u.uTime.value = elapsed;
