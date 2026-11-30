@@ -60,14 +60,30 @@ export const CONFIG = {
   // Caminhada: o clipe de andar (Mixamo, 1,2 s) que já vem em garota_animada.glb.
   WALK_ANIMATION_URL: './assets/models/personagens/garota_animada.glb',
   
+  // Rodada 13: todas as animações foram testadas no esqueleto da Yasmin (tests/probe_anim.mjs ->
+  // tests/probe_anim.txt). Ficaram de fora as cópias quebradas (pernas viradas para cima):
+  // "Animações FBX/GLB/*.glb" e "animacoes/combate/anim_boxing.glb" — use os FBX originais.
   ANIMATIONS: {
     idle: './assets/animacoes/locomocao/anim_dwarf.glb',
     walk: './assets/models/personagens/garota_animada.glb',
     run: './assets/animacoes/locomocao/anim_run.glb',
-    jump: './assets/animacoes/locomocao/anim_falling.glb', 
     falling: './assets/animacoes/locomocao/anim_falling.glb',
-    stairs: './assets/animacoes/locomocao/anim_dwarf2.glb',
-  }
+    // subir escada/rampa: o FBX "stairs" (antes apontava para anim_dwarf2.glb, que é a corrida)
+    stairs: './assets/animacoes/locomocao/stairs',
+  },
+  // Golpes, pulo, danças, comemorações e beijo (carregam junto, em paralelo)
+  EXTRA_ANIMATIONS: {
+    jump: './assets/Animações FBX/Jump (correndo).fbx',          // Espaço · B no controle (sem arma)
+    victory: './assets/animacoes/interacoes/anim_victory.glb',    // Comemorar (alterna com excited)
+    excited: './assets/animacoes/interacoes/anim_excited.glb',
+    dance_macarena: './assets/animacoes/interacoes/anim_macarena.glb', // Dançar (alterna com hiphop)
+    hiphop: './assets/animacoes/interacoes/anim_hiphop.glb',
+    punch: './assets/Animações FBX/Jab Cross.fbx',               // soco (sem arma): clique / F / RB
+    boxing: './assets/Animações FBX/Boxing Punch Combo.fbx',     // 3º golpe da sequência
+    kick: './assets/Animações FBX/Mma Kick.fbx',                 // chute (2º golpe)
+    kick2: './assets/Animações FBX/Inside Crescent Kick.fbx',    // chute giratório (4º golpe)
+    kiss: './assets/Animações FBX/Kiss.fbx',                     // beijo no(a) parceiro(a) (E perto)
+  },
 };
 
 

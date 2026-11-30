@@ -1,0 +1,67 @@
+cafe (60.5,21.6) centro -> rua (60.5,5.1) a 16.5 m | rua=true laje=false chão=0.0
+mansao (-230,300) residencial -> SEM RUA (fica) | rua=false laje=true chão=0.2
+esconderijo (210,-220) residencial -> SEM RUA (fica) | rua=false laje=true chão=0.2
+concessionaria (200,120) residencial -> rua (178.0,120.0) a 22.0 m | rua=true laje=false chão=0.0
+orla (0,352) fora -> rua (1.8,345.4) a 6.8 m | rua=true laje=false chão=0.0
+galpao (44,330) docas -> rua (44.0,349.0) a 19.0 m | rua=true laje=false chão=0.0
+cais (-120,362) fora -> rua (-120.0,355.0) a 7.0 m | rua=true laje=false chão=0.0
+casa (-112.5,316) residencial -> SEM RUA (fica) | rua=false laje=true chão=0.2
+escada (0,-205) castelo -> SEM RUA (fica) | rua=false laje=false chão=0.0
+castelo (0,-250) castelo -> SEM RUA (fica) | rua=false laje=false chão=0.0
+   1-3 c13a amostra (-221.2,300.0) rua=false laje=true chão=0.2 dist-centro 8.8
+   1-3 c13a amostra (-216.6,303.6) rua=false laje=true chão=0.2 dist-centro 13.9
+   1-3 c13a amostra (-219.9,305.9) rua=false laje=true chão=0.2 dist-centro 11.7
+1-3 c13a: 24 pontos, 0 dentro de prédio, 19 sem rua, chão 0.0..0.2
+   1-3 c13b amostra (-224.5,300.0) rua=false laje=true chão=0.2 dist-centro 5.5
+   1-3 c13b amostra (-221.6,302.2) rua=false laje=true chão=0.2 dist-centro 8.7
+   1-3 c13b amostra (-223.7,303.7) rua=false laje=true chão=0.2 dist-centro 7.3
+1-3 c13b: 24 pontos, 0 dentro de prédio, 24 sem rua, chão 0.2..0.2
+   2-4 c24a amostra (52.3,349.0) rua=true laje=false chão=0.0 dist-centro 8.3
+   2-4 c24a amostra (56.6,355.0) rua=true laje=false chão=0.0 dist-centro 13.9
+   2-4 c24a amostra (53.5,355.0) rua=true laje=false chão=0.0 dist-centro 11.2
+2-4 c24a: 24 pontos, 0 dentro de prédio, 0 sem rua, chão 0.0..0.0
+   2-4 c24b amostra (49.5,349.0) rua=true laje=false chão=0.0 dist-centro 5.5
+   2-4 c24b amostra (52.4,349.0) rua=true laje=false chão=0.0 dist-centro 8.4
+   2-4 c24b amostra (50.3,355.0) rua=true laje=false chão=0.0 dist-centro 8.7
+2-4 c24b: 24 pontos, 0 dentro de prédio, 0 sem rua, chão 0.0..0.0
+   3-1 c31 amostra (-112.3,355.0) rua=true laje=false chão=0.0 dist-centro 7.7
+   3-1 c31 amostra (-108.3,355.0) rua=true laje=false chão=0.0 dist-centro 11.7
+   3-1 c31 amostra (-111.1,355.0) rua=true laje=false chão=0.0 dist-centro 8.9
+3-1 c31: 24 pontos, 0 dentro de prédio, 0 sem rua, chão 0.0..0.0
+   3-2 c32a amostra (-110.1,355.0) rua=true laje=false chão=0.0 dist-centro 9.9
+   3-2 c32a amostra (-104.9,355.0) rua=true laje=false chão=0.0 dist-centro 15.1
+   3-2 c32a amostra (-108.6,355.0) rua=true laje=false chão=0.0 dist-centro 11.4
+3-2 c32a: 24 pontos, 0 dentro de prédio, 0 sem rua, chão 0.0..0.0
+   3-2 c32b amostra (-110.1,355.0) rua=true laje=false chão=0.0 dist-centro 9.9
+   3-2 c32b amostra (-104.9,355.0) rua=true laje=false chão=0.0 dist-centro 15.1
+   3-2 c32b amostra (-108.6,355.0) rua=true laje=false chão=0.0 dist-centro 11.4
+3-2 c32b: 24 pontos, 0 dentro de prédio, 0 sem rua, chão 0.0..0.0
+   3-2 c32c amostra (-114.5,355.0) rua=true laje=false chão=0.0 dist-centro 5.5
+   3-2 c32c amostra (-111.6,355.0) rua=true laje=false chão=0.0 dist-centro 8.4
+   3-2 c32c amostra (-113.7,355.0) rua=true laje=false chão=0.0 dist-centro 6.3
+3-2 c32c: 24 pontos, 0 dentro de prédio, 0 sem rua, chão 0.0..0.0
+   4-2 c42a amostra (8.8,-205.0) rua=false laje=false chão=0.0 dist-centro 8.8
+   4-2 c42a amostra (13.4,-201.4) rua=false laje=false chão=0.0 dist-centro 13.9
+   4-2 c42a amostra (12.1,-178.0) rua=true laje=false chão=0.0 dist-centro 29.6
+4-2 c42a: 24 pontos, 0 dentro de prédio, 16 sem rua, chão 0.0..0.0
+   4-2 c42b amostra (8.8,-205.0) rua=false laje=false chão=0.0 dist-centro 8.8
+   4-2 c42b amostra (13.4,-201.4) rua=false laje=false chão=0.0 dist-centro 13.9
+   4-2 c42b amostra (12.1,-178.0) rua=true laje=false chão=0.0 dist-centro 29.6
+4-2 c42b: 24 pontos, 0 dentro de prédio, 16 sem rua, chão 0.0..0.0
+   4-3 c43a amostra (9.9,-250.0) rua=false laje=false chão=0.0 dist-centro 9.9
+   4-3 c43a amostra (15.1,-246.0) rua=false laje=false chão=0.0 dist-centro 15.6
+   4-3 c43a amostra (11.4,-243.4) rua=false laje=false chão=0.0 dist-centro 13.2
+4-3 c43a: 24 pontos, 0 dentro de prédio, 24 sem rua, chão 0.0..0.0
+   4-3 c43b amostra (6.6,-250.0) rua=false laje=false chão=0.0 dist-centro 6.6
+   4-3 c43b amostra (10.1,-247.3) rua=false laje=false chão=0.0 dist-centro 10.4
+   4-3 c43b amostra (7.6,-245.6) rua=false laje=false chão=0.0 dist-centro 8.8
+4-3 c43b: 24 pontos, 0 dentro de prédio, 24 sem rua, chão 0.0..0.0
+racha (-260,352) faixa a 3.4 m | rua=true laje=false chão=0.0
+racha (-160,352) faixa a 3.0 m | rua=true laje=false chão=0.0
+racha (-60,352) faixa a 3.0 m | rua=true laje=false chão=0.0
+racha (40,352) faixa a 3.0 m | rua=true laje=false chão=0.0
+racha (140,352) faixa a 3.0 m | rua=true laje=false chão=0.0
+racha (240,352) faixa a 3.0 m | rua=true laje=false chão=0.0
+racha (320,352) faixa a 3.0 m | rua=true laje=false chão=0.0
+racha: 580 m em 85 s = média 25 km/h; esportivo max 223 km/h
+FIM

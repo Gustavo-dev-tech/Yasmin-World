@@ -1,0 +1,18 @@
+[04:02:15] abrindo http://127.0.0.1:5762/index.html
+[04:02:56] carregou (com castelo): true
+[04:03:17] chão: {"yard":{"y":2.8396185958512428,"clamp":{"x0":-24.730294232729644,"x1":24.730294232729644,"z0":-270.3865466931012,"z1":-229.6134533068988}},"patio":"2.84","patioDeBaixo":"0.00","peDaEscada":"0.00","meioDaEscada":"0.17","fora":"0.20","obstaculos":987}
+[04:03:17] lutas:
+1-3 c13a: 5/5 nasceram, 0 em lugar bloqueado, y 0..0.2, mais longe 34.5 m do centro (-230,300)
+1-3 c13b: 3/3 nasceram, 0 em lugar bloqueado, y 0.2..0.2, mais longe 7.6 m do centro (-230,300)
+2-4 c24a: 6/6 nasceram, 0 em lugar bloqueado, y 0.2..0.2, mais longe 14.9 m do centro (44,330)
+2-4 c24b: 4/4 nasceram, 0 em lugar bloqueado, y 0.2..0.2, mais longe 10.0 m do centro (44,330)
+3-1 c31: 4/4 nasceram, 0 em lugar bloqueado, y 0..0, mais longe 13.4 m do centro (-120,362)
+3-2 c32a: 5/5 nasceram, 0 em lugar bloqueado, y 0..0, mais longe 15.9 m do centro (-120,362)
+3-2 c32b: 4/4 nasceram, 0 em lugar bloqueado, y 0..0, mais longe 17.4 m do centro (-120,362)
+3-2 c32c: 3/3 nasceram, 0 em lugar bloqueado, y 0..0, mais longe 7.9 m do centro (-120,362)
+4-2 c42a: 5/5 nasceram, 0 em lugar bloqueado, y 0..0, mais longe 15.6 m do centro (0,-205)
+4-2 c42b: 7/7 nasceram, 0 em lugar bloqueado, y 0..0, mais longe 14.7 m do centro (0,-205)
+4-3 c43a: 6/6 nasceram, 0 em lugar bloqueado, y 2.84..2.84, mais longe 17.9 m do centro (0,-250)
+4-3 c43b: 4/4 nasceram, 0 em lugar bloqueado, y 2.84..2.84, mais longe 11.5 m do centro (0,-250)
+[04:03:33] estrelas: 1-3(-230,300) 2-1(-105,302) 2-2(200,120) 2-3(-260,352) 2-4(44,330) 3-1(-120,362) 3-2(-120,362) 4-1(-105,302) 4-2(0,-205) 4-3(0,-205) 5-1(61,22)
+[04:03:55] FIM

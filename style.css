@@ -788,6 +788,9 @@ body > canvas.nd-wasted { filter: grayscale(1) contrast(1.2) brightness(.7); }
     radial-gradient(circle, #fff 0 1.6px, transparent 2.4px), linear-gradient(#fff,#fff) 50% 0/2px 8px no-repeat, linear-gradient(#fff,#fff) 50% 100%/2px 8px no-repeat,
     linear-gradient(#fff,#fff) 0 50%/8px 2px no-repeat, linear-gradient(#fff,#fff) 100% 50%/8px 2px no-repeat; box-shadow: none; filter: drop-shadow(0 0 1.5px #000); }
 #crosshair.hit { background: #ef4444 !important; filter: drop-shadow(0 0 3px #ef4444); }
+/* nível de zoom da luneta (Rodada 12) */
+#scope-overlay .scope-zoom { position: absolute; left: 50%; top: calc(50% + 35vh); transform: translateX(-50%); color: #e5e7eb;
+  font: 700 14px 'Segoe UI', system-ui, sans-serif; letter-spacing: .08em; text-shadow: 0 1px 2px #000; white-space: nowrap; }
 #scope-overlay { position: fixed; inset: 0; z-index: 998; pointer-events: none;
     background: radial-gradient(circle at center, transparent 0 33vh, rgba(0,0,0,.96) 33.4vh),
       linear-gradient(rgba(0,0,0,.9), rgba(0,0,0,.9)) 50% 50%/1.5px 66vh no-repeat, linear-gradient(rgba(0,0,0,.9), rgba(0,0,0,.9)) 50% 50%/66vh 1.5px no-repeat; }
@@ -861,6 +864,9 @@ body.nd-menu-open #story-hud { display: none !important; }
 #veh-hud .vh-bar { height: 4px; margin-top: 7px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
 #veh-hud .vh-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #a3e635); }
 #veh-hud.low .vh-bar i { background: linear-gradient(90deg, #ef4444, #f97316); }
+/* moto Honda Twister: a barra é o ponteiro de velocidade (verde -> amarelo -> vermelho no turbo) */
+#veh-hud.moto { bottom: 268px; }
+#veh-hud.moto .vh-bar i { background: linear-gradient(90deg, #22c55e 0%, #facc15 60%, #ef4444 100%); background-size: 150px 4px; }
 #veh-name { position: fixed; right: 26px; bottom: 196px; z-index: 990; pointer-events: none; opacity: 0; color: #fff;
   font: italic 800 30px 'Segoe UI', system-ui, sans-serif; letter-spacing: .02em; text-shadow: 0 2px 0 #000, 0 0 18px rgba(0,0,0,.8); }
 #veh-name.on { animation: veh-name 3.2s ease forwards; }

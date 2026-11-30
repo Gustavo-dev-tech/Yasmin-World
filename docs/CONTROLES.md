@@ -33,7 +33,10 @@ Nomes dos botões do controle: **A B X Y**, **LB RB** (ombros), **LT RT** (gatil
 | Mapa grande (GPS) | M (Esc fecha) | Clique do RS ou D-pad ← (B fecha) |
 | Celular | N, ou clique no botão **📱 Celular** | View |
 | Pausa (mapa, história, gráficos, controles) | Esc ou P, ou botão ⏸️ | Menu |
-| Comemorar / Dançar | Botões da tela | D-pad ↑ / D-pad ↓ |
+| Comemorar (alterna Victory / Excited) / Dançar (alterna Macarena / Hip Hop) | Botões da tela | D-pad ↑ / D-pad ↓ |
+| Pular | Espaço | B (sem arma na mão) |
+| Briga sem arma: soco → chute → sequência de socos → chute giratório (golpes seguidos em até 1,1 s) | Clique rápido no jogo ou F | RB (sem arma na mão) |
+| Beijo no(a) parceiro(a) | E perto dele(a) → "Dar um beijo" | X perto dele(a) |
 
 ## Armas
 
@@ -42,10 +45,11 @@ Nomes dos botões do controle: **A B X Y**, **LB RB** (ombros), **LT RT** (gatil
 | Sacar / guardar | Q | LB (toque rápido) |
 | Roda de armas (câmera lenta, preto e branco) | Tab (segurar) · Q/E giram | LB (segurar) + analógico direito escolhe · RB gira |
 | Escolher categoria direto | 1 a 8 | — (use a roda) |
-| Próxima arma | — | RB |
+| Próxima arma | — | RB (com arma na mão; sem arma o RB dá golpe) |
 | Mirar (câmera no ombro) | Botão direito do mouse | LT |
+| Rifle de precisão: zoom da luneta (2x · 4x · 7x · 12x) | Rodinha do mouse mirando | D-pad ↑ / ↓ mirando |
 | Atirar | Botão esquerdo do mouse | RT |
-| Recarregar | R ou X | B |
+| Recarregar | R ou X | B (com arma na mão; sem arma o B pula) |
 
 ## Carro, caminhão, ônibus e motos do trânsito
 
@@ -69,7 +73,9 @@ Nomes dos botões do controle: **A B X Y**, **LB RB** (ombros), **LT RT** (gatil
 | Farol | F, ou botão da tela | D-pad ↑ |
 | Descer | E | X |
 
-O(a) parceiro(a) sobe na garupa quando você monta (se estiver a menos de 35 m).
+O(a) parceiro(a) sobe na garupa quando você monta (se estiver a menos de 35 m). A moto tem
+velocímetro (a barra mostra quanto da velocidade máxima com turbo você está usando).
+O cachorro espera no chão enquanto você está em qualquer veículo, na roda-gigante ou no sofá/cama.
 
 ## Helicóptero (heliponto da praia)
 

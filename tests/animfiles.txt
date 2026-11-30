@@ -1,0 +1,61 @@
+﻿    931332  assets\animacoes\combate\anim_boxing.glb
+   1673092  assets\animacoes\interacoes\anim_excite2.glb
+   1514120  assets\animacoes\interacoes\anim_excited.glb
+   1420172  assets\animacoes\interacoes\anim_hiphop.glb
+   1587896  assets\animacoes\interacoes\anim_macarena.glb
+   1571656  assets\animacoes\interacoes\anim_victory.glb
+    569824  assets\animacoes\interacoes\montada_dragon.fbx
+   1472420  assets\animacoes\locomocao\anim_dwarf.glb
+   1843008  assets\animacoes\locomocao\anim_dwarf2.glb
+   2320208  assets\animacoes\locomocao\anim_dwarf4.glb
+   1406756  assets\animacoes\locomocao\anim_falling.glb
+   1366708  assets\animacoes\locomocao\anim_run.glb
+    359616  assets\animacoes\locomocao\stairs
+   2134784  assets\Animações FBX\Boxing Punch Combo.fbx
+   2355632  assets\Animações FBX\Dwarf Idle.fbx
+   2517792  assets\Animações FBX\Excited.fbx
+   2188832  assets\Animações FBX\Falling Down.fbx
+   2279424  assets\Animações FBX\Hip Hop Dancing.fbx
+   2243184  assets\Animações FBX\Inside Crescent Kick.fbx
+   2113520  assets\Animações FBX\Jab Cross.fbx
+   2027184  assets\Animações FBX\Jump (correndo).fbx
+   2377584  assets\Animações FBX\Kiss.fbx
+   2647824  assets\Animações FBX\Macarena Dance.fbx
+   2135664  assets\Animações FBX\Mma Kick.fbx
+   2002816  assets\Animações FBX\Run Forward.fbx
+   2676480  assets\Animações FBX\Victory.fbx
+    931332  assets\Animações FBX\GLB\Boxing Punch Combo.glb
+   1041964  assets\Animações FBX\GLB\Dwarf Idle.glb
+   1093196  assets\Animações FBX\GLB\Excited.glb
+   1137044  assets\Animações FBX\GLB\Macarena Dance.glb
+    908416  assets\Animações FBX\GLB\Run Forward.glb
+   1166288  assets\Animações FBX\GLB\Victory.glb
+   1303844  assets\models\armas\pistola.glb
+  38800228  assets\models\city\castle.glb
+    275676  assets\models\city\escada.glb
+   8912220  assets\models\city\trees_animated.glb
+    808988  assets\models\creatures\dog_golden.glb
+    347196  assets\models\creatures\dog_idle.fbx
+    225724  assets\models\creatures\dog_mesh.fbx
+    474028  assets\models\creatures\dog_play.fbx
+    331004  assets\models\creatures\dog_run.fbx
+    350572  assets\models\creatures\dog_walk.fbx
+  27778960  assets\models\creatures\dragon.glb
+   2728316  assets\models\creatures\rabbit.glb
+    333132  assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Animations\1 type_Run Lean Left_v01.fbx
+    333324  assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Animations\1 type_Run Lean Right_v01.fbx
+    331004  assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Animations\1 type_Run Loop_v01 test.fbx
+    351564  assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Animations\1 type_Walk_Turn_Left_v01.fbx
+    351548  assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Animations\1 type_Walk_Turn_Right_v01.fbx
+    225724  assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Mesh\SK_GermanShepherd_01.fbx
+  14541112  assets\models\personagens\garota.glb
+   1452644  assets\models\personagens\garota_animada.glb
+  13692520  assets\models\personagens\gustavo.glb
+  38010216  assets\models\veiculos\moto_twister_300.glb
+  13394224  assets\models\vestuario\garota_vestido_branco.glb
+   4030640  assets\models\vestuario\cabeca\capacete_elementza.glb
+  19248296  assets\models\vestuario\cabeca\capacete_moto_iii.glb
+   2558932  assets\models\vestuario\cabeca\capacete_off_road.glb
+   5192956  assets\models\vestuario\cabeca\capacete_racing.glb
+   2301236  assets\models\vestuario\cabeca\capacete_supertech_r10.glb
+   3349636  assets\models\vestuario\cabeca\capacete_vintage.glb

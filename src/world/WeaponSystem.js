@@ -48,6 +48,11 @@ export const WEAPON_SPAWNS = [];
 export function buildWeaponModel(type) { return buildProceduralWeapon(type); }
 
 const SLOWMO = 0.18;          // velocidade do mundo com a roda aberta
+/**
+ * Rodada 12: níveis de zoom da luneta, como no GTA V (campo de visão em graus; o normal é 60).
+ * Rodinha do mouse ou D-pad ↑/↓ no controle trocam o nível mirando com o rifle de precisão.
+ */
+export const SCOPE_ZOOM = [{ fov: 26, label: '2x' }, { fov: 15, label: '4x' }, { fov: 8.5, label: '7x' }, { fov: 4.8, label: '12x' }];
 const tmpV = new THREE.Vector3();
 
 export class WeaponSystem {
@@ -61,6 +66,11 @@ export class WeaponSystem {
     this.npcs = npcs;
     this.input = input;
     this.orbitCamera = orbitCamera;
+    this.scopeLevel = 1;             // SCOPE_ZOOM[1] = 4x ao abrir a luneta
+    if (orbitCamera) {
+      orbitCamera.scopeFov = SCOPE_ZOOM[this.scopeLevel].fov;
+      orbitCamera.onScopeWheel = (dir) => this.zoomScope(dir > 0 ? -1 : 1);   // rodinha para frente = mais zoom
+    }
     this.domElement = domElement;
     this.damage = damage || new DamageSystem();
     if (!damage && npcs && npcs.asDamageTarget) this.damage.register(npcs.asDamageTarget());
@@ -331,8 +341,14 @@ export class WeaponSystem {
       this._lbT = 0;
     }
     if (!this.wheel.isOpen) {
-      if (edge(5)) this.nextWeapon();
-      if (edge(1) && this.drawn) this.reload();
+      // Rodada 13: sem arma na mão, RB = golpe (soco/chute) e B = pular
+      if (edge(5)) { if (!this.drawn && this.onUnarmedAttack) this.onUnarmedAttack(); else this.nextWeapon(); }
+      if (edge(1)) { if (this.drawn) this.reload(); else if (this.onJump) this.onJump(); }
+      // luneta: D-pad ↑ aproxima, ↓ afasta (o UIManager não usa o D-pad enquanto a luneta está aberta)
+      if (this.orbitCamera && this.orbitCamera.scope > 0.5) {
+        if (edge(12)) this.zoomScope(1);
+        if (edge(13)) this.zoomScope(-1);
+      }
       out.aim = this.drawn && (pad.buttons[6] ? pad.buttons[6].value > 0.3 : false);
       out.fire = this.drawn && (pad.buttons[7] ? pad.buttons[7].value > 0.4 : false);
     }
@@ -884,7 +900,43 @@ export class WeaponSystem {
     if (v) this._cross.classList.toggle('aim', this.aiming);
   }
 
-  _setScope(v) { if (this._scopeEl) this._scopeEl.style.display = v ? 'block' : 'none'; }
+  _setScope(v) {
+    if (!this._scopeEl) return;
+    this._scopeEl.style.display = v ? 'block' : 'none';
+    if (v) {
+      const lbl = `🔭 ${SCOPE_ZOOM[this.scopeLevel].label}  ·  rodinha / D-pad ↑↓`;
+      if (!this._scopeTxt) {
+        this._scopeTxt = document.createElement('div');
+        this._scopeTxt.className = 'scope-zoom';
+        this._scopeEl.appendChild(this._scopeTxt);
+      }
+      if (this._scopeTxt.textContent !== lbl) this._scopeTxt.textContent = lbl;
+    }
+  }
+
+  /** Luneta: +1 aproxima, -1 afasta (níveis SCOPE_ZOOM). Retorna o nível atual. */
+  zoomScope(d) {
+    const n = Math.max(0, Math.min(SCOPE_ZOOM.length - 1, this.scopeLevel + d));
+    if (n !== this.scopeLevel) {
+      this.scopeLevel = n;
+      if (this.orbitCamera) this.orbitCamera.scopeFov = SCOPE_ZOOM[n].fov;
+      this._clickZoom();
+      this._setScope(!!(this.orbitCamera && this.orbitCamera.scope > 0.55));
+    }
+    return this.scopeLevel;
+  }
+
+  /** "Clique" curtinho da luneta girando. */
+  _clickZoom() {
+    const ac = this._audio();
+    if (!ac || !ac.createOscillator) return;
+    try {
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = 2400;
+      g.gain.setValueAtTime(0.025, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.04);
+    } catch (_) { /* sem áudio */ }
+  }
 
   _toast(text) {
     if (!this._toastEl) return;

@@ -333,8 +333,89 @@ Para transformar o jogo em executável, leia `docs/EXECUTAVEL.md`.
 | `docs/EXECUTAVEL.md` | Estado atual atualizado; nova seção 0.1 "fora do navegador dá para ter muito mais coisas?" (o que o Electron destrava e o que não muda); seção 8.1 IA local embutida (llama.cpp) para os personagens; esforço de Rapier em Worker e WebGPU. |
 | `tests/logic.test.mjs` | +3 testes. **94/94**. |
 
+## Rodada 12 — roda-gigante a dois, cachorro espera, velocímetro da Honda, zoom da luneta
+
+| Arquivo | Mudança |
+|---|---|
+| `src/world/Beach.js`, `src/world/Companion.js` | Dois no mesmo banco: `rideSpec(dx)` e `rideFrame()`; o jogador senta à esquerda (−0,36 m) e o(a) parceiro(a) (estado novo `ferris`) à direita, na mesma cabine; desce no píer do seu lado. Antes ele(a) seguia as migalhas no ar. |
+| `src/world/Dogs.js`, `main.js` | `dogs.hold`: em qualquer veículo, moto, roda-gigante, sofá/cama, queda livre ou cena de missão o cachorro espera parado no chão (antes acompanhava a altura do jogador e "voava"). Se estava no ar, desce; ao voltar a pé longe (> 70 m), aparece do seu lado. |
+| `src/world/vehicles/VehicleSystem.js`, `style.css` | Velocímetro também na Honda Twister 300 (moto do jogador, fora do pool): km/h, "TURBO"/"RÉ" e barra verde→vermelha da velocidade máxima com turbo. POI renomeado para "Honda Twister 300". |
+| `src/world/WeaponSystem.js`, `OrbitCameraRig.js`, `UIManager.js`, `style.css` | Luneta em fases como no GTA V (`SCOPE_ZOOM`: 2x, 4x, 7x, 12x): rodinha do mouse ou D-pad ↑/↓ mirando; transição suave, clique sonoro, rótulo do nível; a sensibilidade (mouse **e** controle) cai com o zoom. Com a luneta aberta o D-pad não dispara os atalhos de comemorar/dançar/mapa. |
+| `tests/logic.test.mjs` | +3 testes. **97/97**. |
+
+## Rodada 13 — todas as animações testadas e configuradas na Yasmin
+
+Inventário testado no esqueleto da Yasmin (`garota.glb`, 54 ossos Mixamo) com `tests/probe_anim.mjs` (relatório em `tests/probe_anim.txt` e `tests/probe_anim2.txt`). Para cada arquivo: abre, redireciona para os ossos dela e mede a pose em 5 instantes (tronco em pé? cabeça acima dos pés?).
+
+| Arquivo | Resultado | Uso no jogo |
+|---|---|---|
+| `animacoes/locomocao/anim_dwarf.glb` | OK (GLB, precisa da correção de 90° do quadril) | `idle` |
+| `models/personagens/garota_animada.glb` | OK (GLB, correção) | `walk` |
+| `animacoes/locomocao/anim_run.glb` | OK (GLB, correção) | `run` |
+| `animacoes/locomocao/anim_falling.glb` | OK (termina deitada, de propósito) | `falling` (queda, morte) |
+| `animacoes/locomocao/stairs` (FBX sem extensão) | OK depois da conversão de escala (estava em cm, quadril ×92) e sem a subida acumulada | `stairs` (rampas/degraus). Antes apontava para `anim_dwarf2.glb`, que é a corrida |
+| `Animações FBX/Jump (correndo).fbx` | OK (FBX, **sem** correção) | `jump` (novo: Espaço / B) |
+| `animacoes/interacoes/anim_victory.glb` · `anim_excited.glb` | OK | Comemorar (alternam) |
+| `animacoes/interacoes/anim_macarena.glb` · `anim_hiphop.glb` | OK | Dançar (alternam) |
+| `Animações FBX/Jab Cross.fbx` · `Mma Kick.fbx` · `Boxing Punch Combo.fbx` · `Inside Crescent Kick.fbx` | OK (FBX, sem correção) | briga sem arma (novo): soco → chute → combo → chute giratório |
+| `Animações FBX/Kiss.fbx` | OK | beijo no(a) parceiro(a) (novo, os dois tocam) |
+| `animacoes/interacoes/montada_dragon.fbx` | OK (FBX, sem correção) | já usado pelo dragão |
+| `Animações FBX/GLB/*.glb` e `animacoes/combate/anim_boxing.glb` (mesmo arquivo) | **Quebrados**: tronco em pé mas pernas viradas para cima | não usados; os FBX originais servem |
+| `anim_dwarf2.glb`, `anim_dwarf4.glb`, `anim_excite2.glb` | OK, mas são pacotes com cópias dos clipes acima (7–10 clipes) | não usados |
+| `Dwarf Idle.fbx`, `Excited.fbx`, `Victory.fbx`, `Macarena Dance.fbx`, `Hip Hop Dancing.fbx`, `Run Forward.fbx`, `Falling Down.fbx` | OK | reserva (iguais aos GLB em uso) |
+
+| Arquivo | Mudança |
+|---|---|
+| `src/player/CharacterAnimator.js` | `loadAnimationClips`/`parseAnimationClips`: abre GLB **e FBX** (decide pelo cabeçalho, então o "stairs" sem extensão funciona). `_needsHipFix`: a correção de 90° do quadril agora é decidida clipe a clipe (GLB do Blender precisam; FBX do Mixamo não — antes a correção deitava todos os FBX). Quadril em cm convertido para a escala dela e sem "andar sozinho" (tira o deslocamento acumulado). `celebrate` alterna Victory/Excited. |
+| `src/config.js` | `ANIMATIONS` corrigido (`stairs` real, `jump` não é mais a queda) e `EXTRA_ANIMATIONS` com pulo, comemorações, danças, golpes e beijo. |
+| `src/player/CharacterController.js` | Carrega tudo em paralelo. `playOneShot(nome, { lockS })` (andar não corta o golpe/pulo/beijo no meio). `jump()` novo (só no chão, ~1,1 m); o pulo antigo duplicado saiu. |
+| `src/player/Melee.js` (novo), `WeaponSystem.js`, `main.js` | Briga sem arma com dano no meio do golpe (leque de raios na frente do corpo; pega pedestres, gangues, policiais; a polícia vê como agressão). Clique rápido ou F; RB/B no controle sem arma = golpe/pulo. |
+| `src/world/Companion.js` | "Dar um beijo em ..." (E perto): ficam de frente a ~0,5 m e os dois tocam Kiss. O(a) parceiro(a) recebe todas as animações novas também. |
+| `tests/logic.test.mjs` | +2 testes (um abre os 15 arquivos de verdade no esqueleto da Yasmin). **99/99**. |
+
+## Rodada 14 — história inteira jogável (1-3 a 5-1) e roteiro revisado
+
+| Arquivo | Mudança |
+|---|---|
+| `src/story/Campaign.js` (novo) | Motor de missões por etapas (`say`, `goto`, `fight`, `pay`, `car`, `race`, `wanted`, `survive`) que usa as gangues, chefes, polícia, veículos e dia/noite que já existiam. `CAMPAIGN` tem o roteiro de 1-3 a 5-1. Morrer, ser preso(a), sair do carro no racha, estourar o tempo ou abandonar a briga (> 260 m) = MISSÃO FRACASSADA; volte ao ⭐ e aperte E. Os pontos de luta grudam na rua mais perto (`snap`) para ninguém nascer dentro de prédio. |
+| `src/story/Story.js` | Roteiro revisado: textos novos, sem "em produção" (`requires` removido). Cais saiu do mar (z 395) para a praia (-120, 362); lugar novo `casa` (porta da casa nº 27). 3-1 virou "Neblina no Cais" (não existe nado no jogo); 5-1 "Reis da Capital" volta ao café. O ⭐ fica no início real da missão (`story.startPos`) e some o "pressione E" com missão em andamento (`story.isBusy`). |
+| `src/main.js` | Cria a `Campaign`, liga o ⭐, o E/botão X (`missions.tryStart` tenta o Ato I e depois a campanha), o `update` no loop e a falha na morte. `window.game.campaign` no modo debug. |
+| `tests/logic.test.mjs` | +4 testes (roteiro completo, 1-3 do início ao fim com chefe e polícia, racha/compra do carro/fracassos, ligação no main.js). **103/103**. |
+
+Missões: 1-3 A Vingança (mansão, Dom Valério, despistar 2★, à noite) · 2-1 Um Lugar para Nós (casa) · 2-2 Carro Novo (paga $8.000, ganha o Esportivo Faísca) · 2-3 Racha na Orla (6 pontos em 50 s) · 2-4 Cicatriz (galpão, Hector) · 3-1 Neblina no Cais (sentinelas, à noite) · 3-2 Fogo no Píer (2 ondas + Capitã Serena) · 4-1 Estado de Sítio (3★ até a Escada) · 4-2 A Subida (2 barreiras) · 4-3 O Despertar (General Kael, 900 de vida) · 5-1 Reis da Capital (café).
+
+### Rodada 14.1 — o que faltava (posições, castelo, racha)
+
+Sonda `tests/probe_r14.mjs` (Node) mostrou 3 problemas: a guarda do 4-3 nascia **dentro** da base maciça do castelo (o chão dos inimigos era só o da cidade, y = 0, e a base tem ~2,8 m); todos os inimigos eram "colados" na linha do meio da rua (ficavam enfileirados); e o racha pedia só 25 km/h de média.
+
+| Arquivo | Mudança |
+|---|---|
+| `src/world/MissionGround.js` (novo) | `makeGroundAt`: no castelo e na escada o chão é medido com raio para baixo nos corpos estáticos, saindo de 0,7 m acima da altura atual (quem está no pátio fica no pátio; quem está embaixo não sobe no muro). `makeBlocked`: ponto dentro de prédio/muro/base (obstáculos 2D na altura do corpo) ou na água. |
+| `src/world/Enemies.js` | Gancho `groundAt(x, z, y)`; `spawn` aceita `y` (altura de partida) e `clamp` (área de onde o inimigo não sai). Sem o gancho, tudo igual a antes. |
+| `src/story/Campaign.js` | `_spot`: o ponto sorteado em volta do centro fica onde está se estiver livre; bloqueado vai para a rua mais perto; senão sorteia outro (até 10). `area('castelo')` põe a guarda de Kael no pátio (altura da base, presa entre os muros). 4-1 começa em casa (antes começava no próprio destino). 4-3 começa no pé da escada e pede para subir até o pátio. Racha: 85 s → **50 s** (580 m, ~42 km/h de média). |
+| `src/main.js` | Liga `enemies.groundAt` (zona do castelo + escada), `blocked`, `area` e o `snap` só para pontos bloqueados. `window.game.castle/escada/castleYard`. |
+| `tests/campaigncheck.mjs` (novo) | Verificação no Edge com a física e o modelo real do castelo. |
+| `tests/logic.test.mjs` | +1 teste (chão da física, bloqueio, pátio). **104/104**. |
+
+Resultado no navegador (`tests/campaigncheck.txt`): o jogo carrega sem exceção; pátio do castelo em y = 2,84 m; as 12 lutas nascem completas, **0 inimigo em lugar bloqueado**; guarda de Kael toda a 2,84 m dentro do pátio; nenhuma ⭐ de início em lugar bloqueado.
+
+Ainda não testado jogando de verdade: dificuldade de cada luta e o racha com trânsito.
+
+### Rodada 14.2 — 2 FPS com a RX 7600 (diagnóstico)
+
+Sintoma relatado: 2 FPS (≈ 550 ms por quadro) no Ultra e no Leve, GPU em 5% e CPU em ~56% no Gerenciador de Tarefas. Esse padrão é de **renderização por software**: o navegador não está usando a placa e desenha tudo na CPU (SwiftShader / "Microsoft Basic Render Driver"), que usa vários núcleos ao mesmo tempo.
+
+| Arquivo | Mudança |
+|---|---|
+| `src/core/Profiler.js` (novo) | Mede o tempo de CPU por sistema (`wrap(obj, método, rótulo)`), média a cada 0,5 s. `isSoftwareGPU(nome)`. |
+| `src/ui/FPSCounter.js` | `setGPU(nome, software)`: com renderização por software mostra "⚠ SEM GPU" no contador e um aviso vermelho com o passo a passo. F3 agora mostra a placa em uso e os 10 sistemas que mais gastam CPU por quadro. |
+| `src/main.js` | Liga o profiler em ~40 sistemas + `renderer.render`; aviso quando o contexto WebGL é perdido (driver reiniciou). `window.game.prof`. |
+| `tests/perfcheck.mjs` (novo) | Mede o profiler no Edge headless (Ultra e Leve). No headless o render é sempre por software; só os números de JavaScript valem. |
+
+Não verificado no PC do dono: depende de ele abrir o jogo de novo e ver se o aviso aparece / mandar o F3.
+
 ## Pendências conhecidas
-- Missões 1-3 em diante (roteiro) não fazem parte desta rodada.
+- Campanha: falta jogar cada missão do começo ao fim e ajustar a dificuldade.
 - Validar o FPS real numa máquina com GPU (o alvo é 60 FPS; postes reais e árvores animadas têm parâmetros para baixar, ver PROJETO-COMPLETO §Performance).
 - Quando o jogador foge de carro, só os policiais a menos de 14 m da viatura voltam para ela; os outros ficam a pé e somem quando estão longe e fora da vista.
 - P2.1 Táxi com IA por voz continua aprovado mas **não iniciado** (aguarda o usuário).

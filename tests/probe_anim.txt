@@ -1,0 +1,279 @@
+Yasmin (garota.glb): 54 ossos · exemplo: Hips, LeftUpLeg, LeftLeg, LeftFoot · clipes embutidos: 1
+ossos-chave: hips=Hips head=Head lf=LeftFoot rf=RightFoot lh=LeftHand rh=RightHand
+repouso: altura cabeça-pé 1.575 (unidades do modelo) · quadril y 1.010 · hipsLocal -0.000,1.010,0.019
+
+### assets/animacoes/combate/anim_boxing.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 2.20 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.90 · deslocamento 0.0
+    com correção 90°: up-0.03/h-0.09 up0.02/h0.10 up-0.01/h0.10 up-0.06/h-0.10 up-0.03/h-0.09 (média up -0.02)
+    sem correção    : up0.99/h-0.01 up0.99/h-0.04 up1.00/h-0.01 up1.00/h-0.01 up0.99/h-0.01 (média up 0.99)
+    => NÃO deve ter correção
+
+### assets/animacoes/interacoes/anim_excite2.glb [GLB] · 2 clipe(s)
+  "mixamo.com" 4.47 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.96 up0.99/h0.96 up0.99/h0.96 up0.99/h0.96 up1.00/h0.96 (média up 1.00)
+    sem correção    : up-0.03/h0.04 up-0.10/h0.02 up-0.12/h0.01 up-0.08/h0.03 up-0.03/h0.04 (média up -0.07)
+    => PRECISA da correção
+  "mixamo.com.001" 6.60 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.97 up1.00/h0.96 up1.00/h0.98 up0.98/h0.95 up1.00/h0.96 (média up 0.99)
+    sem correção    : up-0.05/h0.03 up-0.06/h-0.00 up-0.00/h-0.00 up-0.13/h-0.04 up-0.05/h0.03 (média up -0.06)
+    => PRECISA da correção
+
+### assets/animacoes/interacoes/anim_excited.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 6.60 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.97 up1.00/h0.96 up1.00/h0.98 up0.98/h0.95 up1.00/h0.96 (média up 0.99)
+    sem correção    : up-0.05/h0.03 up-0.06/h-0.00 up-0.00/h-0.00 up-0.13/h-0.04 up-0.05/h0.03 (média up -0.06)
+    => PRECISA da correção
+
+### assets/animacoes/interacoes/anim_hiphop.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 4.77 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×-0.04 · deslocamento 0.0
+    com correção 90°: up0.98/h0.95 up0.99/h0.96 up0.99/h0.96 up0.98/h0.96 up0.99/h0.97 (média up 0.98)
+    sem correção    : up0.18/h0.15 up0.15/h0.18 up0.16/h0.16 up0.18/h0.17 up0.15/h0.14 (média up 0.16)
+    => PRECISA da correção
+
+### assets/animacoes/interacoes/anim_macarena.glb [GLB] · 2 clipe(s)
+  "mixamo.com.003" 8.27 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.03 · deslocamento 0.0
+    com correção 90°: up1.00/h0.90 up0.99/h0.92 up1.00/h0.93 up0.99/h0.88 up1.00/h0.92 (média up 1.00)
+    sem correção    : up-0.03/h0.07 up0.12/h0.03 up0.01/h0.04 up0.09/h0.08 up0.03/h0.06 (média up 0.05)
+    => PRECISA da correção
+  "mixamo.com.004" 8.27 s · trilhas 3/195 casam com a Yasmin · unidade do quadril ×0.03 · deslocamento 0.0
+    com correção 90°: up0.99/h0.98 up0.99/h0.98 up0.99/h0.98 up0.98/h0.98 up0.98/h0.98 (média up 0.99)
+    sem correção    : up0.99/h0.98 up0.99/h0.98 up0.99/h0.98 up0.98/h0.98 up0.98/h0.98 (média up 0.99)
+    => tanto faz (pose deitada/girando?)
+
+### assets/animacoes/interacoes/anim_victory.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 8.57 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.03 · deslocamento 0.0
+    com correção 90°: up1.00/h0.95 up1.00/h0.95 up1.00/h0.94 up1.00/h0.96 up1.00/h0.95 (média up 1.00)
+    sem correção    : up-0.10/h0.01 up-0.02/h0.01 up0.01/h0.03 up-0.06/h0.01 up-0.09/h0.01 (média up -0.05)
+    => PRECISA da correção
+
+### assets/animacoes/interacoes/montada_dragon.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 3.00 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.59 · deslocamento 0.0
+    com correção 90°: up0.19/h0.38 up-0.23/h0.20 up-0.16/h0.23 up0.02/h0.31 up0.19/h0.38 (média up 0.00)
+    sem correção    : up0.98/h0.70 up0.97/h0.71 up0.99/h0.72 up1.00/h0.71 up0.98/h0.70 (média up 0.98)
+    => NÃO deve ter correção
+
+### assets/animacoes/locomocao/anim_dwarf.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 4.47 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.96 up0.99/h0.96 up0.99/h0.96 up0.99/h0.96 up1.00/h0.96 (média up 1.00)
+    sem correção    : up-0.03/h0.04 up-0.10/h0.02 up-0.12/h0.01 up-0.08/h0.03 up-0.03/h0.04 (média up -0.07)
+    => PRECISA da correção
+
+### assets/animacoes/locomocao/anim_dwarf2.glb [GLB] · 7 clipe(s)
+  "mixamo.com" 0.63 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up0.91/h0.88 up0.92/h0.83 up0.92/h0.89 up0.95/h0.84 up0.91/h0.88 (média up 0.92)
+    sem correção    : up0.42/h0.27 up0.40/h0.55 up0.39/h0.25 up0.33/h0.54 up0.41/h0.30 (média up 0.39)
+    => PRECISA da correção
+  "mixamo.com.001" 4.47 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.96 up0.99/h0.96 up0.99/h0.96 up0.99/h0.96 up1.00/h0.96 (média up 1.00)
+    sem correção    : up-0.03/h0.04 up-0.10/h0.02 up-0.12/h0.01 up-0.08/h0.03 up-0.03/h0.04 (média up -0.07)
+    => PRECISA da correção
+  "mixamo.com.002" 8.27 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.03 · deslocamento 0.0
+    com correção 90°: up1.00/h0.90 up0.99/h0.92 up1.00/h0.93 up0.99/h0.88 up1.00/h0.92 (média up 1.00)
+    sem correção    : up-0.03/h0.07 up0.12/h0.03 up0.01/h0.04 up0.09/h0.08 up0.03/h0.06 (média up 0.05)
+    => PRECISA da correção
+  "mixamo.com.003" 8.27 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.03 · deslocamento 0.0
+    com correção 90°: up1.00/h0.90 up0.99/h0.92 up1.00/h0.93 up0.99/h0.88 up1.00/h0.92 (média up 1.00)
+    sem correção    : up-0.03/h0.07 up0.12/h0.03 up0.01/h0.04 up0.09/h0.08 up0.03/h0.06 (média up 0.05)
+    => PRECISA da correção
+  "mixamo.com.004" 8.27 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.03 · deslocamento 0.0
+    com correção 90°: up1.00/h0.90 up0.99/h0.92 up1.00/h0.93 up0.99/h0.88 up1.00/h0.92 (média up 1.00)
+    sem correção    : up-0.03/h0.07 up0.12/h0.03 up0.01/h0.04 up0.09/h0.08 up0.03/h0.06 (média up 0.05)
+    => PRECISA da correção
+  "mixamo.com.005" 4.47 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.96 up0.99/h0.96 up0.99/h0.96 up0.99/h0.96 up1.00/h0.96 (média up 1.00)
+    sem correção    : up-0.03/h0.04 up-0.10/h0.02 up-0.12/h0.01 up-0.08/h0.03 up-0.03/h0.04 (média up -0.07)
+    => PRECISA da correção
+  "mixamo.com.006" 4.47 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.96 up0.99/h0.96 up0.99/h0.96 up0.99/h0.96 up1.00/h0.96 (média up 1.00)
+    sem correção    : up-0.03/h0.04 up-0.10/h0.02 up-0.12/h0.01 up-0.08/h0.03 up-0.03/h0.04 (média up -0.07)
+    => PRECISA da correção
+
+### assets/animacoes/locomocao/anim_dwarf4.glb [GLB] · 10 clipe(s)
+  "mixamo.com" 0.63 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up0.91/h0.88 up0.92/h0.83 up0.92/h0.89 up0.95/h0.84 up0.91/h0.88 (média up 0.92)
+    sem correção    : up0.42/h0.27 up0.40/h0.55 up0.39/h0.25 up0.33/h0.54 up0.41/h0.30 (média up 0.39)
+    => PRECISA da correção
+  "mixamo.com.001" 4.47 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.96 up0.99/h0.96 up0.99/h0.96 up0.99/h0.96 up1.00/h0.96 (média up 1.00)
+    sem correção    : up-0.03/h0.04 up-0.10/h0.02 up-0.12/h0.01 up-0.08/h0.03 up-0.03/h0.04 (média up -0.07)
+    => PRECISA da correção
+  "mixamo.com.002" 8.27 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.03 · deslocamento 0.0
+    com correção 90°: up1.00/h0.90 up0.99/h0.92 up1.00/h0.93 up0.99/h0.88 up1.00/h0.92 (média up 1.00)
+    sem correção    : up-0.03/h0.07 up0.12/h0.03 up0.01/h0.04 up0.09/h0.08 up0.03/h0.06 (média up 0.05)
+    => PRECISA da correção
+  "mixamo.com.003" 8.27 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.03 · deslocamento 0.0
+    com correção 90°: up1.00/h0.90 up0.99/h0.92 up1.00/h0.93 up0.99/h0.88 up1.00/h0.92 (média up 1.00)
+    sem correção    : up-0.03/h0.07 up0.12/h0.03 up0.01/h0.04 up0.09/h0.08 up0.03/h0.06 (média up 0.05)
+    => PRECISA da correção
+  "mixamo.com.004" 8.27 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.03 · deslocamento 0.0
+    com correção 90°: up1.00/h0.90 up0.99/h0.92 up1.00/h0.93 up0.99/h0.88 up1.00/h0.92 (média up 1.00)
+    sem correção    : up-0.03/h0.07 up0.12/h0.03 up0.01/h0.04 up0.09/h0.08 up0.03/h0.06 (média up 0.05)
+    => PRECISA da correção
+  "mixamo.com.005" 4.47 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.96 up0.99/h0.96 up0.99/h0.96 up0.99/h0.96 up1.00/h0.96 (média up 1.00)
+    sem correção    : up-0.03/h0.04 up-0.10/h0.02 up-0.12/h0.01 up-0.08/h0.03 up-0.03/h0.04 (média up -0.07)
+    => PRECISA da correção
+  "mixamo.com.006" 4.47 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.96 up0.99/h0.96 up0.99/h0.96 up0.99/h0.96 up1.00/h0.96 (média up 1.00)
+    sem correção    : up-0.03/h0.04 up-0.10/h0.02 up-0.12/h0.01 up-0.08/h0.03 up-0.03/h0.04 (média up -0.07)
+    => PRECISA da correção
+  "mixamo.com.007" 6.60 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.97 up1.00/h0.96 up1.00/h0.98 up0.98/h0.95 up1.00/h0.96 (média up 0.99)
+    sem correção    : up-0.05/h0.03 up-0.06/h-0.00 up-0.00/h-0.00 up-0.13/h-0.04 up-0.05/h0.03 (média up -0.06)
+    => PRECISA da correção
+  "mixamo.com.008" 8.57 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.03 · deslocamento 0.0
+    com correção 90°: up1.00/h0.95 up1.00/h0.95 up1.00/h0.94 up1.00/h0.96 up1.00/h0.95 (média up 1.00)
+    sem correção    : up-0.10/h0.01 up-0.02/h0.01 up0.01/h0.03 up-0.06/h0.01 up-0.09/h0.01 (média up -0.05)
+    => PRECISA da correção
+  "mixamo.com.009" 4.47 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up1.00/h0.96 up0.99/h0.96 up0.99/h0.96 up0.99/h0.96 up1.00/h0.96 (média up 1.00)
+    sem correção    : up-0.03/h0.04 up-0.10/h0.02 up-0.12/h0.01 up-0.08/h0.03 up-0.03/h0.04 (média up -0.07)
+    => PRECISA da correção
+
+### assets/animacoes/locomocao/anim_falling.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 2.30 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 1.1
+    com correção 90°: up1.00/h0.98 up1.00/h0.78 up0.74/h0.24 up0.41/h0.11 up0.72/h0.19 (média up 0.77)
+    sem correção    : up-0.05/h0.02 up0.05/h0.04 up-0.57/h-0.50 up-0.62/h-0.43 up-0.46/h-0.34 (média up -0.33)
+    => PRECISA da correção
+
+### assets/animacoes/locomocao/anim_run.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 0.63 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up0.91/h0.88 up0.92/h0.83 up0.92/h0.89 up0.95/h0.84 up0.91/h0.88 (média up 0.92)
+    sem correção    : up0.42/h0.27 up0.40/h0.55 up0.39/h0.25 up0.33/h0.54 up0.41/h0.30 (média up 0.39)
+    => PRECISA da correção
+
+### assets/Animações FBX/Boxing Punch Combo.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 2.20 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.90 · deslocamento 0.0
+    com correção 90°: up-0.00/h0.14 up-0.01/h0.09 up-0.00/h0.05 up-0.02/h0.10 up-0.00/h0.14 (média up -0.01)
+    sem correção    : up1.00/h0.91 up0.99/h0.91 up1.00/h0.90 up1.00/h0.92 up1.00/h0.91 (média up 1.00)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Dwarf Idle.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 4.43 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×1.02 · deslocamento 0.0
+    com correção 90°: up0.04/h-0.03 up0.11/h-0.01 up0.13/h0.00 up0.09/h-0.02 up0.04/h-0.03 (média up 0.08)
+    sem correção    : up1.00/h0.99 up0.99/h0.98 up0.99/h0.98 up0.99/h0.98 up1.00/h0.99 (média up 0.99)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Excited.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 6.57 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×1.03 · deslocamento 0.0
+    com correção 90°: up0.06/h0.06 up0.06/h0.08 up0.01/h0.07 up0.14/h0.07 up0.07/h0.06 (média up 0.07)
+    sem correção    : up1.00/h0.99 up1.00/h0.98 up1.00/h1.00 up0.98/h0.98 up1.00/h0.99 (média up 0.99)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Falling Down.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 2.27 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×1.04 · deslocamento 1.1
+    com correção 90°: up0.06/h0.09 up-0.08/h0.23 up0.56/h0.56 up0.62/h0.57 up0.44/h0.54 (média up 0.32)
+    sem correção    : up1.00/h1.00 up0.99/h0.78 up0.75/h0.28 up0.43/h0.14 up0.75/h0.23 (média up 0.78)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/GLB/Boxing Punch Combo.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 2.20 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.90 · deslocamento 0.0
+    com correção 90°: up-0.03/h-0.09 up0.02/h0.10 up-0.01/h0.10 up-0.06/h-0.10 up-0.03/h-0.09 (média up -0.02)
+    sem correção    : up0.99/h-0.01 up0.99/h-0.04 up1.00/h-0.01 up1.00/h-0.01 up0.99/h-0.01 (média up 0.99)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/GLB/Dwarf Idle.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 4.43 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×1.02 · deslocamento 0.0
+    com correção 90°: up-0.03/h-0.07 up0.04/h-0.08 up0.06/h-0.09 up0.02/h-0.09 up-0.03/h-0.07 (média up 0.01)
+    sem correção    : up1.00/h-0.11 up1.00/h-0.10 up1.00/h-0.10 up1.00/h-0.10 up1.00/h-0.11 (média up 1.00)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/GLB/Excited.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 6.57 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×1.03 · deslocamento 0.0
+    com correção 90°: up-0.02/h0.01 up-0.01/h0.06 up-0.07/h0.09 up0.07/h0.03 up-0.01/h0.01 (média up -0.01)
+    sem correção    : up1.00/h-0.12 up1.00/h-0.10 up0.99/h-0.12 up0.99/h-0.12 up1.00/h-0.12 (média up 1.00)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/GLB/Macarena Dance.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 8.23 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.93 · deslocamento 0.0
+    com correção 90°: up-0.04/h-0.20 up-0.20/h-0.00 up-0.07/h0.02 up-0.16/h-0.02 up-0.10/h-0.09 (média up -0.11)
+    sem correção    : up1.00/h-0.03 up0.98/h-0.08 up1.00/h-0.09 up0.98/h-0.04 up0.99/h-0.08 (média up 0.99)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/GLB/Run Forward.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 0.60 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.96 · deslocamento 0.0
+    com correção 90°: up-0.49/h0.02 up-0.45/h0.33 up-0.45/h0.02 up-0.39/h0.32 up-0.48/h0.05 (média up -0.45)
+    sem correção    : up0.87/h0.05 up0.89/h0.23 up0.89/h0.15 up0.92/h0.22 up0.88/h0.03 (média up 0.89)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/GLB/Victory.glb [GLB] · 1 clipe(s)
+  "mixamo.com" 8.53 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×1.01 · deslocamento 0.0
+    com correção 90°: up0.03/h-0.07 up-0.07/h-0.02 up-0.08/h-0.14 up-0.01/h-0.08 up0.03/h-0.06 (média up -0.02)
+    sem correção    : up1.00/h-0.10 up1.00/h-0.08 up1.00/h-0.10 up1.00/h-0.11 up1.00/h-0.10 (média up 1.00)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Hip Hop Dancing.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 4.73 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×1.06 · deslocamento 0.0
+    com correção 90°: up-0.16/h-0.08 up-0.14/h-0.07 up-0.15/h-0.04 up-0.17/h-0.07 up-0.13/h-0.11 (média up -0.15)
+    sem correção    : up0.98/h0.98 up0.99/h0.98 up0.99/h0.99 up0.98/h0.99 up0.99/h0.99 (média up 0.99)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Inside Crescent Kick.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 2.67 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.99 · deslocamento 0.0
+    com correção 90°: up0.07/h0.24 up-0.31/h0.11 up-0.01/h0.61 up-0.18/h0.10 up0.04/h0.23 (média up -0.08)
+    sem correção    : up1.00/h0.96 up0.75/h0.77 up1.00/h0.67 up0.75/h0.68 up1.00/h0.96 (média up 0.90)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Jab Cross.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 1.97 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.90 · deslocamento 0.0
+    com correção 90°: up0.00/h0.15 up-0.06/h0.10 up-0.12/h0.14 up-0.06/h0.09 up0.00/h0.15 (média up -0.05)
+    sem correção    : up1.00/h0.91 up1.00/h0.89 up0.99/h0.89 up1.00/h0.92 up1.00/h0.91 (média up 1.00)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Jump (correndo).fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 0.87 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.96 · deslocamento 0.0
+    com correção 90°: up-0.41/h-0.27 up-0.30/h0.40 up-0.64/h0.18 up-0.32/h0.24 up-0.39/h-0.22 (média up -0.41)
+    sem correção    : up0.91/h0.90 up0.94/h0.83 up0.76/h0.66 up0.95/h0.93 up0.92/h0.90 (média up 0.90)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Kiss.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 3.73 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×1.05 · deslocamento 0.0
+    com correção 90°: up0.06/h0.02 up0.07/h0.00 up-0.04/h-0.08 up0.05/h-0.05 up0.05/h0.02 (média up 0.04)
+    sem correção    : up1.00/h1.00 up1.00/h1.00 up1.00/h1.00 up1.00/h1.00 up1.00/h1.00 (média up 1.00)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Macarena Dance.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 8.23 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.93 · deslocamento 0.0
+    com correção 90°: up0.03/h-0.04 up-0.13/h-0.01 up-0.01/h-0.02 up-0.09/h-0.07 up-0.03/h-0.04 (média up -0.05)
+    sem correção    : up1.00/h0.92 up0.99/h0.95 up1.00/h0.96 up0.99/h0.91 up1.00/h0.95 (média up 1.00)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Mma Kick.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 1.60 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.95 · deslocamento 0.0
+    com correção 90°: up-0.10/h0.16 up0.16/h0.12 up0.48/h0.54 up0.08/h0.17 up-0.10/h0.16 (média up 0.10)
+    sem correção    : up0.99/h0.94 up0.94/h0.95 up0.46/h0.78 up1.00/h0.93 up0.99/h0.94 (média up 0.87)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Run Forward.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 0.60 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×0.96 · deslocamento 0.0
+    com correção 90°: up-0.41/h-0.27 up-0.38/h0.09 up-0.37/h-0.21 up-0.32/h0.15 up-0.40/h-0.24 (média up -0.38)
+    sem correção    : up0.91/h0.90 up0.92/h0.87 up0.93/h0.90 up0.95/h0.87 up0.92/h0.91 (média up 0.93)
+    => NÃO deve ter correção
+
+### assets/Animações FBX/Victory.fbx [FBX] · 1 clipe(s)
+  "mixamo.com" 8.53 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×1.01 · deslocamento 0.0
+    com correção 90°: up0.11/h0.00 up0.01/h-0.00 up-0.00/h-0.02 up0.07/h-0.00 up0.11/h0.00 (média up 0.06)
+    sem correção    : up0.99/h0.98 up1.00/h0.97 up1.00/h0.97 up1.00/h0.98 up0.99/h0.98 (média up 1.00)
+    => NÃO deve ter correção
+
+### assets/models/personagens/garota_animada.glb [GLB] · 3 clipe(s)
+  "Armature.001|mixamo.com|Layer0" 1.20 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up0.99/h0.96 up0.99/h0.93 up0.99/h0.97 up0.99/h0.93 up0.99/h0.96 (média up 0.99)
+    sem correção    : up-0.11/h-0.02 up-0.12/h0.19 up-0.10/h-0.02 up-0.12/h0.19 up-0.11/h-0.04 (média up -0.11)
+    => PRECISA da correção
+  "mixamo.com" 1.20 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up0.99/h0.96 up0.99/h0.93 up0.99/h0.97 up0.99/h0.93 up0.99/h0.96 (média up 0.99)
+    sem correção    : up-0.11/h-0.02 up-0.12/h0.19 up-0.10/h-0.02 up-0.12/h0.19 up-0.11/h-0.04 (média up -0.11)
+    => PRECISA da correção
+  "mixamo.com.001" 1.20 s · trilhas 156/195 casam com a Yasmin · unidade do quadril ×0.01 · deslocamento 0.0
+    com correção 90°: up0.99/h0.96 up0.99/h0.93 up0.99/h0.97 up0.99/h0.93 up0.99/h0.96 (média up 0.99)
+    sem correção    : up-0.11/h-0.02 up-0.12/h0.19 up-0.10/h-0.02 up-0.12/h0.19 up-0.11/h-0.04 (média up -0.11)
+    => PRECISA da correção
+
+### assets/animacoes/locomocao/stairs [FBX] · 1 clipe(s)
+  "mixamo.com" 1.20 s · trilhas 53/53 casam com a Yasmin · unidade do quadril ×92.01 · deslocamento 51.0
+    com correção 90°: up-0.13/h-0.03 up-0.16/h0.02 up-0.18/h-0.05 up-0.16/h0.03 up-0.13/h-0.03 (média up -0.15)
+    sem correção    : up0.99/h0.93 up0.99/h0.97 up0.98/h0.92 up0.99/h0.97 up0.99/h0.92 (média up 0.99)
+    => NÃO deve ter correção
+
+FIM

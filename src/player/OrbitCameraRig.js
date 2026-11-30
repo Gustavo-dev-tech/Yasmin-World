@@ -32,6 +32,8 @@ export class OrbitCameraRig {
     this.shoulderTarget = 0;
     this.aimTarget = 0;
     this.scopeTarget = 0;
+    this.scopeFov = 15;          // campo de visão da luneta (o WeaponSystem troca pelos níveis de zoom)
+    this.onScopeWheel = null;    // (dir) => void   rodinha com a luneta
     this.shoulder = 0;
     this.aim = 0;
     this.scope = 0;
@@ -146,6 +148,8 @@ export class OrbitCameraRig {
         this.setEditorMode(!!window.game.roads.isEditing);
       }
       const dir = Math.sign(e.deltaY);
+      // mirando com a luneta: a rodinha troca o zoom da luneta (WeaponSystem), não a distância
+      if (!this.editorMode && this.scope > 0.5 && this.onScopeWheel) { this.onScopeWheel(dir); return; }
       const factor = this.editorMode ? 0.22 : 0.08;
       const propStep = this.distance * factor;
       const minStep = this.editorMode ? 2.5 : 0.5;
@@ -220,12 +224,16 @@ export class OrbitCameraRig {
     this.camera.lookAt(this.lookTarget);
 
     // zoom ao mirar (e luneta do rifle de precisão)
-    const fov = THREE.MathUtils.lerp(this.baseFov, THREE.MathUtils.lerp(this.baseFov * 0.8, 15, this.scope), this.aim);
+    // scopeFov: nível de zoom da luneta (WeaponSystem: SCOPE_ZOOM), suavizado
+    this._scopeFov = this._scopeFov === undefined ? this.scopeFov : this._scopeFov + (this.scopeFov - this._scopeFov) * Math.min(1, k * 1.6);
+    const fov = THREE.MathUtils.lerp(this.baseFov, THREE.MathUtils.lerp(this.baseFov * 0.8, this._scopeFov, this.scope), this.aim);
     if (Math.abs(this.camera.fov - fov) > 0.01) {
       this.camera.fov = fov;
       this.camera.updateProjectionMatrix();
     }
-    this.sensitivityScale = THREE.MathUtils.lerp(1, THREE.MathUtils.lerp(0.6, 0.22, this.scope), this.aim);
+    // com mais zoom a mira anda mais devagar (proporcional ao campo de visão, como no GTA V)
+    const scopeSens = THREE.MathUtils.clamp(this._scopeFov / 68, 0.06, 0.4);
+    this.sensitivityScale = THREE.MathUtils.lerp(1, THREE.MathUtils.lerp(0.6, scopeSens, this.scope), this.aim);
   }
 
   /** Direção "para onde a câmera olha" no plano (o corpo vira para cá ao mirar). */

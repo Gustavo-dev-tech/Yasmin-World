@@ -3324,6 +3324,373 @@ test('Rodada 11 — o dono da ARSENAL não se rende: saca a espingarda, atira em
   assert.ok(main.includes("name: 'ARSENAL', icon: '🔫', cash: [600, 1200], armed: true") && main.includes('shopCrime.shootPlayer ='));
 });
 
+// ===========================================================================
+// Rodada 12 — roda-gigante a dois, cachorro espera, velocímetro da Honda, zoom da luneta
+// ===========================================================================
+test('Rodada 12 — roda-gigante: parceiro(a) senta do seu lado na MESMA cabine e desce junto', async () => {
+  noDom(); memStorage();
+  const { Companion } = await import('../src/world/Companion.js');
+  const { rideSpec, RIDE_SIDE } = await import('../src/world/Beach.js');
+  assert.ok(rideSpec(-RIDE_SIDE).seat[0] < 0 && rideSpec(RIDE_SIDE).seat[0] > 0, 'um de cada lado do banco');
+  for (const s of [rideSpec(-RIDE_SIDE), rideSpec(RIDE_SIDE)]) for (const f of s.feet) assert.ok(Math.abs(f[0]) < 0.8, 'pés dentro da cabine (1,7 m)');
+  const player = stubPlayer(0, 0);
+  const c = fakeCompanion(Companion, { scene: new THREE.Scene(), player });
+  c.group.position.set(2, 0, 0);
+  const cab = new THREE.Vector3(5, 20, 3);
+  const beach = { ride: { cabin: 0 }, rideFrame: (out) => out.compose(cab, new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)) };
+  c.update(1 / 30, { playerPos: player.group.position, beach });
+  assert.equal(c.state, 'ferris');
+  c.update(1 / 30, { playerPos: player.group.position, beach });
+  assert.ok(c.group.position.distanceTo(cab) < 1.2, `dentro da cabine (${c.group.position.distanceTo(cab).toFixed(2)} m do centro do banco)`);
+  assert.ok(c.riding && c.following && c.interactions(c.group.position) === null && c.trafficPerson() === null);
+  cab.y = 35;
+  c.update(1 / 30, { playerPos: player.group.position, beach });
+  assert.ok(Math.abs(c.group.position.y - 35) < 1.2, 'sobe com a cabine');
+  beach.ride = null;
+  c.update(1 / 30, { playerPos: player.group.position, beach });
+  assert.equal(c.state, 'follow', 'desceu junto');
+  assert.ok(c.group.position.distanceTo(player.group.position) < 2, 'no píer, do seu lado');
+});
+
+test('Rodada 12 — cachorro espera no chão quando você está num veículo / roda-gigante (não voa atrás)', async () => {
+  noDom(); memStorage();
+  const { Dogs } = await import('../src/world/Dogs.js');
+  const player = stubPlayer(0, 0);
+  const dogs = new Dogs({ scene: new THREE.Scene(), player });
+  const model = new THREE.Group(); model.visible = true;
+  dogs.activeCompanion = { model, actions: {}, currentAction: 'idle', baseYOffset: 0, runSpeed: 7.6, walkSpeed: 2.8, mixer: null };
+  dogs.groundAt = () => 0;
+  model.position.set(3, 0, 0);
+  dogs.hold = true;
+  player.group.position.set(40, 25, 0);          // na roda-gigante, lá em cima
+  for (let i = 0; i < 60; i++) dogs.update(1 / 30);
+  assert.ok(model.position.distanceTo(new THREE.Vector3(3, 0, 0)) < 1e-6, 'ficou parado no chão esperando');
+  // estava voando antes (versão antiga): desce para o chão
+  model.position.set(3, 18, 0);
+  dogs.update(1 / 30);
+  assert.equal(model.position.y, 0);
+  // você voltou a pé, longe: ele aparece do seu lado
+  dogs.hold = false;
+  player.group.position.set(200, 0, 0);
+  dogs.update(1 / 30);
+  assert.ok(Math.hypot(model.position.x - 200, model.position.z) < 4, 'alcança você');
+  const main = fs.readFileSync(path.join(here, '..', 'src', 'main.js'), 'utf8');
+  assert.ok(main.includes('dogs.hold = vehicles.controlsPlayer || moto.isMounted || posed()'));
+});
+
+test('Rodada 12 — velocímetro da Honda Twister 300 e zoom da luneta em fases (2x, 4x, 7x, 12x)', async () => {
+  const vsrc = fs.readFileSync(path.join(here, '../src/world/vehicles/VehicleSystem.js'), 'utf8');
+  assert.ok(vsrc.includes('ctx.moto && ctx.moto.isMounted && !driving') && vsrc.includes("classList.toggle('moto'"), 'HUD de velocidade também na moto do jogador');
+  // HUD lógico (sem DOM): simula os elementos
+  noDom(); memStorage();
+  const els = {};
+  const mk = () => ({ textContent: '', style: {}, classList: { toggle() {}, remove() {} } });
+  const hud = { style: {}, classList: { on: new Set(), toggle(c, v) { if (v) this.on.add(c); else this.on.delete(c); }, remove() {} }, querySelector: (q) => (els[q] || (els[q] = mk())) };
+  const vs = new VehicleSystem({ scene: new THREE.Scene(), player: stubPlayer(0, 0) });
+  vs._hudEl = hud; vs._hintEl = { innerHTML: '', style: {} };
+  vs._hud(1 / 30, { moto: { isMounted: true, speed: 50, maxSpeed: 42, boostSpeed: 62 }, playing: true });
+  assert.equal(hud.style.display, 'block');
+  assert.equal(els.b.textContent, String(Math.round(50 * 3.6)), '180 km/h');
+  assert.ok(/TURBO/.test(els.span.textContent));
+  assert.ok(hud.classList.on.has('moto'));
+  vs._hud(1 / 30, { moto: { isMounted: false }, playing: true });
+  assert.equal(hud.style.display, 'none');
+  // luneta
+  const { WeaponSystem, SCOPE_ZOOM } = await import('../src/world/WeaponSystem.js');
+  assert.ok(SCOPE_ZOOM.length >= 4 && SCOPE_ZOOM.every((z, i) => i === 0 || z.fov < SCOPE_ZOOM[i - 1].fov), 'cada fase aproxima mais');
+  const oc = { scope: 1, scopeFov: 0, onScopeWheel: null };
+  const ws = Object.create(WeaponSystem.prototype);
+  ws.orbitCamera = oc; ws.scopeLevel = 1; ws._audio = () => null;
+  oc.scopeFov = SCOPE_ZOOM[1].fov;
+  assert.equal(ws.zoomScope(1), 2); assert.equal(oc.scopeFov, SCOPE_ZOOM[2].fov);
+  ws.zoomScope(1); ws.zoomScope(1); ws.zoomScope(1);
+  assert.equal(ws.scopeLevel, SCOPE_ZOOM.length - 1, 'para no zoom máximo');
+  ws.zoomScope(-1); ws.zoomScope(-1); ws.zoomScope(-1); ws.zoomScope(-1);
+  assert.equal(ws.scopeLevel, 0, 'e no mínimo');
+  const rig = fs.readFileSync(path.join(here, '../src/player/OrbitCameraRig.js'), 'utf8');
+  assert.ok(rig.includes('this.onScopeWheel(dir)') && rig.includes('this._scopeFov / 68'), 'rodinha troca o zoom; sensibilidade cai com o zoom');
+  const wsrc = fs.readFileSync(path.join(here, '../src/world/WeaponSystem.js'), 'utf8');
+  assert.ok(wsrc.includes('if (edge(12)) this.zoomScope(1)'), 'D-pad no controle');
+});
+
+// ===========================================================================
+// Rodada 13 — todas as animações no esqueleto da Yasmin (arquivos reais)
+// ===========================================================================
+test('Rodada 13 — cada animação configurada carrega (GLB e FBX), casa com os ossos da Yasmin e deixa ela em pé', async () => {
+  noDom(); memStorage();
+  if (typeof globalThis.self === 'undefined') globalThis.self = globalThis;
+  const { CONFIG } = await import('../src/config.js');
+  const { CharacterAnimator, parseAnimationClips, normalizeBoneName, ONE_SHOT_ACTIONS } = await import('../src/player/CharacterAnimator.js');
+  const root = path.join(here, '..');
+  const bytes = (u) => { const b = fs.readFileSync(path.join(root, decodeURI(u).replace(/^\.\//, ''))); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+  const L = new GLTFLoader();
+  L.register(() => ({ name: 'sem_textura', loadTexture: () => Promise.resolve(null) }));
+  const warn = console.warn; console.warn = () => {};
+  const g = await new Promise((res, rej) => L.parse(bytes(CONFIG.ACTIVE_MODEL), '', res, rej));
+  const model = g.scene;
+  const anim = new CharacterAnimator(L);
+  anim.bindModel(model);
+  const bone = (k) => { let b = null; model.traverse((o) => { if (!b && o.isBone && normalizeBoneName(o.name) === k) b = o; }); return b; };
+  const B = { hips: bone('hips'), head: bone('head'), lf: bone('leftfoot'), rf: bone('rightfoot') };
+  model.updateMatrixWorld(true);
+  const W = (b) => b.getWorldPosition(new THREE.Vector3());
+  const H = W(B.head).y - Math.min(W(B.lf).y, W(B.rf).y);
+  const all = { ...CONFIG.ANIMATIONS, ...CONFIG.EXTRA_ANIMATIONS };
+  const needed = ['idle', 'walk', 'run', 'falling', 'stairs', 'jump', 'victory', 'excited', 'dance_macarena', 'hiphop', 'punch', 'boxing', 'kick', 'kick2', 'kiss'];
+  for (const k of needed) assert.ok(all[k], `animação configurada: ${k}`);
+  for (const u of Object.values(all)) assert.ok(!/Animações FBX\/GLB\/|anim_boxing\.glb|anim_dwarf2\.glb/.test(u), `não usa as cópias quebradas: ${u}`);
+  const report = [];
+  for (const [name, url] of Object.entries(all)) {
+    const clips = await parseAnimationClips(bytes(url), url, L);
+    assert.ok(clips.length > 0, `${name}: clipe dentro de ${url}`);
+    anim.rawClips[name] = clips[0];
+    anim.createAction(name, clips[0]);
+    const clip = anim.retargetedClips[name];
+    assert.ok(clip && clip.tracks.length >= 50, `${name}: ${clip ? clip.tracks.length : 0} trilhas casam com os ossos da Yasmin`);
+    // pose em 5 instantes: tronco em pé (cabeça acima do quadril) e cabeça bem acima dos pés
+    const mixer = new THREE.AnimationMixer(model);
+    const act = mixer.clipAction(clip); act.play();
+    const ups = [], hs = [];
+    for (const f of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+      mixer.setTime(clip.duration * f);
+      model.updateMatrixWorld(true);
+      const hd = W(B.head), hp = W(B.hips);
+      ups.push(hd.clone().sub(hp).normalize().y);
+      hs.push((hd.y - Math.min(W(B.lf).y, W(B.rf).y)) / H);
+    }
+    act.stop(); mixer.uncacheRoot(model);
+    for (const [b, q] of anim.bindPose) b.quaternion.copy(q);
+    for (const [b, p] of anim.bindPositions) b.position.copy(p);
+    report.push(`${name} up ${Math.min(...ups).toFixed(2)} h ${Math.min(...hs).toFixed(2)}`);
+    assert.ok(ups[0] > 0.8 && hs[0] > 0.8, `${name}: começa em pé (up ${ups[0].toFixed(2)}, altura ${hs[0].toFixed(2)})`);
+    if (name !== 'falling') {
+      assert.ok(Math.min(...ups) > 0.4, `${name}: não deita nem vira de cabeça para baixo (${ups.map((x) => x.toFixed(2))})`);
+      assert.ok(Math.min(...hs) > 0.55, `${name}: pernas para baixo (${hs.map((x) => x.toFixed(2))})`);
+    }
+    // quadril não "voa": clipe em centímetros (stairs) convertido para a escala dela
+    const hp = clip.tracks.find((t) => t.name.endsWith('.position') && normalizeBoneName(t.name.split('.')[0]) === 'hips');
+    if (hp) {
+      const rest = anim.bindPositions.get(B.hips);
+      let maxD = 0;
+      for (let i = 0; i < hp.values.length; i += 3) maxD = Math.max(maxD, Math.hypot(hp.values[i] - rest.x, hp.values[i + 1] - rest.y, hp.values[i + 2] - rest.z));
+      assert.ok(maxD < 1.2, `${name}: quadril se mexe no máximo ${maxD.toFixed(2)} (sem andar sozinho)`);
+    }
+    const once = ONE_SHOT_ACTIONS.includes(name);
+    assert.equal(anim.actions[name].loop === THREE.LoopOnce, once, `${name}: ${once ? 'toca uma vez' : 'repete'}`);
+  }
+  console.warn = warn;
+  // FBX do Mixamo sem correção; GLB do Blender com correção (decidido sozinho)
+  assert.equal(anim._needsHipFix(anim.rawClips.punch), false);
+  assert.equal(anim._needsHipFix(anim.rawClips.idle), true);
+  fs.writeFileSync(path.join(here, 'anim_report.txt'), report.join('\n'));
+});
+
+test('Rodada 13 — pulo, golpes em sequência (soco → chute → combo → chute giratório) e beijo ligados', async () => {
+  noDom(); memStorage();
+  const { Melee, MELEE } = await import('../src/player/Melee.js');
+  const damage = new DamageSys();
+  const hpT = new (await import('../src/core/Combat.js')).Health(100);
+  const dummy = damage.register({ id: 'boneco', kind: 'npc', health: hpT, spheres: () => [[0, 1.2, 1.2, 0.35, 'corpo']] });
+  const played = [];
+  const player = {
+    ready: true, group: new THREE.Group(), actions: { punch: 1, kick: 1, boxing: 1, kick2: 1 },
+    playOneShot: (name, o) => { played.push(name); return 0.8; },
+  };
+  const m = new Melee({ player, damage });
+  for (let i = 0; i < 4; i++) {
+    assert.ok(m.attack());
+    for (let k = 0; k < 30 * 1.3 && m.busy; k++) m.update(1 / 30);
+    m.update(1 / 30);
+  }
+  assert.deepEqual(played, MELEE.combo.map((s) => s.anim), 'sequência de 4 golpes');
+  assert.ok(hpT.hp < 100 && m.stats.hits >= 4, `golpes acertaram o boneco na frente (vida ${hpT.hp})`);
+  // depois de uma pausa, recomeça no soco
+  for (let k = 0; k < 60; k++) m.update(1 / 30);
+  m.attack();
+  assert.equal(played.at(-1), 'punch');
+  assert.ok(dummy);
+  const main = fs.readFileSync(path.join(here, '..', 'src', 'main.js'), 'utf8');
+  for (const s of ['new Melee(', 'weapons.onUnarmedAttack = doPunch', 'weapons.onJump = doJump', 'companion.onKiss', 'melee.update(delta)', "k === 'f'"]) assert.ok(main.includes(s), s);
+  const comp = fs.readFileSync(path.join(here, '../src/world/Companion.js'), 'utf8');
+  assert.ok(comp.includes('Dar um beijo em') && comp.includes("A.fadeTo('kiss'"));
+  const cc = fs.readFileSync(path.join(here, '../src/player/CharacterController.js'), 'utf8');
+  assert.ok((cc.match(/^ {2}jump\(\) \{/gm) || []).length === 1, 'um só método de pulo');
+  assert.ok(cc.includes('EXTRA_ANIMATIONS') && cc.includes('Promise.all'));
+});
+
+// ===========================================================================
+// Rodada 14: campanha jogável (1-3 a 5-1)
+// ===========================================================================
+function campaignStubs(story) {
+  const enemies = {
+    list: [],
+    spawn(team, x, z, yaw, o) { const e = { team, x, z, tag: o.tag, name: o.name, hp: o.hp, active: true, state: 'idle' }; this.list.push(e); return e; },
+    aliveCount(tag) { return this.list.filter((e) => e.active && e.state !== 'dead' && e.tag === tag).length; },
+    clearTag(tag) { for (const e of this.list) if (e.tag === tag) e.active = false; },
+    killAll() { for (const e of this.list) e.state = 'dead'; },
+  };
+  const police = { level: 0, report(s) { this.level = Math.max(this.level, s); return true; }, clear() { this.level = 0; } };
+  const player = { group: { position: { x: 0, y: 0, z: 0 } } };
+  let money = 20000;
+  const log = [];
+  const vehicles = { inVehicle: false, current: null, spawn: (type, x, z) => ({ type, x, z, active: true }) };
+  const dayNight = { time: 12 };
+  return {
+    enemies, police, player, vehicles, dayNight, log,
+    opts: {
+      story, enemies, police, player, vehicles, dayNight, rand: () => 0.5,
+      banner: (top, title, sub, kind) => log.push(['banner', title, kind || '']),
+      objective: () => {}, toast: (t) => log.push(['toast', t]),
+      onReward: (n) => { money += n; }, getMoney: () => money, addMoney: (n) => { money += n; },
+      houseDoor: () => ({ x: -112.5, z: 316 }),
+    },
+    money: () => money,
+  };
+}
+
+test('campanha: toda missão depois de 1-2 tem roteiro jogável e lugar existente', async () => {
+  noDom(); memStorage();
+  const { ACTS, PLACES } = await import('../src/story/Story.js');
+  const { CAMPAIGN } = await import('../src/story/Campaign.js');
+  const ids = ACTS.flatMap((a) => a.missions.map((m) => m.id));
+  for (const id of ids.slice(2)) {
+    assert.ok(CAMPAIGN[id], `roteiro de ${id}`);
+    for (const s of CAMPAIGN[id].steps) if (s.place) assert.ok(PLACES[s.place], `${id}: lugar ${s.place}`);
+  }
+  for (const m of ACTS.flatMap((a) => a.missions)) assert.ok(!m.requires || !m.requires.length, `${m.id} sem "em produção"`);
+  assert.ok(PLACES.cais.z < 380, 'cais na praia, não no mar');
+});
+
+test('campanha: 1-3 com luta, chefe e fuga da polícia; concluir libera 2-1', async () => {
+  noDom(); memStorage();
+  const { StoryManager, PLACES } = await import('../src/story/Story.js');
+  const { Campaign } = await import('../src/story/Campaign.js');
+  const mm = new Minimap({ player: { group: new THREE.Group() }, city: null });
+  const st = new StoryManager({ minimap: mm });
+  st.complete('1-1'); st.complete('1-2');
+  assert.equal(st.current().id, '1-3');
+  const S = campaignStubs(st);
+  const c = new Campaign({ ...S.opts, minimap: mm });
+  st.startPos = (id) => c.startPos(id);
+  assert.equal(c.tryStart({ x: 500, z: 500 }), false, 'longe do ⭐ não começa');
+  const sp = c.startPos('1-3');
+  assert.deepEqual(mm.pois.find((p) => p.id === 'historia').getPos(), sp, '⭐ no início da missão');
+  assert.ok(c.tryStart({ x: sp.x, z: sp.z }));
+  assert.equal(S.dayNight.time, 21.5, 'missão noturna');
+  S.player.group.position.x = PLACES.mansao.x; S.player.group.position.z = PLACES.mansao.z;
+  const tick = (n = 1, dt = 0.5) => { for (let i = 0; i < n; i++) c.update(dt, { playerPos: S.player.group.position }); };
+  tick();                                        // goto -> say
+  tick(9);                                       // fala -> luta
+  assert.equal(c.step.type, 'fight');
+  assert.equal(S.enemies.aliveCount('c13a'), 5);
+  S.enemies.killAll(); tick(4);                  // -> fala do Valério -> chefe
+  tick(9);
+  assert.equal(c.step.tag, 'c13b');
+  assert.ok(S.enemies.list.some((e) => e.team === 'chefe' && e.name === 'Dom Valério'));
+  S.enemies.killAll(); tick(4); tick(9);
+  assert.equal(c.step.type, 'wanted');
+  assert.equal(S.police.level, 2, 'polícia vem atrás');
+  tick(6);
+  assert.equal(c.active, '1-3', 'com estrelas ainda não acaba');
+  S.police.level = 0; tick(2);
+  assert.equal(c.active, null);
+  assert.equal(st.current().id, '2-1');
+  assert.ok(S.log.some((l) => l[0] === 'banner' && l[2] === 'ok'));
+  assert.equal(S.money(), 26000, 'recompensa');
+  assert.ok(S.enemies.list.every((e) => !e.active), 'inimigos da missão liberados');
+});
+
+test('campanha: racha com checkpoints e tempo; sair do carro ou morrer = fracasso', async () => {
+  noDom(); memStorage();
+  const { StoryManager } = await import('../src/story/Story.js');
+  const { Campaign, CAMPAIGN } = await import('../src/story/Campaign.js');
+  const mm = new Minimap({ player: { group: new THREE.Group() }, city: null });
+  const st = new StoryManager({ minimap: mm });
+  const S = campaignStubs(st);
+  const c = new Campaign({ ...S.opts, minimap: mm });
+  c.start('2-3');
+  const P = S.player.group.position;
+  P.x = -260; P.z = 352;
+  c.update(0.5, { playerPos: P, inVehicle: false });
+  assert.equal(c.step.type, 'goto', 'a pé não larga');
+  c.update(0.5, { playerPos: P, inVehicle: true });
+  for (let i = 0; i < 8; i++) c.update(0.5, { playerPos: P, inVehicle: true });
+  assert.equal(c.step.type, 'race');
+  for (const pt of CAMPAIGN['2-3'].steps.find((s) => s.type === 'race').points) {
+    P.x = pt.x; P.z = pt.z; c.update(1, { playerPos: P, inVehicle: true });
+  }
+  assert.ok(S.log.some((l) => l[0] === 'toast' && /Racha vencido/.test(l[1])));
+  // de novo, mas sai do carro: fracasso
+  c.fail('teste'); c.start('2-3');
+  c.update(0.5, { playerPos: P, inVehicle: true });
+  P.x = -260; c.update(0.5, { playerPos: P, inVehicle: true });
+  for (let i = 0; i < 8; i++) c.update(0.5, { playerPos: P, inVehicle: true });
+  for (let i = 0; i < 6; i++) c.update(0.5, { playerPos: P, inVehicle: false });
+  assert.equal(c.active, null);
+  assert.ok(S.log.some((l) => l[2] === 'fail'));
+  // 2-2: paga o carro e ganha o esportivo
+  c.start('2-2');
+  const sp = c.startPos('2-2'); P.x = sp.x; P.z = sp.z;
+  c.update(0.5, { playerPos: P });
+  c.update(0.5, { playerPos: P });
+  assert.equal(c.step.type, 'car');
+  assert.equal(c.prizeCar.type, 'esportivo');
+  assert.equal(S.money(), 12000, 'pagou $8000');
+  S.vehicles.current = c.prizeCar; S.vehicles.inVehicle = true;
+  c.update(0.5, { playerPos: P, inVehicle: true });
+  for (let i = 0; i < 9; i++) c.update(0.5, { playerPos: P, inVehicle: true });
+  assert.equal(c.active, null, '2-2 concluída');
+  // morrer no meio = fracasso
+  c.start('4-2');
+  c.update(0.5, { playerPos: P, dead: true });
+  assert.equal(c.active, null);
+});
+
+test('campanha: inimigos fora de prédio/água, guarda de Kael no pátio do castelo (chão da física)', async () => {
+  noDom(); memStorage();
+  const { StoryManager } = await import('../src/story/Story.js');
+  const { Campaign, CAMPAIGN } = await import('../src/story/Campaign.js');
+  const { makeGroundAt, makeBlocked } = await import('../src/world/MissionGround.js');
+  const { StaticObstacles } = await import('../src/world/vehicles/VehicleCollision.js');
+  // base maciça de 3,2 m (como a do castelo) e um "prédio"
+  const world = new CANNON.World();
+  const plinth = new CANNON.Body({ mass: 0 }); plinth.addShape(new CANNON.Box(new CANNON.Vec3(30, 1.6, 30))); plinth.position.set(0, 1.6, -250); world.addBody(plinth);
+  const bld = new CANNON.Body({ mass: 0 }); bld.addShape(new CANNON.Box(new CANNON.Vec3(5, 10, 5))); bld.position.set(100, 10, 100); world.addBody(bld);
+  const obs = new StaticObstacles({ cell: 10 }); obs.rebuild(world, () => 0);
+  const city = { getSurfaceHeight: (x, z) => (z > 380 ? -3 : 0) };
+  const zone = { x0: -33, x1: 33, z0: -283, z1: -200 };
+  const groundAt = makeGroundAt({ city, physics: { world }, zones: [() => zone] });
+  assert.ok(Math.abs(groundAt(0, -250, 3.2) - 3.2) < 0.01, 'no pátio: em cima da base');
+  assert.equal(groundAt(0, -250, 0), 0, 'embaixo não sobe 3 m de uma vez');
+  assert.equal(groundAt(100, 100, 20), 0, 'fora da zona: chão da cidade');
+  const blocked = makeBlocked({ city, obstacles: obs, groundAt });
+  assert.ok(blocked(100, 100) && blocked(0, -250) && blocked(0, 390), 'prédio, base do castelo (no chão) e mar');
+  assert.ok(!blocked(0, -250, 3.2) && !blocked(60, 60), 'pátio e rua livres');
+  // a campanha usa isso: ninguém nasce dentro do prédio; no castelo, todos no pátio
+  const st = new StoryManager({});
+  const S = campaignStubs(st);
+  const c = new Campaign({ ...S.opts, blocked, snap: (x, z) => ({ x, z }), area: (pl) => (pl === 'castelo' ? { y: 3.2, clamp: { x0: -24, x1: 24, z0: -272, z1: -232 } } : null) });
+  const spawned = [];
+  S.enemies.spawn = (team, x, z, yaw, o) => { spawned.push({ x, z, y: o.y, clamp: o.clamp }); return { active: true }; };
+  for (let i = 0; i < 40; i++) { const p = c._spot({ x: 100, z: 100 }, 8, null); assert.ok(!blocked(p.x, p.z), `fora do prédio (${p.x.toFixed(1)},${p.z.toFixed(1)})`); }
+  c._spawn(CAMPAIGN['4-3'].steps.find((s) => s.tag === 'c43b'));
+  assert.equal(spawned.length, 4);
+  for (const e of spawned) assert.ok(e.y === 3.2 && e.clamp && e.x >= -24 && e.x <= 24 && e.z >= -272 && e.z <= -232, 'no pátio');
+  // 4-1 e 4-3 não começam no próprio destino
+  assert.notDeepEqual(c.startPos('4-1'), c.startPos('4-2'));
+  assert.equal(CAMPAIGN['4-3'].steps[0].place, 'escada');
+});
+
+test('main.js: campanha ligada (snap na rua, ⭐, E, update, morte)', () => {
+  const main = fs.readFileSync(path.join(here, '..', 'src', 'main.js'), 'utf8');
+  assert.match(main, /import \{ Campaign \} from '\.\/story\/Campaign\.js'/);
+  assert.match(main, /new Campaign\(\{/);
+  assert.match(main, /story\.startPos = /);
+  assert.match(main, /missions\.tryStart = \(\) => _tryStartAct1\(\) \|\| campaign\.tryStart/);
+  assert.match(main, /campaign\.update\(delta/);
+  assert.match(main, /campaign\.fail\('Você morreu\.'\)/);
+});
+
 test('nenhum dispose/remove disparado em todo o teste', () => {
   assert.equal(forbidden.length, 0, forbidden.join(','));
 });

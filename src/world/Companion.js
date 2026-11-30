@@ -11,6 +11,7 @@ import { Health } from '../core/Combat.js';
 import { buildProceduralWeapon } from './WeaponModels.js';
 import { solveTwoBoneIK, frameFromForward } from '../player/WeaponPose.js';
 import { segmentClear } from '../core/Separation.js';
+import { rideSpec, RIDE_SIDE } from './Beach.js';
 
 /**
  * Rodada 10: o(a) parceiro(a) tem vida própria e uma pistola. Com inimigos hostis (gangues,
@@ -354,7 +355,7 @@ export class Companion {
   _fallBusy() {
     if (this.state === 'fall' || this.state === 'stumble') return true;
     if (this.dead) return true;                                          // no hospital
-    if (this.state === 'toMount' || this.state === 'mount') return true;
+    if (this.state === 'toMount' || this.state === 'mount' || this.state === 'ferris') return true;
     if (this.state === 'ko') { this._clearPose(); this.state = 'home'; }   // quem chamou define o próximo estado
     return false;
   }
@@ -391,10 +392,37 @@ export class Companion {
     return true;
   }
 
+  /**
+   * Beijo: fica de frente para você, a ~0,5 m, e os dois tocam "Kiss". main.js (onKiss) vira
+   * o jogador e toca a animação dele. Retorna true se começou.
+   */
+  kiss() {
+    const A = this.animator, pl = this.player;
+    if (!A || !A.actions.kiss || !pl || !pl.group || this.state !== 'follow' || this._kissT > 0) return false;
+    const pp = pl.group.position, p = this.group.position;
+    let yaw = Math.atan2(p.x - pp.x, p.z - pp.z);          // jogador -> parceiro(a)
+    if (!Number.isFinite(yaw)) yaw = pl.group.rotation.y;
+    this._teleport(pp.x + Math.sin(yaw) * 0.52, pp.z + Math.cos(yaw) * 0.52, yaw + Math.PI, pp.y);
+    this._kissT = A.actions.kiss.getClip().duration;
+    A.currentActionName = null;
+    A.fadeTo('kiss', 0.15);
+    this.stats.kisses = (this.stats.kisses || 0) + 1;
+    if (this.onKiss) this.onKiss(yaw);
+    setTimeout(() => this._say(['Te amo! ❤️', 'Hmm... de novo? 😘', 'Você é tudo pra mim!']), 1800);
+    return true;
+  }
+
   _updateFollow(dt, ctx) {
     const pp = ctx.playerPos;
     if (!pp) return;
     const p = this.group.position;
+    if (this._kissT > 0) {
+      this._kissT -= dt;
+      this.speed = 0;
+      if (this.animator) this.animator.update(dt);
+      if (this._kissT <= 0 && this.animator) this.animator.fadeTo('idle', 0.3);
+      return;
+    }
     // o jogador sentou no sofá / deitou: senta ou deita do lado
     if (ctx.playerPose && this.house) {
       const name = ctx.playerPose === 'sofa' ? 'sofa2' : 'cama2';
@@ -832,7 +860,7 @@ export class Companion {
       this.crumbs.length = 0;
       return;
     }
-    const spec = this._ferrisSpec || (this._ferrisSpec = ctx.ferrisSpec || null);
+    const spec = this._ferrisSpec || (this._ferrisSpec = rideSpec(RIDE_SIDE));
     const res = M && M.seat && spec ? M.seat.pose('roda-gigante-dir', spec) : null;
     if (res) {
       this.group.position.copy(res.groupLocal).applyMatrix4(F);
@@ -1076,7 +1104,14 @@ export class Companion {
     const p = this.group.position;
     const d = Math.hypot(pos.x - p.x, pos.z - p.z);
     if (d > 2.2 || Math.abs(pos.y - p.y) > 1.6) return null;
-    if (this.following) return [{ label: `Pedir para ${this.name} voltar para casa`, dist: d + 0.4, action: () => this.sendHome() }];
+    if (this.following) {
+      const out = [{ label: `Pedir para ${this.name} voltar para casa`, dist: d + 0.4, action: () => this.sendHome() }];
+      // Rodada 13: beijo (animação "Kiss" do Mixamo nos dois)
+      if (this.state === 'follow' && !this.combat.target && this.animator && this.animator.actions.kiss) {
+        out.push({ label: `Dar um beijo em ${this.name} 💋`, dist: d + 0.2, action: () => this.kiss() });
+      }
+      return out;
+    }
     return [{ label: `Chamar ${this.name} para vir junto`, dist: d + 0.4, action: () => this.follow() }];
   }
 

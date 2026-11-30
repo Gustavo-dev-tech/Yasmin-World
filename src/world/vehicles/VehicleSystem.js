@@ -1248,7 +1248,21 @@ export class VehicleSystem {
     if (!this._hudEl) return;
     const v = this.current;
     const driving = v && this.state === 'driving';
-    this._hudEl.style.display = driving ? 'block' : 'none';
+    // Rodada 12: a moto Honda Twister 300 (Motorcycle.js, fora do pool) também tem velocímetro;
+    // a barra mostra quanto da velocidade máxima (turbo) você está usando
+    const M = ctx.moto && ctx.moto.isMounted && !driving ? ctx.moto : null;
+    this._hudEl.style.display = driving || M ? 'block' : 'none';
+    this._hudEl.classList.toggle('moto', !!M);
+    if (M) {
+      const kmh = Math.round(Math.abs(M.speed || 0) * 3.6);
+      const b = this._hudEl.querySelector('b');
+      if (b.textContent !== String(kmh)) b.textContent = String(kmh);
+      const unit = this._hudEl.querySelector('span');
+      const ut = `km/h${M.speed > (M.maxSpeed || 42) + 0.5 ? ' · TURBO' : ''}${M.speed < -0.5 ? ' · RÉ' : ''}`;
+      if (unit.textContent !== ut) unit.textContent = ut;
+      this._hudEl.querySelector('i').style.width = `${Math.round(clamp(Math.abs(M.speed || 0) / (M.boostSpeed || 62), 0, 1) * 100)}%`;
+      this._hudEl.classList.remove('low');
+    }
     if (driving) {
       const heli = v.T.kind === 'heli';
       const kmh = Math.round((heli ? Math.hypot(v.vx || 0, v.vz || 0) : Math.abs(v.speed)) * 3.6);

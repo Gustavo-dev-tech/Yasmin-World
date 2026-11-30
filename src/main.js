@@ -38,6 +38,8 @@ import { Storage } from './utils/Storage.js';
 import { Enemies } from './world/Enemies.js';
 import { Cafe, CAFE } from './world/Cafe.js';
 import { MissionDirector } from './story/Missions.js';
+import { Campaign } from './story/Campaign.js';
+import { makeGroundAt, makeBlocked } from './world/MissionGround.js';
 import { Beach, BEACH } from './world/Beach.js';
 import { PlayerHouse, HOUSE } from './world/PlayerHouse.js';
 import { Interiors } from './world/Interiors.js';
@@ -51,6 +53,8 @@ import { ShopCrime } from './world/ShopCrime.js';
 import { PhoneProp } from './player/PhoneProp.js';
 import { FoodDelivery } from './world/FoodDelivery.js';
 import { pushOutStatic, keepApart } from './core/Separation.js';
+import { Melee } from './player/Melee.js';
+import { Profiler, isSoftwareGPU } from './core/Profiler.js';
 
 // Tela de carregamento: PRECISA nascer antes de qualquer loader (mede arquivos e bytes reais).
 const loading = new LoadingScreen();
@@ -415,7 +419,7 @@ player.fall.groundAt = (x, z) => city.getSurfaceHeight(x, z);
 const minimap = new Minimap({ player, gameModeManager, city, scene, orbitCamera });
 const v3 = (o) => (o ? { x: o.x, z: o.z } : null);
 minimap.addPOI({
-  id: 'moto', label: 'Moto Twister 300', icon: '🏍️', color: '#38bdf8', always: true,
+  id: 'moto', label: 'Honda Twister 300', icon: '🏍️', color: '#38bdf8', always: true,
   getPos: () => (moto.isLoaded && !moto.isMounted ? v3(moto.group.position) : null),
   promptRadius: 6, prompt: 'Pressione E (ou X no controle) para pilotar',
 });
@@ -528,7 +532,58 @@ const missions = new MissionDirector({
     phone.receive('Banco de Nova Dracônia', `Depósito recebido: $${n}. Saldo: $${Storage.getMoney()}.`);
   },
 });
-playerHealth.onDeath = () => { police.onPlayerDeath(); missions.onPlayerDeath(); };
+// Rodada 14 — Campanha: o resto da história jogável (1-3 a 5-1), com gangues, chefes, racha,
+// polícia e carro de prêmio. Pontos de missão grudam na rua mais perto (nada dentro de prédio).
+// Castelo: a base maciça (~3,2 m) e a Escada Gigante são física, fora do chão da cidade.
+// Lá o chão dos inimigos é medido com raio (MissionGround) e a guarda de Kael fica no pátio.
+const castleBox = () => {
+  const p = castle.params, f = castle.ready ? castle.getFootprint() : { W: 64, D: 64 };
+  return { p, W: f.W, D: f.D };
+};
+const castleZone = () => {
+  const { p, W, D } = castleBox();
+  return { x0: p.posX - W / 2 - 3, x1: p.posX + W / 2 + 3, z0: p.posZ - D / 2 - 3, z1: p.posZ + D / 2 + 18 };   // + escada na frente
+};
+const castleYard = () => {
+  const { p, W, D } = castleBox();
+  const hx = W / 2 - p.ledge - p.wallThickness - 1;
+  return {
+    y: p.posY + p.gateSillHeight,
+    clamp: { x0: p.posX - hx, x1: p.posX + hx, z0: p.posZ - (D / 2 - p.ledge) + p.wallThickness + 1, z1: p.posZ + p.gateFaceZ - p.wallThickness - 1 },
+  };
+};
+enemies.groundAt = makeGroundAt({ city, physics, zones: [castleZone] });
+const spotBlocked = makeBlocked({ city, obstacles: () => vehicles.obstacles, groundAt: enemies.groundAt });
+// ponto livre fica onde está; dentro de prédio/base/água vai para a rua mais perto
+const snapToStreet = (x, z, maxD = 22) => {
+  if (!spotBlocked(x, z)) return { x, z };
+  const n = vehicles.graph && vehicles.graph.nearestLane(x, z, null, maxD);
+  if (!n) return { x, z };
+  const p = vehicles.graph.pointAt(n.lane, n.s, {});
+  return { x: p.x, z: p.z };
+};
+const campaign = new Campaign({
+  story, enemies, police, vehicles, player, playerHealth, minimap, dayNight, moto,
+  banner: (...a) => missions.banner(...a),
+  objective: (t) => missions.objective(t),
+  toast: (t) => minimap._toast(t),
+  onReward: (n) => {
+    Storage.addMoney(n);
+    phone.receive('Banco de Nova Dracônia', `Depósito recebido: $${n}. Saldo: $${Storage.getMoney()}.`);
+  },
+  getMoney: () => Storage.getMoney(),
+  addMoney: (n) => Storage.addMoney(n),
+  snap: snapToStreet,
+  blocked: spotBlocked,
+  area: (place) => (place === 'castelo' ? castleYard() : null),
+  houseDoor: () => house.doorPos,
+});
+story.startPos = (id) => (campaign.has(id) ? campaign.startPos(id) : null);
+story.isBusy = () => !!campaign.active || !!missions.active;
+// E / botão X no ⭐: as missões do Ato I (MissionDirector) e depois as da campanha
+const _tryStartAct1 = missions.tryStart.bind(missions);
+missions.tryStart = () => _tryStartAct1() || campaign.tryStart(player.group.position);
+playerHealth.onDeath = () => { police.onPlayerDeath(); missions.onPlayerDeath(); campaign.fail('Você morreu.'); };
 // Dom Valério só espera no café enquanto as missões da praça não acabaram (progresso salvo)
 cafe.setValerioVisible(['1-1', '1-2'].includes(story.current() && story.current().id));
 
@@ -583,6 +638,45 @@ ui.toggleMap = (force) => { if (force === false || minimap.bigMapOpen || minimap
 ui.mapOpen = () => minimap.bigMapOpen;
 ui.footShortcuts = () => playing() && !posed() && !playerHealth.dead && !inShop() && !police.busted && !player.inFreefall;
 ui.talk = () => npcs.tryTalk() || enemies.tryTalk();
+
+// ---- Rodada 13: animações da Yasmin em uso — pulo, briga sem arma (soco/chute/combo) e beijo
+const melee = new Melee({ player, damage, exclude: () => [playerHealth.target, companion.damageTarget].filter(Boolean) });
+melee.facing = () => (orbitCamera.facingYaw ? orbitCamera.facingYaw() : player.group.rotation.y);
+melee.onSwing = () => { player.speedMultiplier = 0.25; };
+melee.onHit = (hit, dmg, step) => {
+  npcs.reportThreat(player.group.position, 14, 'fight');
+  if (orbitCamera) orbitCamera.shake = Math.max(orbitCamera.shake || 0, step && step.anim.startsWith('kick') ? 0.18 : 0.1);
+  if (weapons._bang) { try { weapons._impact(hit.point || player.group.position, 'flesh'); } catch (_) { /* sem efeito */ } }
+};
+const canBrawl = () => weapons.canAct() && !weapons.drawn && !player.inFreefall && !(weapons.wheel && weapons.wheel.isOpen);
+const doJump = () => { if (canBrawl() && !melee.busy) player.jump(); };
+const doPunch = () => { if (canBrawl()) melee.attack(); };
+weapons.onUnarmedAttack = doPunch;          // RB no controle (sem arma)
+weapons.onJump = doJump;                    // B no controle (sem arma)
+companion.onKiss = (yaw) => {
+  player.group.rotation.y = yaw;
+  player.playOneShot('kiss', { fade: 0.15 });
+};
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (e) => {
+    const k = (e.key || '').toLowerCase();
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || e.repeat) return;
+    // Espaço com um botão da tela em foco (Dançar, Celular...) não "clica" nele: só pula
+    if (k === ' ' && tag === 'BUTTON' && e.target.blur) { e.preventDefault(); e.target.blur(); }
+    if (k === ' ' && !vehicles.controlsPlayer && !moto.isMounted && !dragon.isMounted) { doJump(); }
+    else if (k === 'f' && !moto.isMounted) doPunch();
+  });
+  // clique rápido no jogo sem arma = golpe (arrastar continua girando a câmera)
+  let down = null;
+  renderer.domElement.addEventListener('pointerdown', (e) => { if (e.button === 0) down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (e.button !== 0 || !down) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
+    down = null;
+    if (moved < 6 && dt < 350 && e.pointerType !== 'touch') doPunch();
+  });
+}
 
 // ---- parceiro(a) com vida e pistola (Rodada 10): ajuda na briga e os inimigos também miram nele(a)
 companion.enemies = enemies;
@@ -803,17 +897,47 @@ loading.whenDone(() => {
 if (CONFIG.DEBUG) {
   window.game = { scene, renderer, camera, dayNight, water, city, roads, ui, npcs, weapons, minimap, forestManager, loja, graphics,
     loading, moto, dragon, player, dogs, animals, damage, playerHealth, arsenal, story, charSelect, orbitCamera, physics, PLACES, vehicles,
-    dialogue, conversations, input, enemies, missions, cafe,
+    dialogue, conversations, input, enemies, missions, campaign, cafe, castle, escada, castleYard,
     beach, house, interiors, garages, companion, phone, interact, lightRig, fader, ownCar, SaveGame,
     police, shopCrime, phoneProp, delivery,
     get heli() { return heli; } };
 }
+
+// Rodada 14.2 — diagnóstico de desempenho (F3): placa de vídeo em uso e tempo de CPU por sistema.
+// Se o navegador estiver renderizando por software (SwiftShader / "Microsoft Basic Render"),
+// aparece um aviso vermelho com o passo a passo para ligar a placa de vídeo.
+const prof = new Profiler();
+fps.profiler = prof;
+if (window.game) window.game.prof = prof;
+fps.setGPU(graphics.gpuName, isSoftwareGPU(graphics.gpuName));
+if (isSoftwareGPU(graphics.gpuName)) console.warn('[GPU] renderização por software:', graphics.gpuName);
+// a placa "caiu" (driver reiniciou / memória de vídeo estourou): o Chrome passa a desenhar por software
+// depois de algumas quedas — avisa para fechar e abrir o navegador de novo
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  console.warn('[GPU] contexto WebGL perdido');
+  minimap._toast('⚠️ A placa de vídeo reiniciou (contexto WebGL perdido). Feche TODAS as janelas do navegador e abra de novo; se repetir, use o modo gráfico Hard.');
+});
+for (const [o, m, label] of [
+  [physics, 'step', 'física'], [player, 'update', 'jogador'], [vehicles, 'update', 'veículos'], [npcs, 'update', 'pedestres'],
+  [enemies, 'update', 'inimigos'], [police, 'update', 'polícia'], [companion, 'update', 'parceiro(a)'], [weapons, 'update', 'armas'],
+  [forestManager, 'update', 'árvores'], [animals, 'update', 'animais'], [dayNight, 'update', 'dia/noite'], [water, 'update', 'água'],
+  [city, 'updateLighting', 'luzes'], [city, 'update', 'cidade'], [roads, 'update', 'ruas'], [minimap, 'update', 'radar'],
+  [minimap, 'renderViews', 'mapa'], [beach, 'update', 'praia'], [house, 'update', 'casa'], [dragon, 'update', 'dragão'],
+  [moto, 'update', 'moto'], [dogs, 'update', 'cachorro'], [orbitCamera, 'update', 'câmera'], [escada, 'update', 'escada'],
+  [delivery, 'update', 'delivery'], [shopCrime, 'update', 'assalto'], [interiors, 'update', 'interiores'], [garages, 'update', 'garagens'],
+  [phone, 'update', 'celular'], [phoneProp, 'update', 'cel. na mão'], [graphics, 'update', 'gráficos'], [ui, 'updateGamepad', 'interface'],
+  [interact, 'update', 'interações'], [loja, 'update', 'loja'], [arsenal, 'update', 'arsenal'], [melee, 'update', 'briga'],
+  [playerHealth, 'update', 'vida'], [damage.bars, 'update', 'barras'], [gameModeManager, 'update', 'modos'],
+  [missions, 'update', 'missões'], [campaign, 'update', 'campanha'], [renderer, 'render', 'render'],
+]) prof.wrap(o, m, label);
 
 // ==========================================
 // LOOP PRINCIPAL DE EXECUÇÃO
 // ==========================================
 function animate() {
   requestAnimationFrame(animate);
+  prof.beginFrame();
 
   // Janela minimizada / tamanho 0x0: render com framebuffer sem anexos gera
   // GL_INVALID_FRAMEBUFFER_OPERATION. Pula o frame e descarta o tempo acumulado.
@@ -962,6 +1086,7 @@ function animate() {
       playerPose: house.pose ? house.pose.kind : null,
       playerFalling: player.inFreefall,
       moto, dragon,                        // garupa (Rodada 10)
+      beach,                               // roda-gigante: senta do seu lado (Rodada 12)
       canShoot: playing() && !playerHealth.dead && !police.busted,
     });
     const carNear = vehicles.state === 'foot' && vehicles.canAct() ? vehicles.nearestEnterable(3.3) : null;
@@ -1006,6 +1131,9 @@ function animate() {
 
     // armas (depois da câmera: a mira usa a posição atual) e pedestres
     weapons.update(delta, { realDt: realDelta, playerPos: player.group.position, enabled: true, time: elapsed });
+    // briga sem arma: o dano sai no meio do golpe; golpeando quase não anda
+    melee.update(delta);
+    if (melee.busy) player.speedMultiplier = 0.25;
     // celular na mão (IK depois da animação e das armas): só a pé
     const onFootFree = !vehicles.controlsPlayer && !moto.isMounted && !dragon.isMounted && !posed() && !missions.controlsPlayer;
     if (!onFootFree || player.inFreefall) phoneProp.hide();
@@ -1054,6 +1182,10 @@ function animate() {
       dead: playerHealth.dead, busted: !!police.busted,
     });
     missions.update(delta, realDelta);
+    campaign.update(delta, {
+      playerPos: activePlayerPos, inVehicle: vehicles.inVehicle,
+      mounted: moto.isMounted || dragon.isMounted, dead: playerHealth.dead, busted: !!police.busted,
+    });
   } else if (ui.isGameStarted && ui.isPaused) {
     // PAUSA: o mundo para, mas o mapa da pausa continua interativo (zoom, arrastar, GPS)
     minimap.renderViews(realDelta);
@@ -1080,6 +1212,7 @@ function animate() {
   }
 
   renderer.render(scene, camera);
+  prof.endFrame();
 }
 
 animate();

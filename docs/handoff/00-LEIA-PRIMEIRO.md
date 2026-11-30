@@ -25,3 +25,7 @@ Inspecione os arquivos reais (src/main.js, src/world/, src/player/, src/Input.js
 Antes de editar, apresente um plano e pergunte se pode iniciar.
 Respeite a Regra de Ouro do WebGL e responda em português do Brasil.
 ```
+
+## Rodada 14 — port para engine AAA
+
+Se a tarefa for converter o jogo para Unreal Engine 5, Unity 6 ou Godot 4, comece por **`docs/CONVERSAO-AAA.md`**: especificação de todos os sistemas com os números reais, conversão de coordenadas, equivalências por engine, plano em fases com critérios de aceite e um prompt pronto.

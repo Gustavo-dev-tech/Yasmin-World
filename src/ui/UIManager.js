@@ -425,7 +425,7 @@ export class UIManager {
     }
     const onFoot = !(this.vehicles && this.vehicles.controlsPlayer) && !this.moto?.isMounted && !this.dragon?.isMounted;
     // mapa grande: clique do analógico direito (ou D-pad ← a pé)
-    if (padState.btnRS || (padState.dLeft && onFoot && this.footShortcuts && this.footShortcuts())) {
+    if (padState.btnRS || (padState.dLeft && onFoot && !(this.orbitCamera.scope > 0.5) && this.footShortcuts && this.footShortcuts())) {
       if (this.toggleMap) this.toggleMap();
       return;
     }
@@ -455,12 +455,14 @@ export class UIManager {
       }
       if (padState.btnB) shop.close();
     } else {
-      this.orbitCamera.yaw -= padState.camX * 0.05;
+      // a mira fica mais fina com zoom (a luneta reduz a sensibilidade, igual ao mouse)
+      const sens = this.orbitCamera.sensitivityScale || 1;
+      this.orbitCamera.yaw -= padState.camX * 0.05 * sens;
       // analógico direito para cima (eixo Y negativo) = olhar para cima (câmera desce, pitch diminui).
       // Vale a pé, mirando com arma e nos veículos (a mira usa a mesma câmera).
       if (padState.camX || padState.camY) this.orbitCamera.lastInputT = typeof performance !== 'undefined' ? performance.now() : Date.now();
       this.orbitCamera.pitch = THREE.MathUtils.clamp(
-        this.orbitCamera.pitch + padState.camY * 0.03,
+        this.orbitCamera.pitch + padState.camY * 0.03 * sens,
         this.orbitCamera.minPitch,
         this.orbitCamera.maxPitch
       );
@@ -498,8 +500,9 @@ export class UIManager {
       }
 
       // a pé: D-pad ↑ comemorar · ↓ dançar · → conversar (T) · ← mapa (acima)
-      if (onFoot && this.footShortcuts && this.footShortcuts()) {
-        if (padState.dUp) window.triggerAnim && window.triggerAnim('victory');
+      const scoped = this.orbitCamera.scope > 0.5;          // luneta: D-pad ↑↓ = zoom (WeaponSystem)
+      if (onFoot && !scoped && this.footShortcuts && this.footShortcuts()) {
+        if (padState.dUp) window.triggerAnim && window.triggerAnim('celebrate');
         else if (padState.dDown) window.triggerAnim && window.triggerAnim('dance');
         else if (padState.dRight && this.talk) this.talk();
       }

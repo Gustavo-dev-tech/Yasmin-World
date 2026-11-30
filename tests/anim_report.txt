@@ -1,0 +1,15 @@
+idle up 0.99 h 0.96
+walk up 0.99 h 0.93
+run up 0.91 h 0.83
+falling up 0.41 h 0.11
+stairs up 0.98 h 0.92
+jump up 0.76 h 0.66
+victory up 1.00 h 0.94
+excited up 0.98 h 0.95
+dance_macarena up 0.98 h 0.85
+hiphop up 0.98 h 0.94
+punch up 0.99 h 0.89
+boxing up 0.99 h 0.90
+kick up 0.46 h 0.78
+kick2 up 0.75 h 0.67
+kiss up 1.00 h 1.00

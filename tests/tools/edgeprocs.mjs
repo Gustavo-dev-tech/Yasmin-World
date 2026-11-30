@@ -1,11 +1,11 @@
-// Lista (e com "kill" encerra) só os Edge headless dos perfis de teste yasmin-edge-shots*. Saída: tests/edgeprocs.txt
+// Lista (e com "kill" encerra) só os Edge headless dos perfis de teste yasmin-edge-*. Saída: tests/edgeprocs.txt
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const file = path.join(here, '..', 'edgeprocs.txt');
-const ps = `Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*yasmin-edge-shots*' } | ForEach-Object { '' + $_.ProcessId + ' ' + (($_.CommandLine -split 'user-data-dir=')[1] -split ' ')[0] }`;
+const ps = `Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*yasmin-edge-*' } | ForEach-Object { '' + $_.ProcessId + ' ' + (($_.CommandLine -split 'user-data-dir=')[1] -split ' ')[0] }`;
 let out = '';
 try { out = execSync(`powershell -NoProfile -Command "${ps.replace(/"/g, '\\"')}"`, { encoding: 'utf8' }); } catch (e) { out = 'ERRO ' + e.message; }
 const lines = out.split(/\r?\n/).filter(Boolean);

@@ -34,6 +34,9 @@ Para ter "muito mais coisas" na tela (mais NPCs, carros, cidade maior) **sem** t
 - **Streaming da cidade** por quarteirão e LOD (prédios e castelo).
 - **Compressão dos modelos** (Draco/KTX2, seção 6): carrega mais rápido e usa menos memória.
 
+> **Rodada 14:** o plano de port para engine nativa (Unreal 5 / Unity 6 / Godot 4), com a especificação de todos
+> os sistemas e os números, está em **`docs/CONVERSAO-AAA.md`**. Este arquivo continua valendo para o `.exe` com Electron.
+
 **Recomendação:** fazer o Electron primeiro (resolve internet, cache, saves, GPU do notebook e abre a porta para a IA local e a Steam). Depois Rapier em Worker + WebGPU se o FPS medido na sua GPU não chegar a 60. Reescrever numa engine nativa só se o objetivo virar algo do tamanho de um GTA comercial — é outro projeto.
 
 ## 1. Escolher o "invólucro" (runtime de desktop)

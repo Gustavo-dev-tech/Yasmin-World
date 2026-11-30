@@ -126,7 +126,7 @@ export class Enemies {
     const T = TEAMS[team] || TEAMS.vandalos;
     const app = { ...randomAppearance(this.rand), ...T.app, height: 0.96 + this.rand() * 0.12 };
     Object.assign(e, {
-      active: true, team, T, app, x, z, y: this._ground(x, z), yaw, state: opts.hostile ? 'combat' : 'idle',
+      active: true, team, T, app, x, z, y: this._ground(x, z, opts.y), yaw, clamp: opts.clamp || null, state: opts.hostile ? 'combat' : 'idle',
       hostile: !!opts.hostile, tag: opts.tag || null, group: opts.group ?? null, leader: opts.leader ?? null, offset: opts.offset || [0, 0],
       gun: opts.gun || T.gun, killCivilians: opts.killCivilians || 0, patrol: opts.patrol || null, patrolIdx: 0,
       guardPost: opts.guardPost || null, name: opts.name || T.label,
@@ -191,7 +191,11 @@ export class Enemies {
   }
 
   // =================================================================== update
-  _ground(x, z) { return this.city ? this.city.getSurfaceHeight(x, z) : 0; }
+  // groundAt (opcional, main.js): chão medido na física no castelo e na escada (Rodada 14)
+  _ground(x, z, y) {
+    if (this.groundAt) return this.groundAt(x, z, y);
+    return this.city ? this.city.getSurfaceHeight(x, z) : 0;
+  }
 
   /**
    * @param ctx { playerPos, camera, inVehicle, vehicle, playerMoving, aiming, aimDir (Vector3), aimFrom, playerArmed }
@@ -494,7 +498,10 @@ export class Enemies {
         const d = Math.sqrt(d2), push = (0.8 - d) * 0.5;
         e.x += (dx / d) * push; e.z += (dz / d) * push;
       }
-      e.y = this._ground(e.x, e.z);
+      // defensores presos a uma área (pátio do castelo: os muros não entram nos obstáculos 2D)
+      const c = e.clamp;
+      if (c) { e.x = Math.min(c.x1, Math.max(c.x0, e.x)); e.z = Math.min(c.z1, Math.max(c.z0, e.z)); }
+      e.y = this._ground(e.x, e.z, e.y);
     }
   }
 

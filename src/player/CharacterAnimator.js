@@ -1,10 +1,41 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
 const HIPS_ROTATION_CORRECTION =
   new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
 
 const ROOT_BONE_KEYWORDS = ['hips', 'pelvis', 'root'];
-const ONE_SHOT_ACTIONS = ['punch', 'kick', 'jump', 'victory', 'excited', 'falling', 'kiss'];
+// Rodada 13: golpes, pulo, comemorações e beijo tocam uma vez e voltam para a locomoção
+export const ONE_SHOT_ACTIONS = ['punch', 'kick', 'kick2', 'boxing', 'jump', 'victory', 'excited', 'falling', 'kiss'];
+
+/**
+ * Lê um arquivo de animação: GLB/GLTF ou FBX (Mixamo), inclusive sem extensão (o "stairs"
+ * do projeto é um FBX sem ".fbx"): decide pelo cabeçalho do arquivo. Retorna os clipes.
+ */
+export async function loadAnimationClips(url, gltfLoader = null) {
+  const fl = new THREE.FileLoader();
+  fl.setResponseType('arraybuffer');
+  let safe = url;
+  try { safe = encodeURI(decodeURI(url)); } catch (_) { /* já codificado */ }
+  const data = await fl.loadAsync(safe);
+  return parseAnimationClips(data, url, gltfLoader);
+}
+
+/** Mesmo que loadAnimationClips, a partir dos bytes já lidos (testes em Node). */
+export async function parseAnimationClips(data, url = '', gltfLoader = null) {
+  const head = String.fromCharCode(...new Uint8Array(data, 0, Math.min(20, data.byteLength)));
+  const base = url.slice(0, url.lastIndexOf('/') + 1);
+  if (head.startsWith('glTF') || head.trimStart().startsWith('{')) {
+    const L = gltfLoader || new GLTFLoader();
+    const g = await new Promise((res, rej) => L.parse(data, base, res, rej));
+    return g.animations || [];
+  }
+  if (head.startsWith('Kaydara FBX') || /\.fbx$/i.test(url) || head.startsWith('; FBX')) {
+    return new FBXLoader().parse(data, base).animations || [];
+  }
+  throw new Error(`formato de animação desconhecido: ${url}`);
+}
 
 export function normalizeBoneName(name) {
   return name
@@ -93,13 +124,47 @@ export class CharacterAnimator {
         if (clean.includes('left') || clean.startsWith('l')) this.bones.leftArm = this.bones.leftArm || child;
         if (clean.includes('right') || clean.startsWith('r')) this.bones.rightArm = this.bones.rightArm || child;
       }
+      if (clean === 'hips') this.bones.hips = child;
     });
+    // Para decidir, clipe a clipe, se o quadril precisa da correção de 90° (ver _needsHipFix):
+    // direção quadril -> cabeça no referencial do quadril, e a rotação de mundo do pai do quadril.
+    this._hipFix = new WeakMap();
+    this._hipUpLocal = null;
+    const hips = this.bones.hips, head = this.bones.head;
+    if (hips && head && hips.parent) {
+      model.updateMatrixWorld(true);
+      const hp = hips.getWorldPosition(new THREE.Vector3()), hd = head.getWorldPosition(new THREE.Vector3());
+      const hq = hips.getWorldQuaternion(new THREE.Quaternion());
+      this._hipUpLocal = hd.sub(hp).applyQuaternion(hq.invert()).normalize();
+      this._hipParentQ = hips.parent.getWorldQuaternion(new THREE.Quaternion());
+    }
+  }
+
+  /**
+   * Rodada 13: os clipes do projeto vêm de 2 jeitos. Os GLB exportados do Blender (pasta
+   * assets/animacoes, garota_animada) têm o quadril girado 90° e PRECISAM da correção; os FBX do
+   * Mixamo (pasta "Animações FBX", stairs, montada_dragon) já vêm em pé e a correção os deitava.
+   * Decide pelo primeiro quadro: qual versão deixa a cabeça para cima.
+   */
+  _needsHipFix(rawClip) {
+    if (!this._hipUpLocal) return true;
+    if (this._hipFix.has(rawClip)) return this._hipFix.get(rawClip);
+    const t = rawClip.tracks.find((tr) => tr.name.endsWith('.quaternion') && normalizeBoneName(tr.name.slice(0, tr.name.lastIndexOf('.'))) === 'hips');
+    let fix = true;
+    if (t) {
+      const q0 = new THREE.Quaternion(t.values[0], t.values[1], t.values[2], t.values[3]);
+      const upWith = this._hipUpLocal.clone().applyQuaternion(this._hipParentQ.clone().multiply(HIPS_ROTATION_CORRECTION.clone().multiply(q0))).y;
+      const upWithout = this._hipUpLocal.clone().applyQuaternion(this._hipParentQ.clone().multiply(q0)).y;
+      fix = upWith > upWithout;
+    }
+    this._hipFix.set(rawClip, fix);
+    return fix;
   }
 
   async loadSingleAnimation(name, url) {
     try {
-      const animGltf = await this.loader.loadAsync(url);
-      const rawClip = animGltf.animations?.[0];
+      const clips = await loadAnimationClips(url, this.loader);
+      const rawClip = clips[0];
       if (!rawClip) return;
 
       this.rawClips[name] = rawClip;
@@ -141,6 +206,7 @@ export class CharacterAnimator {
   _retargetClip(rawClip, boneMap) {
     const clip = rawClip.clone();
     const tracksToKeep = [];
+    const hipFix = this._needsHipFix ? this._needsHipFix(rawClip) : true;
 
     clip.tracks.forEach((track) => {
       const parts = track.name.split('.');
@@ -157,7 +223,7 @@ export class CharacterAnimator {
         track = this._rebaseHipsPositionTrack(track, targetBoneName);
       }
 
-      if (isRoot && property === 'quaternion') {
+      if (isRoot && property === 'quaternion' && hipFix) {
         track = this._applyHipsRotationCorrection(track, HIPS_ROTATION_CORRECTION);
       }
 
@@ -176,15 +242,26 @@ export class CharacterAnimator {
     });
     if (!targetBone) return track;
 
-    const restPos = targetBone.position.clone();
-    const values = track.values;
+    const restPos = (this.bindPositions && this.bindPositions.get(targetBone)) || targetBone.position.clone();
+    const values = track.values, times = track.times;
+    const n = values.length / 3;
     const baseX = values[0], baseY = values[1], baseZ = values[2];
+    // Rodada 13: clipe em centímetros (FBX do Mixamo sem conversão, ex.: "stairs", quadril ~92× o
+    // do modelo): converte para a escala da Yasmin. Os outros ficam como sempre ficaram.
+    const ratio = Math.abs(baseY) > 1e-6 ? restPos.y / baseY : 1;
+    const k = ratio > 0 && ratio < 0.2 ? ratio : 1;
+    // Sem "andar sozinho": tira o deslocamento acumulado do começo ao fim (quem anda é o
+    // controlador). A oscilação do passo continua.
+    const T = times[n - 1] - times[0] || 1;
+    const driftX = values[(n - 1) * 3] - baseX, driftY = values[(n - 1) * 3 + 1] - baseY, driftZ = values[(n - 1) * 3 + 2] - baseZ;
+    const loopY = Math.abs(driftY) * k > 0.25;    // subindo escada: tira a subida também
 
     const newValues = new Float32Array(values.length);
-    for (let i = 0; i < values.length; i += 3) {
-      newValues[i]     = restPos.x + (values[i]     - baseX);
-      newValues[i + 1] = restPos.y + (values[i + 1] - baseY);
-      newValues[i + 2] = restPos.z + (values[i + 2] - baseZ);
+    for (let i = 0; i < n; i++) {
+      const f = (times[i] - times[0]) / T;
+      newValues[i * 3]     = restPos.x + (values[i * 3]     - baseX - driftX * f) * k;
+      newValues[i * 3 + 1] = restPos.y + (values[i * 3 + 1] - baseY - (loopY ? driftY * f : 0)) * k;
+      newValues[i * 3 + 2] = restPos.z + (values[i * 3 + 2] - baseZ - driftZ * f) * k;
     }
 
     return new THREE.VectorKeyframeTrack(track.name, track.times, newValues);
@@ -229,6 +306,11 @@ export class CharacterAnimator {
         actionName = dances[this.danceIndex % dances.length];
         this.danceIndex++;
       }
+    }
+    // Comemorar: alterna "Victory" e "Excited"
+    if (actionName === 'celebrate') {
+      const list = ['victory', 'excited'].filter((d) => this.actions[d]);
+      if (list.length) { actionName = list[(this.celebrateIndex = (this.celebrateIndex || 0) + 1) % list.length]; }
     }
 
     if (!this.actions[actionName]) return;

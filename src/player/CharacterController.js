@@ -171,15 +171,11 @@ export class CharacterController {
 
       this.animator.bindModel(this.model);
 
-      if (walkAnimationUrl) {
-        await this.animator.loadSingleAnimation('walk', walkAnimationUrl);
-      }
-
-      if (CONFIG.ANIMATIONS) {
-        for (const [key, url] of Object.entries(CONFIG.ANIMATIONS)) {
-          if (url) await this.animator.loadSingleAnimation(key, url);
-        }
-      }
+      // Rodada 13: todas as animações (locomoção + golpes, pulo, danças, comemorações, beijo)
+      // carregam em paralelo; GLB e FBX (CharacterAnimator.loadAnimationClips)
+      const all = { ...(CONFIG.ANIMATIONS || {}), ...(CONFIG.EXTRA_ANIMATIONS || {}) };
+      if (walkAnimationUrl && !all.walk) all.walk = walkAnimationUrl;
+      await Promise.all(Object.entries(all).filter(([, url]) => url).map(([key, url]) => this.animator.loadSingleAnimation(key, url)));
 
       this.ready = true;
     } catch (err) {
@@ -198,6 +194,24 @@ export class CharacterController {
   playTrigger(actionName) {
     if (this.wardrobe.isSwapping) return;
     this.animator.playTrigger(actionName);
+  }
+
+  /**
+   * Rodada 13: pulo (Espaço · B no controle sem arma). Só no chão; ~1,1 m de altura, com a
+   * animação "Jump (correndo)" do Mixamo. Retorna true se pulou.
+   */
+  jump() {
+    if (!this.ready || !this.body || this.animator.isStunned || this.inFreefall) return false;
+    const now = performance.now();
+    if (now - (this._jumpAt || 0) < 900) return false;
+    const fall = this.fall;
+    const h = fall && fall.heightAboveGround ? fall.heightAboveGround() : 0;
+    if (h > 0.35 || Math.abs(this.body.velocity.y) > 1.5) return false;
+    this._jumpAt = now;
+    this.body.velocity.y = 4.7;
+    this.body.wakeUp && this.body.wakeUp();
+    this.playOneShot('jump', { timeScale: 1.15, lockS: 0.75 });
+    return true;
   }
 
   setInput(forward, right, camYaw, isRunning = false) {
@@ -219,25 +233,25 @@ export class CharacterController {
 
     if (this.isMoving) {
       this.idleTimer = 0;
-      this.animator.isSpecialActionPlaying = false;
+      // andar cancela danças/comemorações; pulo, golpes e beijo terminam antes (actionLockUntil)
+      if (!(performance.now() < (this.actionLockUntil || 0))) this.animator.isSpecialActionPlaying = false;
     }
   }
 
-  jump() {
-    if (!this.ready || this.wardrobe.isSwapping || this.animator.isStunned) return;
-    
-    // Verificação de chão
-    if (Math.abs(this.body.velocity.y) > 0.5) return;
-
-    this.body.velocity.y = 6.5;
-    
-    if (this.actions['jump']) {
-      this.animator.fadeTo('jump', 0.2);
-      this.animator.isSpecialActionPlaying = true;
-      setTimeout(() => {
-        this.animator.isSpecialActionPlaying = false;
-      }, 800);
-    }
+  /**
+   * Toca um clipe de uma vez (golpe, pulo, beijo) travando a locomoção por `lockS` segundos.
+   * Retorna a duração do clipe (s) ou 0 se não existir.
+   */
+  playOneShot(name, { lockS = null, timeScale = 1, fade = 0.08 } = {}) {
+    const a = this.actions[name];
+    if (!a || !this.ready || this.animator.isStunned) return 0;
+    a.timeScale = timeScale;
+    this.animator.currentActionName = this.animator.currentActionName === name ? null : this.animator.currentActionName;
+    this.animator.isSpecialActionPlaying = true;
+    this.animator.fadeTo(name, fade);
+    const dur = a.getClip().duration / timeScale;
+    this.actionLockUntil = performance.now() + (lockS ?? dur) * 1000;
+    return dur;
   }
 
   update(delta) {
