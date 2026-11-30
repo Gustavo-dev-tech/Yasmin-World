@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import { Storage } from '../utils/Storage.js';
+
+// Cada memória encontrada vale dinheiro para gastar na loja de roupas.
+export const MEMORY_REWARD = 100;
 
 const CRYSTAL_POSITIONS = [
   { x: 8, z: -15 }, { x: -16, z: -10 }, { x: 18, z: 12 }, { x: -18, z: 15 }, { x: 0, z: -25 },
@@ -82,7 +86,8 @@ export class Collectibles {
     crystal.collected = true;
     crystal.mesh.visible = false;
     this.score++;
-    this.scoreEl.innerText = `Memórias: ${this.score} / ${this.crystals.length}`;
+    Storage.addMoney(MEMORY_REWARD);
+    if (this.scoreEl) this.scoreEl.innerText = `Memórias: ${this.score} / ${this.crystals.length}`;
     this.activeIndex = -1;
 
     if (this.score === this.crystals.length) {

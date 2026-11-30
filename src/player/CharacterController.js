@@ -4,6 +4,7 @@ import * as CANNON from 'cannon-es';
 import { CONFIG } from '../config.js';
 import { CharacterAnimator } from './CharacterAnimator.js';
 import { WardrobeManager } from './WardrobeManager.js';
+import { Freefall } from './Freefall.js';
 
 export class CharacterController {
   constructor({
@@ -15,7 +16,8 @@ export class CharacterController {
     position = new THREE.Vector3(),
     radius = 0.48,
     height = 1.75,
-    speed = 90.0,
+    speed = 1.75,
+    runSpeed = null,
   }) {
     this.scene = scene;
     this.physics = physics;
@@ -26,7 +28,9 @@ export class CharacterController {
 
     this.speed = speed;
     this.baseSpeed = speed;
-    this.runSpeed = speed * 1.8;
+    this.runSpeed = runSpeed ?? CONFIG.PLAYER_RUN_SPEED ?? speed * 2.6;
+    this.speedMultiplier = 1;      // armas/IA podem reduzir (ex.: mirando anda mais devagar)
+    this.faceYawOverride = null;   // mirando: o corpo vira para a câmera (WeaponSystem)
 
     this.group = new THREE.Group();
     this.group.position.copy(position);
@@ -46,11 +50,18 @@ export class CharacterController {
 
     this._initPhysics(position);
     this._setupCollisionDetection();
+    // queda livre de verdade (sem andar no ar; pose de queda/paraquedista; ver Freefall.js)
+    this.fall = new Freefall(this);
     this._load(modelUrl, walkAnimationUrl);
   }
 
   get actions() { return this.animator.actions; }
   get mixer() { return this.animator.mixer; }
+  /** Caindo de verdade (salto do helicóptero, beirada de prédio). */
+  get inFreefall() { return !!(this.fall && this.fall.on); }
+  /** O VehicleSystem liga ao saltar do helicóptero: entra na queda livre no próximo quadro. */
+  set forceFreefall(v) { if (this.fall) this.fall.forced = !!v; }
+  get forceFreefall() { return !!(this.fall && this.fall.forced); }
 
   _initPhysics(position) {
     if (!this.physics || !this.physics.world) return;
@@ -73,17 +84,46 @@ export class CharacterController {
     this.body.addShape(sphereShape, new CANNON.Vec3(0, -height / 2, 0));
 
     this.physics.world.addBody(this.body);
+
+    // A velocidade horizontal é reaplicada ANTES de cada sub-passo da física. Antes ela só era
+    // escrita 1x por quadro e o amortecimento (linearDamping) a reduzia de forma diferente
+    // conforme o FPS (a 9 FPS o personagem andava ~16% mais devagar que a 60 FPS).
+    this._wantVel = { x: 0, z: 0, active: false, t: 0 };
+    this.physics.world.addEventListener('preStep', () => {
+      // só enquanto o próprio controlador está ativo (montado na moto/dragão ele não roda)
+      if (!this._wantVel.active || performance.now() - this._wantVel.t > 150) return;
+      this.body.velocity.x = this._wantVel.x;
+      this.body.velocity.z = this._wantVel.z;
+    });
+  }
+
+  /** Coloca o personagem em pé no chão (sem queda ao nascer). */
+  placeAt(x, groundY, z) {
+    if (this.fall && this.fall.on) this.fall.end(false);   // teleporte/renascer: acabou a queda
+    const y = groundY + this.height / 2 + 0.02;
+    if (this.body) {
+      this.body.position.set(x, y, z);
+      this.body.previousPosition.set(x, y, z);
+      this.body.interpolatedPosition.set(x, y, z);
+      this.body.velocity.set(0, 0, 0);
+    }
+    this.group.position.set(x, groundY + 0.02, z);
   }
 
   _setupCollisionDetection() {
     this.body.addEventListener('collide', (event) => {
       if (!this.ready || this.animator.isStunned) return;
+      // em queda livre o pouso é tratado pelo Freefall (dano pela velocidade + animação)
+      if (this.fall && this.fall.on) return;
 
       const contact = event.contact;
-      const relativeVelocity = contact.getImpactVelocityAlongNormal();
+      const relativeVelocity = Math.abs(contact.getImpactVelocityAlongNormal());
+      // só batida contra o CHÃO (normal vertical). Antes qualquer parede a mais de 2 m/s
+      // derrubava o personagem — correndo a 7 m/s ele tropeçaria em tudo.
+      if (Math.abs(contact.ni.y) < 0.6) return;
 
       // Recuo caso caia muito forte no chão
-      if (relativeVelocity > 2.0 && this.actions['falling']) {
+      if (relativeVelocity > 7.0 && this.actions['falling']) {
         const recoilDir = this.velocity.clone().negate().normalize();
         if (recoilDir.lengthSq() < 0.1) {
           recoilDir.set(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), this.group.rotation.y);
@@ -203,9 +243,14 @@ export class CharacterController {
   update(delta) {
     if (!this.ready || this.wardrobe.isSwapping) return;
 
+    // caindo de verdade: física de queda + pose; nada de caminhada (nem de "andar no ar")
+    if (this.fall && this.fall.update(delta)) return;
+
     if (this.animator.isStunned) {
-      this.body.velocity.set(0, 0, 0);
+      // atordoado: não anda, mas a gravidade continua (antes o corpo ficava parado no ar)
+      this.body.velocity.set(0, Math.min(0, this.body.velocity.y), 0);
       this.velocity.set(0, 0, 0);
+      this._wantVel.active = false;
       this.animator.update(delta);
       this.group.position.set(this.body.position.x, this.body.position.y - this.height / 2, this.body.position.z);
       return;
@@ -221,17 +266,24 @@ export class CharacterController {
       this.physics.world.contacts.forEach((contact) => {
         if (contact.bi === this.body || contact.bj === this.body) {
           const normal = contact.bi === this.body ? contact.ni.clone().negate() : contact.ni;
-          // Se a normal indica que estamos pisando numa rampa (Y entre 0.1 e 0.95)
-          if (normal.y > 0.1 && normal.y < 0.95) {
+          const r = contact.bi === this.body ? contact.ri : contact.rj;   // centro do corpo -> ponto de contato
+          // Rampa/degrau só se o contato estiver SOB OS PÉS (até a canela) e a normal apontar
+          // bem para cima. Antes qualquer contato inclinado contava (quina de parede, coluna,
+          // porta da delegacia): o personagem "escalava" o prédio e caía lá de cima.
+          if (normal.y > 0.35 && normal.y < 0.95 && r && r.y < -this.height / 2 + 0.45) {
             isOnSlope = true;
           }
         }
       });
     }
 
-    const currentSpeed = this.isRunning ? this.runSpeed : this.baseSpeed;
+    const currentSpeed = (this.isRunning ? this.runSpeed : this.baseSpeed) * this.speedMultiplier;
     this.body.velocity.x = this.velocity.x * currentSpeed;
     this.body.velocity.z = this.velocity.z * currentSpeed;
+    this._wantVel.x = this.body.velocity.x;
+    this._wantVel.z = this.body.velocity.z;
+    this._wantVel.active = true;
+    this._wantVel.t = performance.now();
 
     // ==========================================
     // 2. IMPULSO SUAVE DE SUBIDA (Evita o travamento físico)
@@ -243,11 +295,24 @@ export class CharacterController {
     // Move o Mesh Visual colado no Body da Física
     this.group.position.set(this.body.position.x, this.body.position.y - this.height / 2, this.body.position.z);
 
-    if (this.isMoving) {
+    if (this.faceYawOverride !== null && this.faceYawOverride !== undefined) {
+      // mirando: o corpo fica de frente para a câmera e o jogador anda de lado (strafe)
+      let diff = this.faceYawOverride - this.group.rotation.y;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      this.group.rotation.y += diff * Math.min(delta * 14, 1);
+    } else if (this.isMoving) {
       const targetRot = Math.atan2(this.velocity.x, this.velocity.z);
       let diff = targetRot - this.group.rotation.y;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       this.group.rotation.y += diff * Math.min(delta * 12, 1);
+    }
+
+    // passo sincronizado com a velocidade (sem "patinar" e sem perna acelerada)
+    const animName = this.animator.currentActionName;
+    if (animName === 'walk' || animName === 'run') {
+      const ref = animName === 'run' ? (CONFIG.RUN_ANIM_SPEED || 4.2) : (CONFIG.WALK_ANIM_SPEED || 1.45);
+      const a = this.actions[animName];
+      if (a) a.timeScale = THREE.MathUtils.clamp(currentSpeed / ref, 0.55, 1.9);
     }
 
     // ==========================================

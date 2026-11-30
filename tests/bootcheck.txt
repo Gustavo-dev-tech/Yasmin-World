@@ -1,0 +1,10 @@
+[01:13:44] servidor 8000: 200
+[01:13:44] abrindo http://127.0.0.1:5741/index.html
+[01:13:49] HTTP 404 http://127.0.0.1:5741/assets/photos/rosa.png
+[01:13:49] log: Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:5741/assets/photos/rosa.png
+[01:13:56] estado: {"game":true,"loading":true,"tela":"n/a"}
+[01:13:56] console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+[01:14:05] console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+[01:14:20] console.warning: THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.
+[01:15:20] carregou: true
+[01:16:00] FIM

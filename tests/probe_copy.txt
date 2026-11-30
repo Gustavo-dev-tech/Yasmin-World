@@ -1,0 +1,21 @@
+﻿cidade ok; corpos na fÃ­sica: 613
+VehicleSystem em 46 ms; veÃ­culos no pool: 55 ; malhas instanciadas: 41
+  sedan: pintura 712 tri Â· vidro 12 Â· acab. 480 Â· roda 324 x4 Â· capacidade 16
+  hatch: pintura 700 tri Â· vidro 12 Â· acab. 480 Â· roda 324 x4 Â· capacidade 12
+  suv: pintura 700 tri Â· vidro 12 Â· acab. 480 Â· roda 324 x4 Â· capacidade 10
+  esportivo: pintura 710 tri Â· vidro 12 Â· acab. 432 Â· roda 324 x4 Â· capacidade 4
+  caminhao: pintura 340 tri Â· vidro 6 Â· acab. 496 Â· roda 324 x6 Â· capacidade 4
+  onibus: pintura 316 tri Â· vidro 10 Â· acab. 1056 Â· roda 324 x6 Â· capacidade 3
+  moto: pintura 116 tri Â· vidro 0 Â· acab. 332 Â· roda 336 x2 Â· capacidade 6
+faixas: {"road":300,"conn":720,"ring":8} ; cruzamentos: 78 ; vagas: 678 ; garagens: 151
+faixas sem saÃ­da: 0 
+faixas com ponta fora da rua: 0 
+obstÃ¡culos fixos: 551
+t=20s ativos: 34 {"spawned":37,"despawned":3,"jacked":0,"crashes":0,"explosions":0,"runOver":0}
+t=60s ativos: 34 (trÃ¢nsito 22 , estacionados 12 )
+velocidade mÃ©dia do trÃ¢nsito: 23.9 km/h ; parados agora: 4
+passagens por cruzamentos (carro@nÃ³): 96 ; amostras fora da rua: 0 / 1316 ; dentro de prÃ©dios: 0
+stats: {"spawned":53,"despawned":19,"jacked":0,"crashes":0,"explosions":0,"runOver":0}
+ms por update: mÃ©dia 0.31 mÃ¡x 13.5
+perdidos: 0 ; esperando > 5 s: 0
+FIM

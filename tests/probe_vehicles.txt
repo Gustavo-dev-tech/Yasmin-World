@@ -1,0 +1,21 @@
+cidade ok; corpos na física: 613
+VehicleSystem em 46 ms; veículos no pool: 55 ; malhas instanciadas: 41
+  sedan: pintura 712 tri · vidro 12 · acab. 480 · roda 324 x4 · capacidade 16
+  hatch: pintura 700 tri · vidro 12 · acab. 480 · roda 324 x4 · capacidade 12
+  suv: pintura 700 tri · vidro 12 · acab. 480 · roda 324 x4 · capacidade 10
+  esportivo: pintura 710 tri · vidro 12 · acab. 432 · roda 324 x4 · capacidade 4
+  caminhao: pintura 340 tri · vidro 6 · acab. 496 · roda 324 x6 · capacidade 4
+  onibus: pintura 316 tri · vidro 10 · acab. 1056 · roda 324 x6 · capacidade 3
+  moto: pintura 116 tri · vidro 0 · acab. 332 · roda 336 x2 · capacidade 6
+faixas: {"road":300,"conn":720,"ring":8} ; cruzamentos: 78 ; vagas: 678 ; garagens: 151
+faixas sem saída: 0 
+faixas com ponta fora da rua: 0 
+obstáculos fixos: 551
+t=20s ativos: 34 {"spawned":37,"despawned":3,"jacked":0,"crashes":0,"explosions":0,"runOver":0}
+t=60s ativos: 34 (trânsito 22 , estacionados 12 )
+velocidade média do trânsito: 23.9 km/h ; parados agora: 4
+passagens por cruzamentos (carro@nó): 96 ; amostras fora da rua: 0 / 1316 ; dentro de prédios: 0
+stats: {"spawned":53,"despawned":19,"jacked":0,"crashes":0,"explosions":0,"runOver":0}
+ms por update: média 0.31 máx 13.5
+perdidos: 0 ; esperando > 5 s: 0
+FIM

@@ -1,0 +1,11 @@
+carregou: true
+ok 01-escolha-personagem
+ok 02-aura-interior
+ok 03-aura-interior-b
+ok 04-placa-pare
+câmera: {"ombro":0.99,"mira":0.99,"fov":48.1}
+ERRO JS: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":50,"scriptId":"79","stackTrace":{"callFrames":[{"functionName":"","scriptId":"79","url":"","lineNumber":0,"columnNumber":50},{"functionName":"","scriptId":"79","url":"","lineNumber":1,"columnNumber":17}]},"exception":{"type":"object","subtype":"error","className":"ReferenceError","description":"ReferenceError: THREE is not defined\n    at <anonymous>:1:51\n    at <anonymous>:2:18","objectId":"7994536962277445924.2.5"}}
+ERRO JS: {"exceptionId":2,"text":"Uncaught","lineNumber":1,"columnNumber":167,"scriptId":"81","stackTrace":{"callFrames":[{"functionName":"","scriptId":"81","url":"","lineNumber":1,"columnNumber":167},{"functionName":"","scriptId":"81","url":"","lineNumber":2,"columnNumber":17}]},"exception":{"type":"object","subtype":"error","className":"ReferenceError","description":"ReferenceError: THREE is not defined\n    at <anonymous>:2:168\n    at <anonymous>:3:18","objectId":"7994536962277445924.2.7"}}
+npc: {"vida":100,"estado":"flee","acertos":0,"tiros":3}
+ok 05-mira-ombro-tiro
+fim

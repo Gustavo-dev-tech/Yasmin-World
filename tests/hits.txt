@@ -1,0 +1,120 @@
+﻿src\config.js:1: export const PATHS = {
+src\config.js:35: export const CONFIG = {
+src\config.js:68: export const CONFIG = {
+src\DebugHelper.js:1: export class DebugHelper {
+src\DebugHelper.js:2: constructor(enabled) {
+src\DebugHelper.js:8: update(text) {
+src\DebugHelper.js:13: dumpModel(gltf, label = 'modelo') {
+src\game\ControlPointsMode.js:4: export class ControlPointsMode {
+src\game\ControlPointsMode.js:5: constructor({ scene, player }) {
+src\game\ControlPointsMode.js:25: _createAltars() {
+src\game\ControlPointsMode.js:38: start() {
+src\game\ControlPointsMode.js:57: stop() {
+src\game\ControlPointsMode.js:63: update(delta) {
+src\game\ControlPointsMode.js:106: _updateHUD() {
+src\game\ControlPointsMode.js:112: _finishGame(playerWon) {
+src\game\GameModeManager.js:5: export class GameModeManager {
+src\game\GameModeManager.js:6: constructor({ scene, player }) {
+src\game\GameModeManager.js:22: _createHubPedestal() {
+src\game\GameModeManager.js:37: _bindEvents() {
+src\game\GameModeManager.js:57: update(delta, elapsed) {
+src\game\ParkourMode.js:4: export class ParkourMode {
+src\game\ParkourMode.js:5: constructor({ scene, player }) {
+src\game\ParkourMode.js:27: _createMeshes() {
+src\game\ParkourMode.js:52: start() {
+src\game\ParkourMode.js:74: stop() {
+src\game\ParkourMode.js:81: update(delta, elapsed) {
+src\game\ParkourMode.js:122: _updateHUD() {
+src\game\ParkourMode.js:131: _finishGame() {
+src\Input.js:1: export class Input {
+src\Input.js:2: constructor() {
+src\Input.js:18: setMode(mode) {
+src\Input.js:34: _normalizeKey(e) {
+src\Input.js:45: _initKeyboard() {
+src\Input.js:67: _initTouchJoystick() {
+src\Input.js:121: _initGamepadEvents() {
+src\Input.js:135: getGamepad() {
+src\Input.js:174: getMovement() {
+src\Input.js:224: getGamepadState() {
+src\Input.js:246: _isButtonPressed(pad, index) {
+src\physics\Physics.js:3: export class PhysicsWorld {
+src\physics\Physics.js:4: constructor() {
+src\physics\Physics.js:29: step(delta) {
+src\physics\Physics.js:41: link(body, mesh, offsetY = 0) {
+src\physics\Physics.js:45: addGroundPlane() {
+src\physics\Physics.js:53: addStaticBox(size, position, rotationY = 0) {
+src\physics\Physics.js:63: addStaticCylinder(radius, height, position) {
+src\physics\Physics.js:72: addPlayerBody(radius, height, position) {
+src\player\CharacterAnimator.js:9: export function normalizeBoneName(name) {
+src\player\CharacterAnimator.js:21: export class CharacterAnimator {
+src\player\CharacterAnimator.js:22: constructor(loader) {
+src\player\CharacterAnimator.js:47: bindModel(model) {
+src\player\CharacterAnimator.js:61: unbindCurrentModel() {
+src\player\CharacterAnimator.js:74: scanSkeleton(model) {
+src\player\CharacterAnimator.js:97: async loadSingleAnimation(name, url) {
+src\player\CharacterAnimator.js:110: registerEmbeddedClips(clips = []) {
+src\player\CharacterAnimator.js:120: createAction(name, rawClip) {
+src\player\CharacterAnimator.js:139: _retargetClip(rawClip, boneMap) {
+src\player\CharacterAnimator.js:170: _rebaseHipsPositionTrack(track, targetBoneName) {
+src\player\CharacterAnimator.js:191: _applyHipsRotationCorrection(track, correctionQuat) {
+src\player\CharacterAnimator.js:205: fadeTo(targetName, duration = 0.2) {
+src\world\CityGenerator.js:316: setParameters({ baseHeight, plazaRadius, worldSize } = {}) {
+src\world\CityGenerator.js:323: rebuild(overrides = {}) {
+src\world\CityGenerator.js:328: _applyParameters() {
+src\world\CityGenerator.js:361: _resizeFloorPhysics() {
+src\world\CityGenerator.js:373: _scheduleTerrainPhysics() {
+src\world\CityGenerator.js:377: _cheapNoise(x, z) {
+src\world\CityGenerator.js:390: getTerrainHeight(x, z) {
+src\world\CityGenerator.js:399: _onBridge(x, z) {
+src\world\CityGenerator.js:407: getSurfaceHeight(x, z) {
+src\world\CityGenerator.js:414: getRoadHeight(x, z) {
+src\world\CityGenerator.js:419: getShorelineSize(worldSize = this.worldSize) {
+src\world\CityGenerator.js:426: worldSizeFromShoreline(land) {
+src\world\CityGenerator.js:435: getCoastWidth() {
+src\world\CityGenerator.js:440: getCoastStart() {
+src\world\CityGenerator.js:446: _reseed(a, b = 0) {
+src\world\CityGenerator.js:450: _randomRange(min, max) {
+src\world\CityGenerator.js:454: _newEditable(kind, label, ox, oz, customId = null) {
+src\world\CityGenerator.js:463: _place(mesh, i, { x, z, ax = x, az = z, rel, ry = 0, sx = 1, sy = 1, sz = 1 }, group = null) {
+src\world\CityGenerator.js:474: _writeRecord(r) {
+src\world\CityGenerator.js:496: _applyInstanceTransforms() {
+src\world\CityGenerator.js:508: _trackObject(obj, ax, az, rel, group = null) {
+src\world\CityGenerator.js:523: _writeObjectRecord(r) {
+src\world\CityGenerator.js:546: _applyObjectTransforms() {
+src\world\CityGenerator.js:550: _refreshEditable(g) {
+src\world\CityGenerator.js:561: cloneEditable(sourceGroup, targetX, targetZ, customId = null) {
+src\world\CityGenerator.js:626: splitEditable(group, recordOp = true) {
+src\world\CityGenerator.js:747: resolvePick(hit) {
+src\world\CityGenerator.js:755: exportOverrides() {
+src\world\CityGenerator.js:761: applyOverrides(list = []) {
+src\world\CityGenerator.js:801: _buildFloorPhysics() {
+src\world\CityGenerator.js:825: _rebuildTerrainPhysics(replace = true) {
+src\world\CityGenerator.js:847: _buildPhysicsProxies() {
+src\world\CityGenerator.js:870: _syncPhysics() {
+src\world\CityGenerator.js:880: _syncPair({ mesh, body }) {
+src\world\CityGenerator.js:897: _syncInstancedProxies() {
+src\world\CityGenerator.js:901: _syncOneInstancedProxy(proxy) {
+src\world\CityGenerator.js:914: _ensureProxyMaps() {
+src\world\CityGenerator.js:929: _syncEditableProxies(g) {
+src\world\CityGenerator.js:944: async _initDebugGUI() {
+src\world\CityGenerator.js:1029: _groundMaterial() {
+src\world\CityGenerator.js:1117: _oceanMaterial() {
+src\world\CityGenerator.js:1140: _facadeMaterial(kind) {
+src\world\CityGenerator.js:1164: _plainMaterial(roughness = 0.9, metalness = 0.0) {
+src\world\CityGenerator.js:1168: _concreteJointFragmentGLSL(baseColorExpr) {
+src\world\CityGenerator.js:1180: _sidewalkMaterial() {
+src\world\CityGenerator.js:1192: _curbMaterial() {
+src\world\CityGenerator.js:1205: _slabMaterial() {
+src\world\CityGenerator.js:1232: _garageDoorMaterial() {
+src\world\CityGenerator.js:1247: _lampBulbMaterial() {
+src\world\CityGenerator.js:1252: _neonMaterial(hex) {
+src\world\CityGenerator.js:1261: _buildGround() {
+src\world\CityGenerator.js:1274: _writeGroundHeights() {
+src\world\CityGenerator.js:1288: _buildOcean() {
+src\world\CityGenerator.js:1316: _forEachBlock(fn) {
+src\world\CityGenerator.js:1323: _extrudeOutline(pts, h) {
+src\world\CityGenerator.js:1331: _roundedRectOutline(w, d, r) {
+src\world\CityGenerator.js:1347: _buildBlockSlabs() {
+src\world\CityGenerator.js:1386: _blockLots(b) {
+src\world\CityGenerator.js:1398: _isReservedLot(lot) {
+src\world\CityGenerator.js:1403: _newInstanced(geo, mat, capacity, { shadow = true } = {}) {

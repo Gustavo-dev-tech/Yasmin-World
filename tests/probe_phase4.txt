@@ -1,0 +1,21 @@
+bodies depois da cidade: 613
+surface(0,-2600)= -4.00 terrain= -4.00
+shore/2= 396.45 H(-150,361)= 0.00 H(-150,380)= 0.00 H(-150,394)= -0.14
+casa construída em 46 ms · peças 783 · malhas 9 · corpos 96 · caixas da câmera 61 · portas 6
+casas escondidas: casa@-105.0,295.5, casa@-105.4,307.5 · reservadas: 2
+FY 0.35 GY 0.22
+  sofá: Sentar no sofá e ver TV (0.50)
+  TV: Ligar a TV (0.30)
+  cama: Dormir (passa o tempo e salva o jogo) (0.22)
+  geladeira: Comer algo da geladeira (+60 de vida) (0.00)
+  guarda-roupa: Trocar de roupa no guarda-roupa (0.10)
+  chuveiro: Tomar banho (0.14)
+  garagem fora: Abrir o portão da garagem (0.20)
+porta da frente com o jogador perto: t= 1.00 corpo y= -9999
+depois de se afastar: t= 1.00 corpo y= -9999.00
+portão com carro chegando: t= 1.00 aberto= true obstáculos mudaram 1 x
+câmera na sala (dir +x mundo = frente): cap= 7.78  · para cima: 1.46
+cômodo no sofá: casa · na garagem: garagem · na rua: 
+nav: 34 nós · 34 arestas · garagem {"x":-109.3,"z":290.59999999999997,"yaw":1.5707963267948966}
+update médio dentro de casa: 0.005 ms
+FIM

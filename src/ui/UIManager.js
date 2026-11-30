@@ -114,26 +114,9 @@ export class UIManager {
     this.loadingBarFill = barFill;
     this.isWorldLoaded = false;
 
-    THREE.DefaultLoadingManager.onStart = () => {
-      this.showLoadingBar(15);
-    };
-
-    THREE.DefaultLoadingManager.onProgress = (url, itemsLoaded, itemsTotal) => {
-      if (itemsTotal > 0) {
-        const pct = Math.min(100, Math.max(8, (itemsLoaded / itemsTotal) * 100));
-        this.showLoadingBar(pct);
-      }
-    };
-
-    THREE.DefaultLoadingManager.onLoad = () => {
-      this.isWorldLoaded = true;
-      this.showLoadingBar(100);
-      setTimeout(() => {
-        if (this.loadingBarContainer) {
-          this.loadingBarContainer.style.opacity = '0';
-        }
-      }, 450);
-    };
+    // O carregamento inicial é mostrado pela LoadingScreen (src/ui/LoadingScreen.js), que é dona
+    // dos callbacks do THREE.DefaultLoadingManager. Esta barra fina só aparece em trocas de roupa.
+    barContainer.style.opacity = '0';
   }
 
   showLoadingBar(percent) {
@@ -160,6 +143,7 @@ export class UIManager {
         this.isGameStarted = false;
         this.pauseMenu.canPause = false;
         this.mainMenu.show();
+        document.body.classList.add('nd-menu-open');
         if (this.uiContainer) this.uiContainer.classList.add('hidden');
         if (this.actionsPanel) this.actionsPanel.classList.add('hidden');
       }
@@ -167,7 +151,8 @@ export class UIManager {
 
     this.mainMenu = new MainMenu({
       onStartGame: () => {
-        if (this.charSelectDiv) this.charSelectDiv.classList.remove('hidden');
+        if (this.charSelect) this.charSelect.open();          // tela nova (src/ui/CharacterSelect.js)
+        else if (this.charSelectDiv) this.charSelectDiv.classList.remove('hidden');
       }
     });
   }
@@ -317,18 +302,34 @@ export class UIManager {
 
       if (!this.isGameStarted || this.isPaused || this.loja.shopActive) return;
 
+      const inCar = !!(this.vehicles && this.vehicles.controlsPlayer);
+
       // Tecla C: Chamar o Dragão
-      if (key === 'c' && this.dragon && this.dragon.isLoaded && !this.dragon.isMounted && !this.moto.isMounted) {
+      if (key === 'c' && !inCar && this.dragon && this.dragon.isLoaded && !this.dragon.isMounted && !this.moto.isMounted) {
         this.dragon.summon(this.player.group.position, this.orbitCamera.yaw);
       }
 
-      // Tecla E: Montar/Desmontar da Moto ou do Dragão (o que estiver mais perto)
+      // Tecla E: entrar/sair de carros e motos do trânsito; montar/desmontar da Moto ou do Dragão
       if (key === 'e' && !e.repeat) {
         const activePos = this.moto?.isMounted
           ? this.moto.group.position
           : this.dragon?.isMounted
           ? this.dragon.group.position
           : this.player.group.position;
+
+        // missão do roteiro no marcador (ex.: sentar na mesa de xadrez do café)
+        if (!inCar && !this.moto?.isMounted && !this.dragon?.isMounted && this.missions && this.missions.tryStart()) return;
+
+        // ações de contexto (portas, sofá, TV, cama, garagens, roda-gigante, parceiro): o main.js
+        // compara com a porta do veículo mais perto antes de decidir (src/core/Interact.js)
+        if (!inCar && !this.moto?.isMounted && !this.dragon?.isMounted && this.contextUse && this.contextUse()) return;
+
+        // veículos (src/world/vehicles): sair do atual, ou entrar no mais perto (a moto Twister
+        // ganha se estiver mais perto que a porta)
+        if (this.vehicles && !this.moto?.isMounted && !this.dragon?.isMounted) {
+          const motoDist = this.moto && this.moto.isLoaded ? this.player.group.position.distanceTo(this.moto.group.position) : Infinity;
+          if (this.vehicles.handleUse({ motoDist: motoDist <= 4.5 ? motoDist : Infinity })) return;
+        }
 
         if (this.moto && this.moto.isMounted) {
           this.moto.toggleMount(this.player, this.dogs);
@@ -383,6 +384,7 @@ export class UIManager {
 
       if (this.charSelectDiv) this.charSelectDiv.classList.add('hidden');
       if (this.mainMenuDiv) this.mainMenuDiv.classList.add('hidden');
+      document.body.classList.remove('nd-menu-open'); // painéis lil-gui (F2/G) voltam a aparecer
 
       this.isGameStarted = true;
       this.pauseMenu.canPause = true;
@@ -404,33 +406,61 @@ export class UIManager {
 
   updateGamepad(elapsed, activePlayerPos) {
     const padState = this.input.getGamepadState();
-    if (!padState || !this.isGameStarted || this.isPaused) return;
+    if (!padState) return;
+    // ---- menus (antes do jogo): D-pad / analógico navegam, A escolhe, B volta
+    if (!this.isGameStarted) { this._padMenus(elapsed, padState); return; }
+    // ---- pausa: botão Menu (☰) abre/fecha; LB/RB ou D-pad ←/→ trocam a aba; B continua
+    if (padState.btnStart && this.pauseMenu && this.pauseMenu.canPause && !(this.dialogue && this.dialogue.isOpen)) { this.pauseMenu.toggle(); return; }
+    if (this.isPaused) {
+      if (padState.btnB) this.pauseMenu.resume();
+      else if (padState.btnLB || padState.dLeft) this.pauseMenu.cycleTab(-1);
+      else if (padState.btnRB || padState.dRight) this.pauseMenu.cycleTab(1);
+      return;
+    }
+    if (this.dialogue && this.dialogue.isOpen) return; // X/B escolhem a resposta da conversa
+    const phoneOpen = !!this.input.captureArrows;          // celular aberto: D-pad/A/B são dele
+    if (phoneOpen) {
+      if (this._padHornOn && this.moto) { this.moto.stopHorn(); this._padHornOn = false; }
+      return;
+    }
+    const onFoot = !(this.vehicles && this.vehicles.controlsPlayer) && !this.moto?.isMounted && !this.dragon?.isMounted;
+    // mapa grande: clique do analógico direito (ou D-pad ← a pé)
+    if (padState.btnRS || (padState.dLeft && onFoot && this.footShortcuts && this.footShortcuts())) {
+      if (this.toggleMap) this.toggleMap();
+      return;
+    }
+    if (this.mapOpen && this.mapOpen()) { if (padState.btnB) this.toggleMap(false); return; }
 
-    if (this.loja.shopActive) {
-      if (elapsed - this.lastPadTime > 0.2) {
-        const btns = Array.from(document.querySelectorAll('.shop-btn, #btn-close-shop'));
-        let activeIdx = btns.findIndex((b) => b === document.activeElement);
-
-        const gamepad = this.input.getGamepad();
-        const yAxis = gamepad ? gamepad.axes[1] : 0;
-
-        if (padState.camY > 0.5 || yAxis > 0.5) {
-          activeIdx = (activeIdx + 1) % btns.length;
-          btns[activeIdx].focus();
-          this.lastPadTime = elapsed;
-        } else if (padState.camY < -0.5 || yAxis < -0.5) {
-          activeIdx = (activeIdx - 1 + btns.length) % btns.length;
-          btns[activeIdx].focus();
-          this.lastPadTime = elapsed;
-        }
+    // lojas (AURA e ARSENAL): analógico/D-pad ↑↓ escolhem, A compra, B sai
+    const shop = this.loja.shopActive ? { sel: '.shop-btn, #btn-close-shop', close: () => this.loja.close() }
+      : this.arsenal && this.arsenal.shopActive ? { sel: '#gun-shop-ui button', close: () => this.arsenal.close() } : null;
+    if (shop) {
+      const btns = Array.from(document.querySelectorAll(shop.sel));
+      if (!btns.length) return;
+      let idx = btns.findIndex((b) => b === document.activeElement);
+      if (idx < 0) idx = Math.min(this._shopIdx || 0, btns.length - 1);
+      const down = padState.dDown || ((padState.camY > 0.5 || padState.stickY > 0.5) && elapsed - this.lastPadTime > 0.2);
+      const up = padState.dUp || ((padState.camY < -0.5 || padState.stickY < -0.5) && elapsed - this.lastPadTime > 0.2);
+      if (down || up) {
+        idx = (idx + (down ? 1 : -1) + btns.length) % btns.length;
+        btns[idx].focus();
+        this.lastPadTime = elapsed;
       }
-
-      if (padState.btnA && document.activeElement) document.activeElement.click();
-      if (padState.btnB) this.loja.close();
+      this._shopIdx = idx;
+      if (padState.btnA) {
+        btns[idx].click();
+        // a ARSENAL redesenha a lista depois da compra: devolve o foco ao mesmo botão
+        const again = Array.from(document.querySelectorAll(shop.sel));
+        if (again[idx]) again[idx].focus();
+      }
+      if (padState.btnB) shop.close();
     } else {
       this.orbitCamera.yaw -= padState.camX * 0.05;
+      // analógico direito para cima (eixo Y negativo) = olhar para cima (câmera desce, pitch diminui).
+      // Vale a pé, mirando com arma e nos veículos (a mira usa a mesma câmera).
+      if (padState.camX || padState.camY) this.orbitCamera.lastInputT = typeof performance !== 'undefined' ? performance.now() : Date.now();
       this.orbitCamera.pitch = THREE.MathUtils.clamp(
-        this.orbitCamera.pitch - padState.camY * 0.03,
+        this.orbitCamera.pitch + padState.camY * 0.03,
         this.orbitCamera.minPitch,
         this.orbitCamera.maxPitch
       );
@@ -439,7 +469,14 @@ export class UIManager {
         const distMoto = this.moto && this.moto.isLoaded ? activePlayerPos.distanceTo(this.moto.group.position) : Infinity;
         const distDragon = this.dragon && this.dragon.isLoaded ? activePlayerPos.distanceTo(this.dragon.group.position) : Infinity;
 
-        if (this.moto && (this.moto.isMounted || (distMoto <= 4.5 && !this.dragon.isMounted))) {
+        if (onFoot && this.missions && this.missions.tryStart()) {
+          // missão do roteiro no marcador (igual ao E)
+        } else if (onFoot && this.contextUse && this.contextUse()) {
+          // ação de contexto (porta, sofá, cama, garagem...)
+        } else if (this.vehicles && !this.moto?.isMounted && !this.dragon?.isMounted
+          && this.vehicles.handleUse({ motoDist: distMoto <= 4.5 ? distMoto : Infinity })) {
+          // entrou/saiu de um veículo do trânsito
+        } else if (this.moto && (this.moto.isMounted || (distMoto <= 4.5 && !this.dragon.isMounted))) {
           this.moto.toggleMount(this.player, this.dogs);
         } else if (this.dragon && (this.dragon.isMounted || (distDragon <= 12.0 && !this.moto.isMounted))) {
           this.dragon.toggleMount(this.player, this.dogs);
@@ -447,13 +484,46 @@ export class UIManager {
       }
 
       // Botão Y no Controle Xbox: Buzina se estiver na Moto, ou Chama o Dragão se estiver a pé!
-      if (padState.btnY) {
-        if (this.moto && this.moto.isMounted) {
-          this.moto.triggerHornBeep(260);
-        } else if (this.dragon && !this.dragon.isMounted) {
+      // (dentro de um carro o Y é a buzina do carro, tratada pelo VehicleSystem)
+      // Moto Twister: segurar Y = buzina contínua (como o H); D-pad ↑ = farol
+      if (this.moto && this.moto.isMounted) {
+        if (padState.yHeld && !this._padHornOn) { this.moto.startHorn(); this._padHornOn = true; }
+        else if (!padState.yHeld && this._padHornOn) { this.moto.stopHorn(); this._padHornOn = false; }
+        if (padState.dUp) this.moto.toggleHeadlight();
+      } else {
+        if (this._padHornOn && this.moto) { this.moto.stopHorn(); this._padHornOn = false; }
+        if (padState.btnY && !(this.vehicles && this.vehicles.controlsPlayer) && this.dragon && !this.dragon.isMounted && this.dragon.isLoaded) {
           this.dragon.summon(this.player.group.position, this.orbitCamera.yaw);
         }
       }
+
+      // a pé: D-pad ↑ comemorar · ↓ dançar · → conversar (T) · ← mapa (acima)
+      if (onFoot && this.footShortcuts && this.footShortcuts()) {
+        if (padState.dUp) window.triggerAnim && window.triggerAnim('victory');
+        else if (padState.dDown) window.triggerAnim && window.triggerAnim('dance');
+        else if (padState.dRight && this.talk) this.talk();
+      }
+    }
+  }
+
+  /** Menu principal e escolha de personagem pelo controle. */
+  _padMenus(elapsed, s) {
+    const rep = elapsed - (this._menuPadT || 0) > 0.22;
+    const vert = s.dUp ? -1 : s.dDown ? 1 : rep && s.stickY ? Math.sign(s.stickY) : 0;
+    const horiz = s.dLeft ? -1 : s.dRight ? 1 : rep && s.stickX ? Math.sign(s.stickX) : 0;
+    if (vert || horiz) this._menuPadT = elapsed;
+    const cs = this.charSelect;
+    if (cs && cs.isOpen) {
+      if (horiz) cs.focus(cs.index + horiz);
+      if (s.btnA || s.btnStart) cs.cards[cs.index] && cs.cards[cs.index].click();
+      else if (s.btnB) cs.back();
+      return;
+    }
+    const mm = this.mainMenu;
+    if (mm && mm.isOpen && mm.pad) {
+      if (vert) mm.pad(vert > 0 ? 'down' : 'up');
+      if (s.btnA || s.btnStart) mm.pad('ok');
+      else if (s.btnB) mm.pad('back');
     }
   }
 
@@ -522,7 +592,7 @@ export class UIManager {
       }
     }
 
-    if (this.dragon.isMounted || this.moto.isMounted) {
+    if (this.dragon.isMounted || this.moto.isMounted || (this.vehicles && this.vehicles.controlsPlayer)) {
       actionBtns.forEach((btn) => btn.classList.add('hidden'));
     } else {
       actionBtns.forEach((btn) => btn.classList.remove('hidden'));

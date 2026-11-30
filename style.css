@@ -561,3 +561,443 @@ button {
     font-size: 1.2rem;
     letter-spacing: 1px;
 }
+
+/* =====================================================================
+   TELA DE CARREGAMENTO (src/ui/LoadingScreen.js)
+   ===================================================================== */
+#nd-loading {
+    position: fixed; inset: 0; z-index: 100000;
+    display: flex; flex-direction: column; justify-content: space-between;
+    color: #f8fafc; font-family: 'Segoe UI', system-ui, sans-serif;
+    background:
+        radial-gradient(ellipse at 50% 35%, rgba(255, 140, 0, .16), transparent 55%),
+        linear-gradient(180deg, rgba(2, 6, 23, .55) 0%, rgba(2, 6, 23, .35) 45%, rgba(2, 6, 23, .92) 100%);
+    backdrop-filter: blur(14px) saturate(1.15);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    transition: opacity .7s ease;
+}
+#nd-loading.ndl-out { opacity: 0; pointer-events: none; }
+.ndl-center { margin-top: 18vh; text-align: center; }
+.ndl-emblem { font-size: 64px; filter: drop-shadow(0 0 24px rgba(255, 120, 0, .8)); animation: ndlPulse 2.4s ease-in-out infinite; }
+.ndl-title {
+    font-family: Georgia, 'Times New Roman', serif; font-size: clamp(42px, 7vw, 96px); letter-spacing: .12em; margin-top: 6px;
+    background: linear-gradient(180deg, #fff7d6 0%, #ffd36b 45%, #ff8a00 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 6px 40px rgba(255, 140, 0, .35);
+}
+.ndl-sub { letter-spacing: .5em; text-transform: uppercase; font-size: 13px; opacity: .75; margin-top: 4px; }
+.ndl-bottom { padding: 0 6vw 7vh; }
+.ndl-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.ndl-status { font-size: 18px; font-weight: 700; letter-spacing: .04em; }
+.ndl-pct { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; color: #ffd36b; }
+.ndl-bar { position: relative; height: 8px; margin: 10px 0 8px; background: rgba(255, 255, 255, .1); border-radius: 99px; overflow: hidden; }
+.ndl-fill { height: 100%; width: 0; border-radius: 99px; transition: width .25s ease-out;
+    background: linear-gradient(90deg, #ff5f1f, #ff9e2c 60%, #ffe08a); box-shadow: 0 0 18px rgba(255, 140, 0, .8); }
+.ndl-glow { position: absolute; top: -6px; width: 40px; height: 20px; margin-left: -20px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 230, 160, .9), transparent 70%); transition: left .25s ease-out; }
+.ndl-small { font-size: 13px; opacity: .8; font-variant-numeric: tabular-nums; }
+.ndl-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 65%; }
+.ndl-tip { margin-top: 18px; font-size: 15px; opacity: .9; min-height: 20px; }
+.ndl-skip { margin-top: 14px; padding: 8px 18px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .3);
+    background: rgba(255, 255, 255, .08); color: #fff; font-weight: 700; cursor: pointer; }
+@keyframes ndlPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+/* =====================================================================
+   MENU PRINCIPAL (coluna à esquerda sobre a cidade desfocada)
+   ===================================================================== */
+.nd-menu {
+    position: fixed; inset: 0; z-index: 1000; display: flex;
+    background: linear-gradient(90deg, rgba(2, 6, 23, .92) 0%, rgba(2, 6, 23, .72) 32%, rgba(2, 6, 23, .15) 62%, rgba(2, 6, 23, .05) 100%);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    color: #fff; font-family: 'Segoe UI', system-ui, sans-serif;
+    animation: ndFadeIn .6s ease;
+}
+.nd-menu-side { width: min(460px, 92vw); padding: 7vh 0 4vh 6vw; display: flex; flex-direction: column; }
+.nd-logo-emblem { font-size: 44px; filter: drop-shadow(0 0 16px rgba(255, 120, 0, .7)); }
+.nd-logo h1 {
+    font-family: Georgia, 'Times New Roman', serif; font-size: clamp(40px, 5.5vw, 72px); line-height: .95; letter-spacing: .06em;
+    background: linear-gradient(180deg, #fff7d6, #ffd36b 50%, #ff8a00); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.nd-logo p { margin-top: 8px; letter-spacing: .38em; text-transform: uppercase; font-size: 12px; opacity: .7; }
+.nd-menu-list { margin-top: 6vh; display: flex; flex-direction: column; gap: 6px; }
+.nd-item {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    padding: 12px 18px 12px 22px; border: 0; border-radius: 4px; cursor: pointer; text-align: left;
+    background: transparent; color: rgba(255, 255, 255, .72); transition: background .15s, color .15s, padding-left .15s;
+}
+.nd-item span { font-size: 22px; font-weight: 800; letter-spacing: .14em; }
+.nd-item small { font-size: 12px; letter-spacing: .08em; opacity: .65; }
+.nd-item::before { content: ''; position: absolute; left: 0; top: 10%; bottom: 10%; width: 4px; border-radius: 2px; background: transparent; transition: background .15s; }
+.nd-item:hover, .nd-item.focused { color: #fff; padding-left: 30px; background: linear-gradient(90deg, rgba(255, 140, 0, .28), rgba(255, 140, 0, 0)); }
+.nd-item:hover::before, .nd-item.focused::before { background: #ff9e2c; box-shadow: 0 0 12px #ff8a00; }
+.nd-menu-hint { margin-top: 22px; min-height: 40px; font-size: 14px; opacity: .8; max-width: 360px; }
+.nd-menu-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; font-size: 12px; opacity: .55; }
+/* Painéis de depuração (lil-gui) escondidos no loading, menu e escolha de personagem */
+body.nd-menu-open .lil-gui.root, body.nd-menu-open #fps-counter { display: none !important; }
+@media (max-height: 760px) {
+    .nd-menu-side { padding-top: 4vh; }
+    .nd-logo-emblem { font-size: 32px; }
+    .nd-logo h1 { font-size: clamp(34px, 7vh, 56px); }
+    .nd-menu-list { margin-top: 3vh; gap: 2px; }
+    .nd-item { padding: 8px 18px 8px 22px; }
+    .nd-item span { font-size: 19px; }
+    .nd-menu-hint { margin-top: 12px; }
+}
+@keyframes ndFadeIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+
+.nd-modal { position: fixed; inset: 0; z-index: 1150; display: flex; align-items: center; justify-content: center;
+    background: rgba(2, 6, 23, .7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.nd-modal-card { width: min(720px, 94vw); max-height: 90vh; overflow: auto; padding: 26px 28px; border-radius: 14px; color: #fff;
+    background: rgba(15, 23, 42, .95); border: 1px solid rgba(255, 158, 44, .45); box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+.nd-modal-card h2 { margin-bottom: 14px; letter-spacing: .06em; }
+.nd-btn { padding: 10px 18px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08);
+    color: #fff; font-weight: 800; letter-spacing: .08em; cursor: pointer; }
+.nd-btn:hover { background: rgba(255, 255, 255, .18); }
+.nd-btn-primary { background: linear-gradient(135deg, #ff8a00, #e8590c); border-color: transparent; }
+.nd-btn-primary:hover { filter: brightness(1.1); background: linear-gradient(135deg, #ff8a00, #e8590c); }
+.nd-modal-card .nd-btn { margin-top: 16px; }
+
+/* Painel de gráficos (menu e pausa) */
+.gfx-gpu { font-size: 13px; opacity: .8; margin-bottom: 10px; }
+.gfx-list { display: grid; gap: 8px; }
+.gfx-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; cursor: pointer;
+    padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .04); color: #fff; }
+.gfx-opt:hover { background: rgba(255, 255, 255, .1); }
+.gfx-opt.active { border-color: #ff9e2c; background: linear-gradient(90deg, rgba(255, 140, 0, .25), rgba(255, 140, 0, .05)); }
+.gfx-name { font-weight: 800; letter-spacing: .08em; font-size: 15px; }
+.gfx-name i { font-style: normal; font-size: 11px; margin-left: 8px; padding: 2px 6px; border-radius: 6px; background: #16a34a; letter-spacing: .04em; }
+.gfx-desc { font-size: 12.5px; opacity: .75; }
+.gfx-now { margin-top: 12px; font-size: 12.5px; opacity: .8; line-height: 1.5; }
+
+/* Seleção de personagem por cima da cidade desfocada */
+.nd-chars { background: rgba(2, 6, 23, .55) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+/* =====================================================================
+   PAUSA ESTILO GTA (src/ui/PauseMenu.js)
+   ===================================================================== */
+.nd-pause { position: fixed; inset: 0; z-index: 1900; display: flex; flex-direction: column; color: #fff;
+    font-family: 'Segoe UI', system-ui, sans-serif; background: rgba(2, 6, 23, .82);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.nd-pause-top { display: flex; align-items: center; gap: 28px; padding: 18px 3vw 0; }
+.nd-pause-brand { font-family: Georgia, serif; font-size: 26px; letter-spacing: .08em; color: #ffd36b; white-space: nowrap; }
+.nd-pause-brand span { font-family: 'Segoe UI', sans-serif; font-size: 12px; letter-spacing: .3em; color: #fff; opacity: .6; margin-left: 10px; }
+.nd-tabs { display: flex; gap: 4px; flex: 1; }
+.nd-tab { padding: 10px 26px; border: 0; cursor: pointer; font-weight: 800; letter-spacing: .14em; font-size: 14px;
+    color: rgba(255, 255, 255, .65); background: rgba(255, 255, 255, .06); border-bottom: 3px solid transparent; }
+.nd-tab:hover { color: #fff; background: rgba(255, 255, 255, .12); }
+.nd-tab.active { color: #fff; background: rgba(255, 140, 0, .22); border-bottom-color: #ff9e2c; }
+.nd-pause-info { font-weight: 800; font-size: 20px; color: #4ade80; font-variant-numeric: tabular-nums; }
+.nd-pause-body { flex: 1; min-height: 0; padding: 14px 3vw; }
+.nd-panel { display: none; height: 100%; }
+.nd-panel.active { display: flex; gap: 16px; }
+.nd-map-wrap { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.nd-map { border-radius: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); cursor: grab; max-width: 100%; max-height: 100%; }
+.nd-map:active { cursor: grabbing; }
+.nd-map-side { width: 280px; overflow: auto; font: 600 13px system-ui; padding: 12px; border-radius: 10px;
+    background: rgba(15, 23, 42, .9); border: 1px solid rgba(255, 255, 255, .12); }
+.nd-map-side .bm-item:hover { background: rgba(255, 255, 255, .08); }
+.nd-panel[data-panel="graficos"] > div, .nd-panel[data-panel="controles"] > div { width: min(760px, 100%); margin: 0 auto; overflow: auto; }
+.nd-controls ul { line-height: 2; padding-left: 20px; font-size: 15px; }
+.nd-pause-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 3vw 18px; }
+.nd-hints { font-size: 12.5px; opacity: .7; }
+.nd-pause-actions { display: flex; gap: 8px; }
+@media (max-width: 900px) { .nd-map-side { display: none; } .nd-hints { display: none; } }
+
+/* =====================================================================
+   RODADA 6 — escolha de personagem, armas, vida, lojas, história
+   ===================================================================== */
+/* ---- escolha de personagem ---- */
+#character-select-menu.nd-chars {
+    position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh;
+    background: radial-gradient(ellipse at 50% 40%, rgba(2,6,23,.35), rgba(2,6,23,.88)) !important;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font-family: 'Segoe UI', system-ui, sans-serif;
+    animation: ndFadeIn .5s ease;
+}
+#character-select-menu.hidden { display: none !important; }
+.cs-head { text-align: center; }
+.cs-kicker { letter-spacing: .5em; font-size: 12px; opacity: .65; }
+.cs-head h2 { font-family: Georgia, serif; font-size: clamp(26px, 4vw, 44px); letter-spacing: .1em; margin-top: 6px;
+    background: linear-gradient(180deg, #fff7d6, #ffd36b 55%, #ff9e2c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cs-cards { display: flex; gap: 3vw; }
+.cs-card { position: relative; width: min(330px, 38vw); height: min(62vh, 520px); padding: 0; border-radius: 14px; overflow: hidden; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.18); background: linear-gradient(180deg, #1e293b 0%, #0b1120 100%); color: #fff; text-align: left;
+    box-shadow: 0 20px 50px rgba(0,0,0,.55); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.cs-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(255,158,44,.28), transparent 65%); opacity: .6; transition: opacity .2s; }
+.cs-card:hover, .cs-card.focused { transform: translateY(-6px) scale(1.02); border-color: #ff9e2c; box-shadow: 0 26px 60px rgba(0,0,0,.6), 0 0 0 2px rgba(255,158,44,.55), 0 0 40px rgba(255,140,0,.35); }
+.cs-card:hover::before, .cs-card.focused::before { opacity: 1; }
+.cs-portrait { position: absolute; inset: 0 0 26% 0; display: flex; align-items: flex-end; justify-content: center; }
+.cs-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 6%; }
+.cs-portrait img[data-rendered="1"] { object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 18px rgba(0,0,0,.6)); animation: ndFadeIn .45s ease; }
+.cs-portrait img:not([data-rendered]) { visibility: hidden; }
+.cs-portrait { inset: 0 0 18% 0 !important; }
+.cs-portrait.loading::after { content: 'PREPARANDO RETRATO…'; position: absolute; left: 0; right: 0; bottom: 38%; text-align: center;
+    font: 700 11px 'Segoe UI', sans-serif; letter-spacing: .25em; color: #ffd36b; opacity: .7; animation: ndlPulse 1.6s ease-in-out infinite; }
+.cs-portrait.ready::after { display: none; }
+.cs-info { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 20px 20px; background: linear-gradient(0deg, rgba(2,6,23,.96) 55%, rgba(2,6,23,0)); }
+.cs-info h3 { font-family: Georgia, serif; font-size: 30px; letter-spacing: .12em; color: #ffd36b; }
+.cs-info p { font-size: 13px; opacity: .85; margin-top: 4px; line-height: 1.4; }
+.cs-cta { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 800; letter-spacing: .14em; color: #ff9e2c; opacity: 0; transform: translateY(4px); transition: all .2s; }
+.cs-card:hover .cs-cta, .cs-card.focused .cs-cta { opacity: 1; transform: none; }
+.cs-foot { display: flex; align-items: center; gap: 18px; font-size: 12.5px; opacity: .85; }
+
+/* ---- câmera lenta / morte (filtro só no canvas: o HUD continua colorido) ---- */
+body > canvas { transition: filter .25s ease; }
+body > canvas.nd-slowmo { filter: grayscale(1) contrast(1.12) brightness(.82); }
+body > canvas.nd-wasted { filter: grayscale(1) contrast(1.2) brightness(.7); }
+#slowmo-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 905; opacity: 0; transition: opacity .25s;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.65) 100%); }
+#slowmo-vignette.on { opacity: 1; }
+#hurt-flash { position: fixed; inset: 0; pointer-events: none; z-index: 906; opacity: 0; transition: opacity .15s;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(185,20,20,.75) 100%); }
+#wasted { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 2500; pointer-events: none; }
+#wasted.on { display: flex; animation: ndFadeIn 1.2s ease; }
+#wasted .w-band { width: 100%; padding: 18px 0; text-align: center; background: linear-gradient(90deg, transparent, rgba(0,0,0,.75) 20%, rgba(0,0,0,.75) 80%, transparent); }
+#wasted span { font-family: Georgia, serif; font-size: clamp(40px, 7vw, 86px); letter-spacing: .14em; color: #e11d48; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
+
+/* ---- roda de armas (GTA V) ---- */
+.ww { position: fixed; inset: 0; z-index: 2100; display: flex; align-items: center; justify-content: center; }
+.ww.hidden { display: none !important; }
+.ww-svg { position: absolute; width: 500px; height: 500px; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: visible; }
+.ww-seg { fill: rgba(10,12,16,.62); stroke: rgba(255,255,255,.14); stroke-width: 1.5; transition: fill .12s; }
+.ww-seg.on { fill: rgba(255,255,255,.86); }
+.ww-seg.empty { fill: rgba(10,12,16,.35); }
+.ww-slot { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px;
+    width: 120px; text-align: center; color: #fff; font: 700 12px 'Segoe UI', sans-serif; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.ww-slot.on { color: #0b0d12; text-shadow: none; }
+.ww-slot.empty { opacity: .35; }
+.ww-icon { font-size: 30px; }
+.ww-ammo { font-size: 11px; opacity: .8; }
+.ww-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 170px; height: 170px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff;
+    background: rgba(8,10,14,.82); border: 1px solid rgba(255,255,255,.15); font-family: 'Segoe UI', sans-serif; }
+.ww-cat { font-size: 11px; letter-spacing: .2em; opacity: .7; }
+.ww-title { font-size: 16px; font-weight: 800; margin-top: 4px; padding: 0 10px; }
+.ww-sub { font-size: 13px; color: #fde68a; margin-top: 4px; }
+.ww-hint { font-size: 9.5px; opacity: .55; margin-top: 8px; padding: 0 14px; }
+
+/* ---- HUD da arma, mira, luneta ---- */
+#weapon-hud { position: fixed; right: 16px; top: 256px; z-index: 1000; display: flex; align-items: center; gap: 10px; pointer-events: none;
+    background: rgba(8,10,14,.78); color: #fff; padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); font-family: 'Segoe UI', sans-serif; }
+#weapon-hud .wh-icon { font-size: 26px; }
+#weapon-hud .wh-name { font-size: 12px; font-weight: 700; letter-spacing: .06em; opacity: .85; }
+#weapon-hud .wh-ammo b { font-size: 22px; } #weapon-hud .wh-ammo span { font-size: 14px; opacity: .7; margin-left: 4px; }
+#weapon-hud em { display: block; font-size: 11px; font-style: normal; color: #fde68a; }
+#crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; z-index: 999; pointer-events: none; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.7); transition: all .12s; }
+#crosshair.aim { width: 26px; height: 26px; margin: -13px 0 0 -13px; background:
+    radial-gradient(circle, #fff 0 1.6px, transparent 2.4px), linear-gradient(#fff,#fff) 50% 0/2px 8px no-repeat, linear-gradient(#fff,#fff) 50% 100%/2px 8px no-repeat,
+    linear-gradient(#fff,#fff) 0 50%/8px 2px no-repeat, linear-gradient(#fff,#fff) 100% 50%/8px 2px no-repeat; box-shadow: none; filter: drop-shadow(0 0 1.5px #000); }
+#crosshair.hit { background: #ef4444 !important; filter: drop-shadow(0 0 3px #ef4444); }
+#scope-overlay { position: fixed; inset: 0; z-index: 998; pointer-events: none;
+    background: radial-gradient(circle at center, transparent 0 33vh, rgba(0,0,0,.96) 33.4vh),
+      linear-gradient(rgba(0,0,0,.9), rgba(0,0,0,.9)) 50% 50%/1.5px 66vh no-repeat, linear-gradient(rgba(0,0,0,.9), rgba(0,0,0,.9)) 50% 50%/66vh 1.5px no-repeat; }
+
+/* ---- barras de vida ---- */
+.hp-bar { position: absolute; transform: translate(-50%, -100%); width: 54px; height: 6px; border-radius: 3px; background: rgba(0,0,0,.65); border: 1px solid rgba(0,0,0,.8); overflow: hidden; }
+.hp-bar i { display: block; height: 100%; width: 100%; background: #4ade80; transition: width .15s; }
+#boss-bar { position: fixed; left: 50%; top: 54px; transform: translateX(-50%); width: min(520px, 70vw); z-index: 1001; pointer-events: none; color: #fff; text-align: center; font: 800 13px 'Segoe UI', sans-serif; letter-spacing: .12em; text-shadow: 0 1px 3px #000; }
+#boss-bar .bb-track { margin-top: 5px; height: 9px; border-radius: 5px; background: rgba(0,0,0,.65); border: 1px solid rgba(255,255,255,.2); overflow: hidden; }
+#boss-bar .bb-fill { height: 100%; background: linear-gradient(90deg, #b91c1c, #f97316); transition: width .2s; }
+
+/* ---- história (HUD do objetivo + aba da pausa) ---- */
+#story-hud { position: fixed; left: 16px; top: 106px; z-index: 950; max-width: 330px; pointer-events: none; color: #fff; font-family: 'Segoe UI', sans-serif; text-shadow: 0 1px 3px #000; }
+#story-hud .sh-act { font-size: 11px; font-weight: 800; letter-spacing: .14em; color: #facc15; }
+#story-hud .sh-obj { font-size: 14px; margin-top: 2px; }
+body.nd-menu-open #story-hud { display: none !important; }
+.st-wrap { display: flex; gap: 18px; height: 100%; }
+.st-col { flex: 1; overflow: auto; }
+.st-cast { flex: 0 0 300px; }
+.st-act { margin-bottom: 14px; }
+.st-act-h { font: 800 14px 'Segoe UI', sans-serif; letter-spacing: .1em; color: #ffd36b; margin-bottom: 6px; }
+.st-act-h small { font-weight: 600; opacity: .7; letter-spacing: 0; margin-left: 6px; color: #fff; }
+.st-m { padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.05); margin-bottom: 6px; font-size: 13px; line-height: 1.45; }
+.st-m.bloqueada { opacity: .5; }
+.st-m .st-b { display: inline-block; font-size: 11px; font-weight: 800; margin-right: 8px; padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,.12); }
+.st-m.em-producao .st-b { background: #92400e; } .st-m.concluida .st-b { background: #166534; } .st-m.disponivel .st-b { background: #1d4ed8; }
+.st-req { font-size: 11.5px; opacity: .7; margin-top: 3px; }
+.st-c { padding: 8px 10px; border-left: 3px solid #ff9e2c; margin-bottom: 8px; background: rgba(255,255,255,.04); }
+.st-c small { display: block; opacity: .7; font-size: 11px; }
+.st-c p { font-size: 12.5px; opacity: .85; margin-top: 2px; }
+.nd-panel[data-panel="historia"] > div { width: min(1100px, 100%); margin: 0 auto; }
+
+/* ---- loja de armas ARSENAL ---- */
+#gun-shop-ui { position: fixed; inset: 0; z-index: 1050; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
+#gun-shop-ui.hidden { display: none !important; }
+.gs-card { width: min(720px, 94vw); max-height: 88vh; display: flex; flex-direction: column; background: #121314; color: #f2f2f0; border-top: 6px solid #b3191c;
+    border-radius: 6px; box-shadow: 0 30px 80px rgba(0,0,0,.7); font-family: 'Segoe UI', sans-serif; }
+.gs-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.gs-brand { font: 900 30px Impact, 'Arial Black', sans-serif; letter-spacing: .12em; }
+.gs-brand small { display: block; font: 700 11px 'Segoe UI', sans-serif; letter-spacing: .3em; color: #e0312f; }
+.gs-money { font-size: 22px; font-weight: 800; color: #4ade80; }
+.gs-list { overflow: auto; padding: 8px 12px; }
+.gs-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.gs-row.owned { background: rgba(74,222,128,.05); }
+.gs-ic { font-size: 26px; width: 36px; text-align: center; }
+.gs-info { flex: 1; } .gs-name { font-weight: 800; } .gs-meta { font-size: 12px; opacity: .65; }
+.gs-ammo { font-size: 12px; opacity: .8; margin-right: 6px; }
+.gs-owned { color: #4ade80; font-weight: 700; font-size: 13px; margin-right: 6px; }
+.gs-btns { display: flex; gap: 6px; }
+.gs-btns button, .gs-foot button { padding: 7px 12px; border: 0; border-radius: 4px; cursor: pointer; font-weight: 800; color: #fff; background: #b3191c; }
+.gs-btns button:hover, .gs-foot button:hover { background: #e0312f; }
+.gs-btns button[data-kind="municao"] { background: #2b2c2e; }
+.gs-msg { min-height: 20px; padding: 6px 20px; font-size: 13px; font-weight: 700; } .gs-msg.ok { color: #4ade80; } .gs-msg.err { color: #f87171; }
+.gs-foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; font-size: 12px; opacity: .9; border-top: 1px solid rgba(255,255,255,.08); }
+
+/* ---- catálogo da loja AURA (off-white, preto, dourado) ---- */
+#shop-ui .shop-card { background: #f3eee6; color: #151515; border: 0; border-top: 4px solid #c8a46a; border-radius: 6px; box-shadow: 0 30px 80px rgba(0,0,0,.55); width: 420px; }
+#shop-ui .shop-title { color: #151515; font-family: 'Bodoni MT', Didot, Georgia, serif; font-weight: 400; font-size: 40px; letter-spacing: .35em; }
+#shop-ui .shop-subtitle { color: #8b7b6b; letter-spacing: .18em; font-size: 11px; }
+#shop-ui .shop-btn { background: #fff; color: #151515; border: 1px solid #e4ddd1; }
+#shop-ui .shop-btn:hover, #shop-ui .shop-btn:focus { background: #fbf8f3; border-color: #c8a46a; }
+#shop-ui .shop-item-price { background: #151515; color: #f1dcae; }
+#shop-ui .btn-danger { background: #151515; letter-spacing: .12em; } #shop-ui .btn-danger:hover { background: #2b2b2d; }
+#shop-ui #shop-feedback { color: #5f7356; }
+/* ---- veículos: velocímetro, nome do veículo (estilo GTA) e dica de entrar/sair ---- */
+#veh-hud { position: fixed; right: 24px; bottom: 118px; z-index: 990; display: none; pointer-events: none; min-width: 150px;
+  background: rgba(8,10,14,.72); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 8px 14px 10px; color: #fff;
+  font-family: 'Segoe UI', system-ui, sans-serif; text-align: right; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+#veh-hud .vh-speed b { font-size: 38px; font-weight: 800; font-style: italic; letter-spacing: -.02em; line-height: 1; }
+#veh-hud .vh-speed span { font-size: 12px; font-weight: 700; letter-spacing: .14em; opacity: .7; margin-left: 6px; }
+#veh-hud .vh-bar { height: 4px; margin-top: 7px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+#veh-hud .vh-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #22c55e, #a3e635); }
+#veh-hud.low .vh-bar i { background: linear-gradient(90deg, #ef4444, #f97316); }
+#veh-name { position: fixed; right: 26px; bottom: 196px; z-index: 990; pointer-events: none; opacity: 0; color: #fff;
+  font: italic 800 30px 'Segoe UI', system-ui, sans-serif; letter-spacing: .02em; text-shadow: 0 2px 0 #000, 0 0 18px rgba(0,0,0,.8); }
+#veh-name.on { animation: veh-name 3.2s ease forwards; }
+@keyframes veh-name { 0% { opacity: 0; transform: translateX(30px); } 12% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }
+#veh-hint { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 990; display: none; pointer-events: none;
+  background: rgba(8,10,14,.82); color: #fff; padding: 8px 16px; border-radius: 10px; border-left: 4px solid #38bdf8;
+  font: 600 14px 'Segoe UI', system-ui, sans-serif; white-space: nowrap; }
+#veh-hint b { display: inline-block; min-width: 22px; padding: 1px 6px; margin-right: 4px; border-radius: 5px; background: #f8fafc; color: #0f172a; text-align: center; font-weight: 800; }
+body.nd-menu-open #veh-hud, body.nd-menu-open #veh-hint, body.nd-menu-open #veh-name { display: none !important; }
+
+/* ---- conversas: legenda + 2 respostas opostas (estilo GTA VI) ---- */
+#dlg { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 1200; width: min(920px, 92vw); display: none; text-align: center; color: #fff;
+  font-family: 'Segoe UI', system-ui, sans-serif; pointer-events: none; }
+#dlg.on { display: block; }
+#dlg .dlg-sub { font-size: 21px; line-height: 1.35; font-weight: 600; text-shadow: 0 2px 0 #000, 0 0 8px rgba(0,0,0,.9), 0 0 2px #000; padding: 0 12px; }
+#dlg .dlg-who { color: #fde047; margin-right: 8px; font-weight: 800; }
+#dlg .dlg-choices { display: none; justify-content: center; gap: 18px; margin-top: 16px; pointer-events: auto; }
+#dlg .dlg-choices.on { display: flex; }
+#dlg .dlg-opt { flex: 1 1 0; max-width: 420px; display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left;
+  background: rgba(8,10,14,.84); color: #fff; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; padding: 10px 14px; cursor: pointer; font: inherit;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: transform .12s, border-color .12s, background .12s; }
+#dlg .dlg-opt:hover, #dlg .dlg-opt.sel { transform: translateY(-2px); border-color: #fde047; background: rgba(20,22,28,.92); }
+#dlg .dlg-opt kbd { grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 8px; background: #f8fafc; color: #0f172a; font: 800 15px 'Segoe UI', sans-serif;
+  display: flex; align-items: center; justify-content: center; }
+#dlg .dlg-opt em { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #4ade80; }
+#dlg .dlg-opt[data-i="1"] em { color: #f87171; }
+#dlg .dlg-opt span { font-size: 15px; line-height: 1.3; }
+#dlg .dlg-timer { width: 220px; height: 3px; margin: 12px auto 0; background: rgba(255,255,255,.15); border-radius: 2px; overflow: hidden; display: none; }
+#dlg .dlg-choices.on + .dlg-timer { display: block; }
+#dlg .dlg-timer i { display: block; height: 100%; width: 100%; background: #fde047; }
+body.nd-menu-open #dlg { display: none !important; }
+
+/* ---- missões: faixa de título (GTA), objetivo, tela preta de transição ---- */
+#mission-banner { position: fixed; left: 0; right: 0; top: 30%; z-index: 1300; text-align: center; pointer-events: none; opacity: 0; color: #fff;
+  font-family: 'Segoe UI', system-ui, sans-serif; text-shadow: 0 2px 0 #000, 0 0 14px rgba(0,0,0,.8); }
+#mission-banner.on { animation: mission-banner 4.2s ease forwards; }
+#mission-banner .mb-top { font-size: 13px; font-weight: 800; letter-spacing: .3em; color: #facc15; }
+#mission-banner .mb-title { font: italic 800 clamp(34px, 5vw, 58px) Georgia, serif; letter-spacing: .04em; margin-top: 4px; }
+#mission-banner .mb-sub { font-size: 16px; font-weight: 600; margin-top: 6px; opacity: .92; }
+#mission-banner.ok .mb-top { color: #4ade80; } #mission-banner.fail .mb-top { color: #f87171; } #mission-banner.fail .mb-title { color: #fecaca; }
+#mission-banner.slow .mb-title { color: #e0f2fe; letter-spacing: .2em; font-style: normal; font-size: clamp(26px, 3.6vw, 40px); }
+@keyframes mission-banner { 0% { opacity: 0; transform: scale(1.06); } 10% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+#mission-obj { position: fixed; left: 16px; top: 158px; z-index: 950; display: none; max-width: 360px; pointer-events: none; color: #fff;
+  font: 700 15px 'Segoe UI', system-ui, sans-serif; text-shadow: 0 1px 3px #000; border-left: 3px solid #facc15; padding: 4px 10px; background: rgba(8,10,14,.45); }
+#mission-fade { position: fixed; inset: 0; z-index: 1250; background: #000; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+#mission-fade.on { opacity: 1; }
+body.nd-menu-open #mission-obj, body.nd-menu-open #mission-banner { display: none !important; }
+
+/* =====================================================================
+   Fase 4: dica de ação (E), transição, celular estilo GTA IV
+   ===================================================================== */
+#act-hint { position: fixed; left: 50%; bottom: 112px; transform: translateX(-50%); z-index: 991; display: none; pointer-events: none;
+  background: rgba(8,10,14,.84); color: #fff; padding: 8px 16px; border-radius: 10px; border-left: 4px solid #facc15;
+  font: 600 14px 'Segoe UI', system-ui, sans-serif; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+#act-hint b { display: inline-block; min-width: 22px; padding: 1px 6px; margin-right: 6px; border-radius: 5px; background: #f8fafc; color: #0f172a; text-align: center; font-weight: 800; }
+body.nd-menu-open #act-hint, body.nd-menu-open #phone, body.nd-menu-open #phone-badge { display: none !important; }
+
+#nd-fade { position: fixed; inset: 0; z-index: 5000; background: #000; opacity: 0; pointer-events: none; transition-property: opacity; transition-timing-function: ease;
+  display: flex; align-items: center; justify-content: center; color: #fff; font: 700 32px 'Segoe UI', system-ui, sans-serif; letter-spacing: .1em; }
+#nd-fade.on { opacity: 1; }
+
+#phone { position: fixed; right: 26px; bottom: -560px; z-index: 1500; width: 250px; height: 470px; transition: bottom .32s cubic-bezier(.2,.9,.3,1.1);
+  font-family: 'Segoe UI', system-ui, sans-serif; color: #fff; pointer-events: none; }
+#phone.on { bottom: 22px; }
+#phone .ph-body { position: absolute; inset: 0; border-radius: 30px; padding: 34px 12px 44px; background: linear-gradient(160deg, #2a2f38, #0e1014 60%, #20242b);
+  border: 2px solid #4b5563; box-shadow: 0 18px 50px rgba(0,0,0,.6), inset 0 0 0 3px #111; }
+#phone .ph-speaker { position: absolute; top: 14px; left: 50%; width: 54px; height: 6px; margin-left: -27px; border-radius: 4px; background: #05070a; }
+#phone .ph-screen { position: relative; height: 100%; border-radius: 10px; overflow: hidden; background: linear-gradient(170deg, #0b3a6f, #06203d 70%);
+  background-size: cover; background-position: center; display: flex; flex-direction: column; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+#phone.theme-rosa .ph-screen { background-color: #6b1d48; background-image: linear-gradient(170deg, #9d2a64, #3d0b28 70%); }
+#phone.theme-verde .ph-screen { background-image: linear-gradient(170deg, #1f6b4a, #08291c 70%); }
+#phone.theme-grafite .ph-screen { background-image: linear-gradient(170deg, #3a3f47, #121417 70%); }
+#phone .ph-screen.wall-aurora { background-image: radial-gradient(ellipse at 30% 10%, rgba(94,234,212,.55), transparent 55%), radial-gradient(ellipse at 80% 40%, rgba(168,85,247,.55), transparent 60%), linear-gradient(170deg, #0b1d3a, #05080f) !important; }
+#phone .ph-status { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px 4px; font-size: 11px; background: rgba(0,0,0,.35); }
+#phone .ph-status b { font-size: 12px; letter-spacing: .05em; }
+#phone .ph-title { padding: 8px 10px 6px; font-weight: 800; font-size: 14px; letter-spacing: .04em; border-bottom: 1px solid rgba(255,255,255,.12); text-shadow: 0 1px 2px #000; }
+#phone .ph-content { flex: 1; overflow: hidden; padding: 6px 6px 8px; font-size: 13px; }
+#phone .ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px 4px; }
+#phone .ph-app { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 10px; transition: background .12s, transform .12s; }
+#phone .ph-app i { font-style: normal; font-size: 26px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+#phone .ph-app span { font-size: 10px; text-align: center; text-shadow: 0 1px 2px #000; }
+#phone .ph-app em { font-style: normal; background: #ef4444; border-radius: 8px; padding: 0 5px; font-weight: 800; }
+#phone .ph-app.sel { background: rgba(255,255,255,.22); transform: scale(1.06); box-shadow: 0 0 0 2px rgba(250,204,21,.85); }
+#phone .ph-list { list-style: none; margin: 0; padding: 0; }
+#phone .ph-list li { padding: 8px 9px; margin: 2px 0; border-radius: 8px; background: rgba(0,0,0,.25); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+#phone .ph-list li.sel { background: rgba(250,204,21,.92); color: #111; }
+#phone .ph-list li i { font-style: normal; }
+#phone .ph-list li small { flex-basis: 100%; opacity: .75; font-size: 11px; }
+#phone .ph-list li .dot { color: #ef4444; }
+#phone .ph-list li.sel .dot { color: #b91c1c; }
+#phone .ph-val { margin-left: auto; font-weight: 700; }
+#phone .ph-empty { opacity: .7; padding: 14px 8px; text-align: center; }
+#phone .ph-msg { padding: 10px; }
+#phone .ph-msg p { background: rgba(255,255,255,.92); color: #111; padding: 10px 12px; border-radius: 12px 12px 12px 2px; line-height: 1.35; }
+#phone .ph-msg small { display: block; margin-top: 8px; opacity: .7; font-size: 11px; }
+#phone .ph-call { text-align: center; padding-top: 30px; }
+#phone .ph-avatar { font-size: 54px; margin-bottom: 10px; }
+#phone .ph-call p { opacity: .8; font-size: 12px; margin-top: 4px; }
+#phone .ph-dots { margin-top: 18px; }
+#phone .ph-dots i { display: inline-block; width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; background: #fff; animation: phDots 1s infinite; }
+#phone .ph-dots i:nth-child(2) { animation-delay: .2s; } #phone .ph-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes phDots { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+#phone .ph-info p { margin: 7px 4px; padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,.25); }
+#phone .ph-info.small p { font-size: 11px; line-height: 1.35; }
+#phone .ph-photo { text-align: center; }
+#phone .ph-photo img { width: 100%; border-radius: 8px; border: 2px solid rgba(255,255,255,.3); }
+#phone .ph-photo small { display: block; margin: 4px 0; }
+#phone .ph-keys { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 8px; font-size: 9px; opacity: .6; }
+#phone .ph-cam { display: none; position: fixed; inset: 0; pointer-events: none; }
+#phone.cam .ph-body { opacity: 0; }
+#phone.cam .ph-cam { display: block; }
+#phone .ph-cam-frame { position: absolute; inset: 8vh 10vw; border: 2px solid rgba(255,255,255,.75); border-radius: 6px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.18); }
+#phone .ph-cam-hint { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); background: rgba(0,0,0,.65); padding: 8px 14px; border-radius: 10px; font-size: 14px; }
+#phone .ph-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#phone .ph-flash.go { animation: phFlash .35s ease-out; }
+@keyframes phFlash { 0% { opacity: .9; } 100% { opacity: 0; } }
+/* botão do celular no painel de ações (clicável; o número vermelho = mensagens novas) */
+#phone-badge { pointer-events: auto; }
+#phone-badge em { font-style: normal; margin-left: 4px; padding: 0 7px; border-radius: 10px; background: #ef4444; color: #fff; font-weight: 800; }
+#phone-badge.has-new { border-color: rgba(239,68,68,.85); }
+#phone-badge.vib { animation: phVib .12s linear 8; }
+@keyframes phVib { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-3deg); } 75% { transform: translateX(3px) rotate(3deg); } }
+
+/* ---- Rodada 8: nível de procurado (estrelas) e "PRESO!" ---- */
+#wanted { display: none; flex-direction: column; align-items: flex-end; gap: 2px; pointer-events: none;
+  font-family: 'Segoe UI', system-ui, sans-serif; }
+#wanted.on { display: flex; }
+#wanted .wt-stars { display: flex; gap: 3px; padding: 3px 8px; border-radius: 10px; background: rgba(15, 23, 42, .78); border: 1px solid rgba(255,255,255,.18); }
+#wanted .wt-stars i { font-style: normal; font-size: 22px; line-height: 1; color: rgba(255,255,255,.18); text-shadow: 0 1px 2px #000; transition: color .15s, transform .15s; }
+#wanted .wt-stars i.lit { color: #facc15; text-shadow: 0 0 8px rgba(250,204,21,.65), 0 1px 2px #000; }
+#wanted .wt-label { font-size: 10px; font-weight: 800; letter-spacing: .14em; color: #fca5a5; text-shadow: 0 1px 2px #000; }
+#wanted.lost .wt-label::after { content: ' · FORA DE VISTA'; color: #cbd5e1; }
+#wanted.flash .wt-stars { animation: ndWantedFlash .3s ease 3; }
+@keyframes ndWantedFlash { 0%, 100% { background: rgba(15,23,42,.78); } 50% { background: rgba(37, 99, 235, .85); } }
+body.nd-menu-open #wanted { display: none !important; }
+#busted { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 2500; pointer-events: none; }
+#busted.on { display: flex; animation: ndFadeIn .8s ease; }
+#busted .w-band { width: 100%; padding: 18px 0 14px; text-align: center; background: linear-gradient(90deg, transparent, rgba(0,0,0,.75) 20%, rgba(0,0,0,.75) 80%, transparent); }
+#busted span { display: block; font-family: Georgia, serif; font-size: clamp(40px, 7vw, 86px); letter-spacing: .14em; color: #3b82f6; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
+#busted small { display: block; margin-top: 4px; font: 600 15px 'Segoe UI', system-ui, sans-serif; letter-spacing: .2em; color: #e5e7eb; text-transform: uppercase; }

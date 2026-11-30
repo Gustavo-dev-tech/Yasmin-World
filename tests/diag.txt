@@ -1,0 +1,21 @@
+EXCEÇÃO: TypeError: Cannot read properties of undefined (reading 'length')
+    at Object.update (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:17919:42)
+    at setProgram (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:30402:18)
+    at WebGLRenderer.renderBufferDirect (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:29179:20)
+    at renderObject (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:29967:11)
+    at renderObjects (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:29946:6)
+    at renderScene (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:29809:41)
+    at WebGLRenderer.render (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:29625:5)
+    at animate (http://127.0.0.1:5596/src/main.js:433:12)
+EXCEÇÃO: TypeError: Cannot read properties of undefined (reading 'length')
+    at Object.update (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:17919:42)
+    at setProgram (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:30402:18)
+    at WebGLRenderer.renderBufferDirect (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:29179:20)
+    at renderObject (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:29977:11)
+    at renderObjects (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:29946:6)
+    at renderScene (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:29809:41)
+    at WebGLRenderer.render (https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js:29625:5)
+    at animate (http://127.0.0.1:5596/src/main.js:433:12)
+suspeitos: ["Mesh:CityTree_v1:position/normal:5/5","Mesh:CityTree_v1:position/normal:5/5","Mesh:CityTree_v2:position/normal:5/5","Mesh:CityTree_v2:position/normal:5/5","Mesh:CityTree_v3:position/normal:5/5","Mesh:CityTree_v3:position/normal:5/5"]
+exceções totais: 2
+fim

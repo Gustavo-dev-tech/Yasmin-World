@@ -1,0 +1,23 @@
+loading terminou: true
+chão no início: {"y":0.02,"chao":0}
+ok 01-escolha-personagem
+retrato yasmin: renderizado do modelo 3D
+ok 02-aura-fachada
+ok 03-aura-interior-a
+ok 04-aura-interior-b
+ok 05-arsenal-fachada
+ok 06-arsenal-interior
+ok 07-placa-pare
+mira: {"shoulder":0,"aim":0,"fov":60,"poseAim":1}
+npc após tiros: {"hp":100,"estado":"flee","acertos":0}
+ok 08-mira-ombro-tiro
+roda: {"aberta":true,"timeScale":0.18,"pb":true}
+ok 09-roda-armas-camera-lenta
+ok 10-vida-anel-radar
+ok 11-calibrar-arma
+ok 12-pausa-historia
+velocidade (m/s): {"andar":1.75,"correr":4.6}
+fps (swiftshader, CPU): 0 FPS · 3182,9 ms
+renderer: {"calls":966,"tris":3949154,"programs":145}
+lojas: {"aura":{"pieces":1084,"meshes":8},"arsenal":{"pieces":307,"meshes":5}}
+fim

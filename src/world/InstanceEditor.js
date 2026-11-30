@@ -86,7 +86,7 @@ export class InstanceEditor {
     this._gui = null;
     this._folder = null;
     this._guiBuilt = false;
-    this._ui = { info: 'nenhum elemento selecionado', x: 0, z: 0, rotDeg: 0, scale: 1 };
+    this._ui = { info: 'nenhum elemento selecionado', x: 0, z: 0, rotDeg: 0, scale: 1, scaleY: 1 };
     this._ctrl = {};
     this._box = new THREE.Box3();
 
@@ -120,6 +120,7 @@ export class InstanceEditor {
       z: el.z,
       rotDeg: el.rotDeg || 0,
       scale: el.scale || 1,
+      scaleY: el.scaleY || 1,
       hidden: !!el.hidden,
     };
   }
@@ -128,7 +129,7 @@ export class InstanceEditor {
     if (!el || !st) return;
     el.setHidden(st.hidden);
     if (el.canTransform) {
-      el.setTransform({ x: st.x, z: st.z, rotDeg: st.rotDeg, scale: st.scale });
+      el.setTransform({ x: st.x, z: st.z, rotDeg: st.rotDeg, scale: st.scale, scaleY: st.scaleY });
     }
     this.select(el);
   }
@@ -508,7 +509,7 @@ export class InstanceEditor {
       this._sliderPreState = null;
     }, 450);
 
-    el.setTransform({ x: u.x, z: u.z, rotDeg: u.rotDeg, scale: u.scale });
+    el.setTransform({ x: u.x, z: u.z, rotDeg: u.rotDeg, scale: u.scale, scaleY: u.scaleY });
     this._refreshHighlight();
   }
 
@@ -547,6 +548,7 @@ export class InstanceEditor {
     c.z = f.add(ui, 'z', -lim, lim, 0.1).name('Posição Z').onChange(() => this._applySliders());
     c.rot = f.add(ui, 'rotDeg', -180, 180, 1).name('Rotação (°)').onChange(() => this._applySliders());
     c.scale = f.add(ui, 'scale', 0.1, 6, 0.01).name('Escala').onChange(() => this._applySliders());
+    c.scaleY = f.add(ui, 'scaleY', 0.2, 5, 0.01).name('Altura (escala Y, prédios/objetos)').onChange(() => this._applySliders());
 
     f.add({ uz: () => (this.roads ? this.roads.undo() : null) }, 'uz').name('↩️ Desfazer Ação (Ctrl+Z)');
     f.add({ ry: () => (this.roads ? this.roads.redo() : null) }, 'ry').name('↪️ Refazer Ação (Ctrl+Y)');
@@ -573,12 +575,15 @@ export class InstanceEditor {
       ui.z = +el.z.toFixed(2);
       ui.rotDeg = +(el.rotDeg || 0).toFixed(1);
       ui.scale = +(el.scale || 1).toFixed(2);
+      ui.scaleY = +(el.scaleY || 1).toFixed(2);
     } else {
       ui.info = 'nenhum (ferramenta "objetos" + clique/arraste)';
     }
-    for (const k of ['info', 'x', 'z', 'rot', 'scale']) if (c[k]) c[k].updateDisplay();
+    for (const k of ['info', 'x', 'z', 'rot', 'scale', 'scaleY']) if (c[k]) c[k].updateDisplay();
     const can = !!(el && el.canTransform);
     for (const k of ['x', 'z', 'rot', 'scale']) if (c[k]) c[k].enable(can);
+    // Altura independente só existe para elementos da cidade (CityEditable define scaleY).
+    if (c.scaleY) c.scaleY.enable(can && el.scaleY !== undefined);
   }
 
   exportText() {

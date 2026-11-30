@@ -1,0 +1,1 @@
+﻿24976 11/29/2026 16:35:32 "C:\Users\gustavo.teixeira\tools\node-v26.13.1-win-x64\node.exe"  screens10.mjs

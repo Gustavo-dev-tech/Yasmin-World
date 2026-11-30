@@ -38,15 +38,18 @@ export class Motorcycle {
     physics,
     player,
     spawnPosition = new THREE.Vector3(9, 0, 122),
-    modelUrl = './assets/models/veiculos/moto_twister_300.glb'
+    modelUrl = './assets/models/veiculos/moto_twister_300.glb',
+    getGroundHeight = null, // (x, z) => altura do piso; mantém a moto apoiada no chão
   }) {
     this.scene = scene;
     this.physics = physics;
     this.player = player;
     this.modelUrl = modelUrl;
+    this.getGroundHeight = getGroundHeight;
 
     this.group = new THREE.Group();
     this.group.position.copy(spawnPosition);
+    if (this.getGroundHeight) this.group.position.y = this.getGroundHeight(spawnPosition.x, spawnPosition.z);
     this.scene.add(this.group);
 
     this.leanGroup = new THREE.Group();
@@ -487,6 +490,16 @@ export class Motorcycle {
     });
   }
 
+  /** Apoia as rodas no piso (sobe calçada/ponte suavemente, nunca flutua nem afunda). */
+  _followGround(delta) {
+    if (!this.getGroundHeight) return;
+    const p = this.group.position;
+    const ground = this.getGroundHeight(p.x, p.z);
+    if (!Number.isFinite(ground)) return;
+    const k = Math.min(1, delta * 14);
+    p.y = p.y > ground + 1.5 || p.y < ground - 1.5 ? ground : THREE.MathUtils.lerp(p.y, ground, k);
+  }
+
   update(delta, player, input, dayNight = null) {
     if (!this.isLoaded) return;
 
@@ -504,11 +517,20 @@ export class Motorcycle {
       }
     }
 
+    this._followGround(delta);
+
     if (!this.isMounted) {
       this.speed = THREE.MathUtils.lerp(this.speed, 0, delta * 5);
       this.leanGroup.rotation.z = THREE.MathUtils.lerp(this.leanGroup.rotation.z, 0, delta * 6);
     } else {
-      const { forward, right, isRunning } = input.getMovement();
+      // RT acelera, LT freia/ré e o analógico só vira (Input.getDriveInput); W/S/A/D no teclado
+      let forward, right, isRunning;
+      if (typeof input.getDriveInput === 'function') {
+        const di = input.getDriveInput();
+        forward = di.throttle - di.brake; right = di.steer; isRunning = di.boost;
+      } else {
+        ({ forward, right, isRunning } = input.getMovement());
+      }
       const currentMaxSpeed = isRunning ? this.boostSpeed : this.maxSpeed;
 
       const isBraking = forward < -0.05;

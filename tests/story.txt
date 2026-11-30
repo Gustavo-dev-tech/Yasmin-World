@@ -1,0 +1,18 @@
+﻿DOCUMENTAÇÃO.txt:5: Império de Cinzas e Fogo é um jogo de mundo aberto em terceira pessoa focado em exploração, parkour, uso de montarias (veículos e criaturas) e missões.
+DOCUMENTAÇÃO.txt:25: │   ├── fmv/                    # Cutscenes em vídeo (.mp4)
+DOCUMENTAÇÃO.txt:101: _glassBuildingMaterial(): Usa um hash espacial para decidir aleatoriamente quais "janelas" (células de uma grade matemática) estão acesas à noite, gerando brilho (emissive) dinâmico.
+DOCUMENTAÇÃO.txt:112: As luzes dos postes e neons utilizam um sistema matemático no update(delta) do CityGenerator para piscarem com senoides defasadas de forma independente, simulando defeitos elétricos sem sobrecarregar a CPU com centenas de luzes dinâmicas do Three.js (usa-se cores emissivas no material).
+DOCUMENTAÇÃO.txt:137: 6.1. Histórico da Falha do WebGL
+DOCUMENTAÇÃO.txt:161: Se você é a IA responsável por continuar o desenvolvimento a partir deste documento, sua única e principal missão é executar a refatoração das estradas. Não altere o CharacterController, não modifique as lógicas de importação do config.js e preserve o funcionamento do lil-gui já estabilizado no UIManager.js.
+DOCUMENTAÇÃO.txt:194: Entendi perfeitamente. Como a IA não vai tocar no código fonte e o objetivo é apenas apresentar a ela o universo, a estética, as mecânicas e a essência do "Império de Cinzas e Fogo", o tom deve ser outro. Precisamos de um Game Design Document (GDD) narrativo e conceitual que a faça "respirar" o ar de Nova Dracônia.
+DOCUMENTAÇÃO.txt:196: Vou escrever uma documentação expandida e rica em lore, detalhando a visão do jogo, os sistemas de forma lúdica (sem scripts) e o que queremos alcançar com a atmosfera. Assim ela saberá o que é o jogo e poderá ajudar a criar missões, diálogos ou expandir o mundo.
+DOCUMENTAÇÃO.txt:210: "Império de Cinzas e Fogo" é um jogo de mundo aberto em terceira pessoa que mistura exploração urbana, mobilidade extrema e elementos de fantasia épica dentro de um cenário contemporâneo-distópico. A premissa gira em torno da "Ilha de Nova Dracônia", uma metrópole costeira que contrasta arranha-céus imponentes e becos de concreto com a magia ancestral de um castelo insular e o poder de feras mitológicas.
+DOCUMENTAÇÃO.txt:219: * **A Floresta e as Bordas:** Bosques densos pontuam os limites da cidade, abrigando fauna local (como coelhos) e servindo de cobertura.
+DOCUMENTAÇÃO.txt:231: **5. Modos de Jogo e Missões**
+DOCUMENTAÇÃO.txt:235: * **Parkour Contrarrelógio:** Desafios de mobilidade vertical. O jogador precisa ativar pontos de controle (checkpoints) espalhados pelos telhados, usando caixotes, marquises e saltos precisos. O objetivo é bater o recorde de tempo, com o HUD mostrando o progresso em tempo real.
+DOCUMENTAÇÃO.txt:243: **7. O Objetivo Narrativo Atual**
+DOCUMENTAÇÃO.txt:247: Este documento encerra o escopo do que é "Império de Cinzas e Fogo". Entenda essas regras de mundo e essas opções de gameplay para sugerirmos as próximas missões, os próximos passos do Level Design e como integrar o lore da magia do dragão no cenário distópico-urbano de Nova Dracônia.
+codigo_completo.txt:1: HISTORIA:
+codigo_completo.txt:3: 🔥 A Nova História: "IMPÉRIO DE CINZAS E FOGO"
+codigo_completo.txt:81: O Grande Final de Aniversário (08/2027): Uma missão final especial e emocionante feita sob medida para ela, contrastando toda a adrenalina da campanha com uma surpresa inesquecível no final.
+codigo_completo.txt:92: Botão Direito do Mouse (ou botão 🎯 Mirar no celular): Câmera aproxima do ombro (Over-the-Shoulder, igual Resident Evil 4 / GTA V) com uma mira (crosshair) no centro da tela!

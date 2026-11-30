@@ -1,0 +1,14 @@
+arquivo: assets/models/city/trees_animated.glb (8703 KB)
+nodes: 8 meshes: 3 skins: 0 materials: 3
+mesh 0 "Object_0": 2193 verts, attrs=NORMAL/POSITION/TANGENT/TEXCOORD_0/TEXCOORD_1/TEXCOORD_2/TEXCOORD_3
+mesh 1 "mesh_1": 20650 verts, attrs=NORMAL/POSITION/TANGENT/TEXCOORD_0/TEXCOORD_1/TEXCOORD_2/TEXCOORD_3 morphs=5
+mesh 2 "mesh_1": 3094 verts, attrs=NORMAL/POSITION/TANGENT/TEXCOORD_0/TEXCOORD_1/TEXCOORD_2 morphs=5
+node 0 "Sketchfab_model" mesh=- skin=- children=1 t=[] s=[]
+node 1 "root" mesh=- skin=- children=2 t=[] s=[]
+node 2 "GLTF_SceneRootNode" mesh=- skin=- children=3,5 t=[] s=[]
+node 3 "Bark_9_2" mesh=- skin=- children=4 t=[] s=[]
+node 4 "Object_4" mesh=0 skin=- children= t=[] s=[]
+node 5 "Leaf_6_3" mesh=- skin=- children=6,7 t=[] s=[]
+node 6 "mesh_1" mesh=1 skin=- children= t=[] s=[]
+node 7 "mesh_1" mesh=2 skin=- children= t=[] s=[]
+anim 0 "MorphBake": canais={"weights":2} duração=6.400000095367432s alvos=6,7

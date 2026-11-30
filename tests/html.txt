@@ -1,0 +1,53 @@
+﻿index.html linhas: 292
+style.css linhas: 854
+13: <div id="main-menu" class="nd-menu hidden">
+21: <button id="btn-start" class="nd-item" data-hint="Escolha Yasmin ou Gustavo e explore a cidade."><span>JOGAR</span><small>História · Mundo aberto</sma
+22: <button id="btn-graphics" class="nd-item" data-hint="Leve, Médio, Hard, Ultra ou Automático (pela sua placa de vídeo e pelo FPS)."><span>GRÁFICOS</spa
+23: <button id="btn-controls" class="nd-item" data-hint="Teclado, mouse e controle Xbox."><span>CONTROLES</span><small>Teclado · Controle</small></button>
+24: <button id="btn-credits" class="nd-item" data-hint="Quem fez Nova Dracônia."><span>CRÉDITOS</span><small>Equipe</small></button>
+26: <div class="nd-menu-hint" id="nd-menu-hint">Escolha Yasmin ou Gustavo e explore a cidade.</div>
+27: <div class="nd-menu-foot"><span>↑ ↓ navegar · Enter selecionar</span><span id="nd-menu-gpu"></span></div>
+31: <div id="modal-graphics" class="nd-modal hidden">
+34: <div id="nd-gfx-menu" class="nd-gfx"></div>
+35: <button id="btn-close-graphics" class="nd-btn nd-btn-primary">Voltar</button>
+41: <div id="character-select-menu" class="nd-chars hidden">
+65: <button id="btn-back-menu" class="nd-btn">← VOLTAR</button>
+72: <div id="pause-menu" class="hidden"></div>
+74: <div id="modal-controls" class="modal hidden">
+92: <button id="btn-close-controls" class="btn-secondary">Voltar</button>
+96: <div id="modal-credits" class="modal hidden">
+101: <button id="btn-close-credits" class="btn-secondary">Voltar</button>
+105: <div id="ui-container">
+106: <div id="gta-hud">
+107: <div id="minimap-container">
+108: <canvas id="minimap-canvas" width="110" height="110"></canvas>
+110: <div id="money-display">$0000000</div>
+113: <div id="message-box" class="hidden">
+114: <p id="message-text">Encontrou uma lembrança!</p>
+115: <button id="btn-open">Ver Foto</button>
+119: <div id="parkour-hud" class="hidden">
+120: ⏱️ Tempo: <span id="pk-timer">00:00.00</span> | 📍 <span id="pk-progress">0 / 5</span><br>
+121: 🏆 Recorde: <span id="pk-best">--</span>
+124: <div id="cp-hud" class="hidden">
+125: 🔵 Você: <span id="cp-score-player">0</span> / 1000 | 🔴 Rival: <span id="cp-score-rival">0</span><br>
+126: 🏆 Vitórias: <span id="cp-wins">0</span>
+129: <div id="mode-select-modal" class="hidden">
+141: <div id="shop-ui" class="hidden">
+230: <p id="shop-feedback"></p>
+231: <button id="btn-close-shop" class="btn-danger" onclick="window.fecharLoja()">SAIR (Botão B)</button>
+235: <div id="debug-panel" class="hidden"></div>
+236: <div id="joystick-zone"></div>
+238: <div id="actions-panel">
+239: <button id="btn-mount" class="btn-action hidden">🐉 Montar</button>
+240: <button id="btn-ride" class="btn-action hidden">🏍️ Pilotar</button>
+241: <button id="btn-headlight" class="btn-action hidden">💡 Farol: OFF</button>
+242: <button id="btn-pause" class="btn-action">⏸️ Pause</button>
+247: <div id="photo-modal" class="hidden">
+248: <img id="photo-display" src="" alt="Sua foto aparecerá aqui">
+249: <p id="photo-caption">Coloque a foto real na pasta assets/photos e edite no código!</p>
+250: <button id="btn-close-photo">Guardar na Memória</button>
+253: <div id="victory-modal" class="hidden">
+254: <h1 id="victory-modal-title">🎉 Parabéns! 🎉</h1>
+255: <p id="victory-modal-desc">Você concluiu o desafio!</p>
+256: <button id="btn-restart" onclick="document.getElementById('victory-modal').classList.add('hidden')">Continuar Jogando</button>
+292: <div id="actions-panel"></div>

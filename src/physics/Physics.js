@@ -27,8 +27,15 @@ export class PhysicsWorld {
   }
 
   step(delta) {
-    // Aumentado substepping para 10 para garantir precisão em velocidades mais altas
-    this.world.step(1 / 60, delta, 10);
+    if (!(delta > 0)) return;
+    if (delta < 1 / 90) {
+      // câmera lenta (roda de armas) e telas de 120–144 Hz: um passo do tamanho do quadro,
+      // senão o acumulador só avança a física a cada vários quadros e o movimento "engasga".
+      this.world.step(delta);
+    } else {
+      // Aumentado substepping para 10 para garantir precisão em velocidades mais altas
+      this.world.step(1 / 60, delta, 10);
+    }
     for (const { body, mesh, offsetY } of this._synced) {
       mesh.position.set(body.position.x, body.position.y + offsetY, body.position.z);
       

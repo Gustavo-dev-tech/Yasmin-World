@@ -1,0 +1,63 @@
+iniciando
+ERRO JS: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":0,"scriptId":"3","exception":{"type":"object","subtype":"error","className":"DOMException","description":"SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.","objectId":"5178454813485439605.1.2","preview":{"type":"object","subtype":"error","description":"SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.","overflow":false,"properties":[{"name":"stack","type":"string","value":"SecurityError: Failed to read the 'localStorage' p…rom 'Window': Access is denied for this document."},{"name":"code","type":"number","value
+navegando
+console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+console.warning: THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.
+carregou: true
+estado: {"praia":{"pieces":1699,"meshes":10},"coqueiros":26,"casa":{"pieces":783,"meshes":9,"bodies":96},"interiores":{"houses":308,"visits":0},"garagens":150,"heli":true,"meuCarro":"Esportivo Faísca (seu)","parceiro":"off"}
+ok 01-praia-dia
+ok 02-calcadao-quiosque
+ok 03-pier-roda-noite
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.scale.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.scale.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.scale.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.scale.
+roda: Andar na roda-gigante ($5)
+na roda: {"controla":true,"y":18.9}
+ok 04-na-roda-gigante
+ok 05-casa-fachada
+dentro: {"comodo":"casa","tv":true,"luzes":[7.5,7.5]}
+ok 06-sala-tv-sofa
+ok 07-sala-quadros-estante
+ok 08-cozinha-jantar
+ok 09-quarto-cama
+ok 10-banheiro
+ok 11-sentada-no-sofa
+sofá: {"pose":"sofa","canal":0,"dica":"E Levantar do sofá · ←/→ muda o canal"}
+ok 12-garagem-aberta-carro
+ok 13-quintal-piscina
+ok 14-casa-noite
+porta de morador: {"id":"casa@-105.2,276.9","x":-101,"z":276.9}
+ação na porta: Entrar na casa
+ok 15-porta-abrindo
+dentro do morador: {"dentro":true,"fala":"Você de novo? Pelo menos limpe os pés!","radar":true,"foco":true}
+ok 16-interior-morador
+ok 17-interior-sala
+saiu: {"dentro":false,"pos":[-99.7,276.9]}
+garagem do vizinho: casa@-105.2,276.9
+ok 18-garagem-vizinho-aberta
+parceiro carregou: true · Gustavo / home
+seguindo: {"estado":"follow","dist":2.3}
+ok 19-parceiro-seguindo
+carona: {"jogador":"foot","parceiro":"follow","corridas":1}
+ok 20-carona
+desceram: foot / follow
+ok 21-celular-inicio
+ok 22-celular-contatos
+ok 23-celular-mensagens
+ok 24-celular-agenda
+ok 25-heliponto
+entrar no heli: true
+voando: {"y":21.5,"vel":50,"rotor":1,"hud":"km/h · ALT 21 m","parceiro":"car"}
+ok 26-helicoptero-voando
+final: {"fps":993,"tri":3844490}
+fim

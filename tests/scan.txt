@@ -1,0 +1,23 @@
+==== HITS ====
+style.css:97: bottom: 24px !important;
+style.css:107: #actions-panel {
+style.css:109: bottom: 24px;
+style.css:185: #victory-modal h1 { color: #facc15; font-size: 2rem; margin-bottom: 8px; }
+style.css:262: #gta-hud {
+style.css:274: #minimap-container {
+style.css:348: margin-bottom: 30px;
+style.css:425: margin-bottom: 25px;
+style.css:555: margin-bottom: 10px;
+style.css:630: .nd-item::before { content: ''; position: absolute; left: 0; top: 10%; bottom: 10%; width: 4px; border-radius: 2px; background: transparent; transition: background .15s; }
+style.css:636: body.nd-menu-open .lil-gui.root, body.nd-menu-open #fps-counter { display: none !important; }
+style.css:652: .nd-modal-card h2 { margin-bottom: 14px; letter-spacing: .06em; }
+style.css:661: .gfx-gpu { font-size: 13px; opacity: .8; margin-bottom: 10px; }
+style.css:686: color: rgba(255, 255, 255, .65); background: rgba(255, 255, 255, .06); border-bottom: 3px solid transparent; }
+style.css:733: .cs-portrait.loading::after { content: 'PREPARANDO RETRATO…'; position: absolute; left: 0; right: 0; bottom: 38%; text-align: center;
+style.css:736: .cs-info { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 20px 20px; background: linear-gradient(0deg, rgba(2,6,23,.96) 55%, rgba(2,6,23,0)); }
+style.css:810: .st-act { margin-bottom: 14px; }
+style.css:811: .st-act-h { font: 800 14px 'Segoe UI', sans-serif; letter-spacing: .1em; color: #ffd36b; margin-bottom: 6px; }
+style.css:813: .st-m { padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.05); margin-bottom: 6px; font-size: 13px; line-height: 1.45; }
+style.css:818: .st-c { padding: 8px 10px; border-left: 3px solid #ff9e2c; margin-bottom: 8px; background: rgba(255,255,255,.04); }
+style.css:828: .gs-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+style.css:833: .gs-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid rgba(255,255,255,.06); }

@@ -1,0 +1,41 @@
+﻿linhas: 1533
+  mm.update(0.1, 0);
+  assert.ok(Math.abs(mm._heading + Math.PI / 2) < 1e-6);
+
+  // mapa "da pausa": view sem DOM, destino marcado com o jogo parado jÃ¡ calcula a rota
+  const view = mm.attachView({ width: 600, height: 600 }, null, () => true);
+  mm.centerView(view, 3);
+  assert.equal(view.cx, 80);
+  mm.setWaypoint(-230, -120, 'Lago');
+  mm.route = null;
+  mm.renderViews(0.016);
+  assert.ok(mm.route && mm.route.points.length > 2, 'rota pela rua calculada na pausa');
+});
+
+test('tela de carregamento: progresso real (arquivos + bytes), monotÃ´nico, termina em 100%', async () => {
+  noDom();
+  const { LoadingScreen } = await import('../src/ui/LoadingScreen.js');
+  const manager = new THREE.LoadingManager();
+  const ls = new LoadingScreen({ manager });
+  manager.itemStart('a.glb'); manager.itemStart('b.glb');
+  ls.files.set('a.glb', { loaded: 50, total: 100 });
+  ls.files.set('b.glb', { loaded: 0, total: 300 });
+  assert.equal(Math.round(ls.progress()), 25, '0 prontos + metade de um = 25%');
+  manager.itemEnd('a.glb');
+  ls.files.get('a.glb').loaded = 100;
+  ls.files.get('b.glb').loaded = 150;
+  assert.equal(Math.round(ls.progress()), 75);
+  assert.deepEqual(ls.bytes(), { loaded: 250, total: 400 });
+  manager.itemStart('c.png'); // arquivo novo entra na fila: a barra nÃ£o volta
+  assert.ok(ls.progress() >= 75, 'nunca volta para trÃ¡s');
+  let done = false;
+  ls.whenDone(() => { done = true; });
+  manager.itemEnd('b.glb'); manager.itemEnd('c.png');
+  await new Promise((r) => setTimeout(r, 900));
+  assert.equal(ls.progress(), 100);
+  assert.equal(done, true, 'avisa o menu quando termina');
+});
+
+test('nenhum dispose/remove disparado em todo o teste', () => {
+  assert.equal(forbidden.length, 0, forbidden.join(','));
+});

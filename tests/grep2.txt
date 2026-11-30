@@ -1,0 +1,44 @@
+﻿WeaponSystem.js:478: hud.style.cssText = 'position:fixed;right:16px;top:260px;z-index:1000;background:rgba(15,23,42,.85);color:#fff;'
+WeaponSystem.js:484: cross.style.cssText = 'position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;z-index:999;'
+WeaponSystem.js:491: toast.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:1001;background:rgba(15,23,42,.9);'
+FPSCounter.js:23: el.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:3000;pointer-events:none;'
+Minimap.js:173: const moneyEl = typeof document !== 'undefined' ? document.getElementById('money-display') : null;
+Minimap.js:174: if (moneyEl) moneyEl.innerText = `$${Storage.getMoney().toString().padStart(7, '0')}`;
+Minimap.js:278: if (hud) hud.insertBefore(gps, document.getElementById('money-display'));
+Minimap.js:283: prompt.style.cssText = 'position:fixed;left:16px;bottom:200px;z-index:1000;display:none;background:rgba(15,23,42,.9);color:#fff;'
+Minimap.js:290: overlay.style.cssText = 'position:fixed;inset:0;z-index:2000;display:none;background:rgba(2,6,23,.92);';
+Minimap.js:291: overlay.innerHTML = '<canvas style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:10px;'
+Minimap.js:293: + '<div class="bm-side" style="position:absolute;right:18px;top:18px;width:250px;color:#fff;font:600 13px system-ui;'
+UIManager.js:88: position: fixed;
+UIManager.js:89: top: 0;
+style.css:20: position: fixed !important;
+style.css:21: top: 0 !important;
+style.css:30: position: fixed;
+style.css:31: top: 16px;
+style.css:55: margin-top: 14px;
+style.css:67: margin-top: 10px;
+style.css:79: position: fixed;
+style.css:80: top: 16px;
+style.css:96: position: fixed !important;
+style.css:108: position: fixed;
+style.css:142: position: fixed;
+style.css:143: top: 0;
+style.css:167: margin-top: 16px;
+style.css:174: margin-top: 24px;
+style.css:192: position: fixed;
+style.css:198: top: 0; left: 0; width: 100%; height: 100%;
+style.css:219: margin-top: 12px;
+style.css:236: top: 20px; left: 20px;
+style.css:248: top: 20px; left: 50%;
+style.css:263: position: fixed;
+style.css:264: top: 16px;
+style.css:288: #money-display {
+style.css:304: position: fixed;
+style.css:305: top: 0;
+style.css:347: margin-top: 8px;
+style.css:395: position: fixed;
+style.css:396: top: 0;
+style.css:432: position: fixed;
+style.css:433: top: 0; left: 0; width: 100vw; height: 100vh;
+style.css:518: margin-top: 20px; width: 100%; padding: 12px;
+style.css:524: #shop-feedback { color: #00ff00; font-weight: bold; min-height: 20px; margin-top: 15px; }

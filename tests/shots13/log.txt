@@ -1,0 +1,27 @@
+[00:14:53] iniciando
+[00:14:55] navegando
+[00:15:26] carregou: true
+[00:16:21] restaurantes: [["pizza","Pizzaria do Dragão",73.7,117.5],["burger","Burger Brasa",109.5,73.7],["sushi","Sushi Sakura",-73.7,109.5],["acai","Açaí da Orla",-117.5,73.7],["pastel","Pastelaria Feira Livre",73.7,-109.5],["churrasco","Churrascaria Fogo Gaúcho",117.5,-73.7]]
+[00:16:29] ok 01-fachada-pizza
+[00:16:35] ok 02-fachada-burger
+[00:16:40] ok 03-fachada-sushi
+[00:16:48] ok 04-fachada-acai
+[00:16:54] ok 05-fachada-pastel
+[00:17:02] ok 06-fachada-churrasco
+[00:17:31] ok 07-app-delivery-lista
+[00:17:48] ok 08-app-delivery-acai
+[00:18:06] ok 09-app-pedido-preparando
+[00:18:06] pedido: {"active":true,"state":"preparando","title":"🍇 Açaí 500 ml com granola e banana","lines":["👨‍🍳 Preparando · pronto em 5 s","🏪 Açaí da Orla","💳 Pago: $21 (entrega $5)"],"canCancel":true}
+[00:18:06] preparo: {"t":5.3,"estado":"saindo","d":null,"moto":[-106.7,76.9,0]}
+[00:18:06] saindo: {"t":1.2,"estado":"saindo","d":44.5,"moto":[-107.6,81.1,4.8]}
+[00:18:12] ok 10-motoboy-saindo-do-restaurante
+[00:18:13] rota: {"t":3,"estado":"chegando","d":30,"moto":[-121.3,86,6.2]}
+[00:18:19] ok 11-motoboy-a-caminho
+[00:18:19] chegando: {"t":3.8,"estado":"esperando","d":2.3,"moto":[-148.1,93.3,2.3]}
+[00:18:40] ok 12-motoboy-chegou-do-lado
+[00:18:47] ok 13-motoboy-e-jogador
+[00:18:47] esperando: {"st":{"active":true,"state":"esperando","title":"🍇 Açaí 500 ml com granola e banana","lines":["📍 Chegou! Nando está te esperando (E perto da moto)","🏪 Açaí da Orla","💳 Pago: $21 (entrega $5)"],"canCancel":false},"bag":true,"d":2.14,"interacoes":["🍇 Pegar o pedido com Nando"]}
+[00:18:47] entrega: {"ok":true,"pedido":null,"ultimo":{"state":"entregue","text":"Entregue por Nando · vida +35","icon":"🍇","food":"Açaí 500 ml com granola e banana","paid":21,"at":1795997927114},"vida":200}
+[00:19:07] ok 14-pedido-entregue
+[00:19:07] final: {"calls":1066,"tris":4392602}
+[00:19:07] fim

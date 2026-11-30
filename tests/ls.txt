@@ -1,0 +1,9 @@
+1-cidade-aerea.png 573742
+2-centro-rotatoria.png 773137
+3-bairro-casas.png 579593
+4-rio-ponte.png 681347
+5-entrada-rotatoria-placa.png 565718
+6-cruzamento-grade.png 445103
+7-lago.png 865232
+8-praia-orla.png 678545
+log.txt 569

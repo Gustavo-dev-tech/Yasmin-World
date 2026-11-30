@@ -1,0 +1,64 @@
+[ForestManager] Árvores plantadas e alinhadas ao terreno!
+[32m✔ terreno uniforme com worldSize=900 [90m(275.8807ms)[39m[39m
+[32m✔ terreno uniforme com worldSize=3000 [90m(184.4698ms)[39m[39m
+[32m✔ terreno uniforme com worldSize=6000 [90m(144.0249ms)[39m[39m
+[32m✔ oceano decorativo é só um anel no horizonte (nada sob a ilha) [90m(138.3082ms)[39m[39m
+[32m✔ redimensionar o solo em runtime expande uniformemente e move o píer [90m(197.8421ms)[39m[39m
+[32m✔ city.update(0) não avança o tempo; update(dt>0) avança [90m(111.6618ms)[39m[39m
+[32m✔ sync localizado de proxies/física é equivalente ao sync global [90m(128.5574ms)[39m[39m
+[32m✔ scaleY altera só a altura, exporta e reaplica em outra sessão [90m(203.9403ms)[39m[39m
+[32m✔ clonar, separar e desfazer split sem dispose/remove [90m(128.9305ms)[39m[39m
+[32m✔ main.js contém os 19 overrides aprovados das árvores [90m(1.8441ms)[39m[39m
+[ForestManager] Árvores plantadas e alinhadas ao terreno!
+[32m✔ ForestManager: 8 trios, overrides do log, 12 sub-árvores e trava anti-split [90m(11.8322ms)[39m[39m
+↩️ [Ctrl+Z] Desfeito: teste
+↪️ [Ctrl+Y] Refeito: teste
+[Motorcycle] Erro ao carregar moto_twister_300.glb: TypeError: Failed to parse URL from ./assets/models/veiculos/moto_twister_300.glb
+    at new Request (node:internal/deps/undici/undici:13456:19)
+    at FileLoader.load (file:///C:/Users/gustavo.teixeira/Downloads/Python/Estudos/Yasmin-World-main/Yasmin-World-main/tests/node_modules/three/build/three.module.js:43489:15)
+    ... 6 lines matching cause stack trace ...
+    at TestContext.<anonymous> (file:///C:/Users/gustavo.teixeira/Downloads/Python/Estudos/Yasmin-World-main/Yasmin-World-main/tests/logic.test.mjs:605:16)
+    at Test.runInAsyncScope (node:async_hooks:226:14) {
+  [cause]: TypeError: Invalid URL
+      at new URL (node:internal/url:911:25)
+      at new Request (node:internal/deps/undici/undici:13454:25)
+      at FileLoader.load (file:///C:/Users/gustavo.teixeira/Downloads/Python/Estudos/Yasmin-World-main/Yasmin-World-main/tests/node_modules/three/build/three.module.js:43489:15)
+      at GLTFLoader.load (file:///C:/Users/gustavo.teixeira/Downloads/Python/Estudos/Yasmin-World-main/Yasmin-World-main/tests/node_modules/three/examples/jsm/loaders/GLTFLoader.js:235:10)
+      at file:///C:/Users/gustavo.teixeira/Downloads/Python/Estudos/Yasmin-World-main/Yasmin-World-main/tests/node_modules/three/build/three.module.js:43369:10
+      at new Promise (<anonymous>)
+      at GLTFLoader.loadAsync (file:///C:/Users/gustavo.teixeira/Downloads/Python/Estudos/Yasmin-World-main/Yasmin-World-main/tests/node_modules/three/build/three.module.js:43367:10)
+      at Motorcycle._loadModel (file:///C:/Users/gustavo.teixeira/Downloads/Python/Estudos/Yasmin-World-main/Yasmin-World-main/src/world/Motorcycle.js:317:33)
+      at new Motorcycle (file:///C:/Users/gustavo.teixeira/Downloads/Python/Estudos/Yasmin-World-main/Yasmin-World-main/src/world/Motorcycle.js:96:10)
+      at TestContext.<anonymous> (file:///C:/Users/gustavo.teixeira/Downloads/Python/Estudos/Yasmin-World-main/Yasmin-World-main/tests/logic.test.mjs:605:16) {
+    code: 'ERR_INVALID_URL',
+    input: './assets/models/veiculos/moto_twister_300.glb'
+  }
+}
+[32m✔ ForestManager: undo do split remove as sub-árvores e permite split de novo [90m(9.9329ms)[39m[39m
+[32m✔ RoadSystem/CityGenerator: cityFbm com 2 oitavas e renormalizado [90m(3.7958ms)[39m[39m
+[32m✔ RoadSystem._updateMarkers só reescreve quando algo muda [90m(106.3773ms)[39m[39m
+[32m✔ RoadSystem: ruas bloqueiam prédios (ordem de boot) e undo/redo funcionam [90m(110.8744ms)[39m[39m
+[32m✔ WaterSystem: uniform de qualidade e shader com caminho Performance [90m(24.489ms)[39m[39m
+[32m✔ main.js e Mirror.js protegem contra tamanho 0 [90m(3.1341ms)[39m[39m
+[32m✔ ordem de boot do main.js: rotatórias, rotas, populate [90m(1.3508ms)[39m[39m
+[32m✔ junção: via radial, boca alargada com meio-fio em arco e ponta dentro do anel [90m(100.5394ms)[39m[39m
+[32m✔ junção: o anel recebe uma boca por via ligada (linha de bordo interrompida) [90m(111.7883ms)[39m[39m
+[32m✔ junção: shader recorta o anel e desenha dê a preferência e ilha divisória [90m(1.8972ms)[39m[39m
+[32m✔ grade: ruas a cada 88 m, avenidas nos eixos, parques sem ruas internas [90m(0.1379ms)[39m[39m
+[32m✔ quarteirão da rotatória: calçada acompanha o anel e o meio-fio das bocas [90m(0.2776ms)[39m[39m
+[32m✔ centro: prédios alinhados às ruas (sem rotação) e fora das ruas [90m(104.7074ms)[39m[39m
+[32m✔ bairros: casas alinhadas, viradas para a rua, algumas com garagem [90m(94.5123ms)[39m[39m
+[32m✔ física: o piso (heightfield) tem a mesma altura do visual em todo lugar [90m(11117.0028ms)[39m[39m
+[32m✔ lago e rio: água só nas depressões, com superfícies próprias [90m(133.1821ms)[39m[39m
+[32m✔ moto nasce e anda apoiada no chão (dá para montar) [90m(36.4116ms)[39m[39m
+[32m✔ rotatória: placa "Dê a preferência" em cada entrada, no lado direito de quem chega [90m(135.3852ms)[39m[39m
+[32m✔ avenidas alinhadas à grade ganham faixas de pedestre nos cruzamentos [90m(121.1359ms)[39m[39m
+[32m✔ nenhum dispose/remove disparado em todo o teste [90m(0.1068ms)[39m[39m
+[34mℹ tests 31[39m
+[34mℹ suites 0[39m
+[34mℹ pass 31[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 14087.7213[39m

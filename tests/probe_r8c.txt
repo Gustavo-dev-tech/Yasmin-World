@@ -1,0 +1,10 @@
+de 67,263 (97 m): chegou em 10.2 s
+de -73,176 (78 m): chegou em 5.3 s
+sem faixa perto de 120,120
+de -120,250 (137 m): chegou em 25.9 s
+de 90,190 (87 m): chegou em 7.7 s
+de -88,100 (128 m): chegou em 13.2 s
+de 176,200 (173 m): chegou em 24.4 s
+de 10,300 (110 m): chegou em 7.4 s
+chegaram 7/8
+FIM

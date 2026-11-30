@@ -1,0 +1,2 @@
+alvos: page http://127.0.0.1:5721/index.html
+resposta em 4 ms: "{\"t\":763617,\"nivel\":2,\"visto\":true,\"unidades\":[{\"e\":\"chase\",\"x\":67,\"z\":263,\"sp\":15.5,\"ai\":true,\"sc\":false},{\"e\":\"chase\",\"x\":-73,\"z\":176,\"sp\":14.1,\"ai\":true,\"sc\":false}],\"policiais\":0,\"preso\":false,\"jogador\":[3.5,190],\"fps\":\"0 FPS · 4971,9 ms\"}"

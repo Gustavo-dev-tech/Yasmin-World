@@ -1,0 +1,13 @@
+﻿[21:32:02] iniciando
+[21:32:04] ERRO JS: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":0,"scriptId":"3","exception":{"type":"object","subtype":"error","className":"DOMException","description":"SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.","objectId":"2194804099240496281.1.2","preview":{"type":"object","subtype":"error","description":"SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.","overflow":false,"properties":[{"name":"stack","type":"string","value":"SecurityError: Failed to read the 'localStorage' pâ€¦rom 'Window': Access is denied for this document."},{"name":"code","type":"number","value
+[21:32:04] navegando
+[21:32:12] console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+[21:32:21] console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+[21:32:31] console.warning: THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.
+[21:33:04] carregou: true
+[21:33:05] estado: {"estacoes":["Delegacia Central","Delegacia Norte"],"viaturas":4,"velocidade":[2.6,7],"parceiro":"off"}
+[21:33:34] parceira: true {"nome":"Yasmin","estado":"follow","dist":2.1}
+[21:34:03] ok 01-parceira-ao-lado-no-inicio
+[21:34:12] ok 02-delegacia-central
+[21:34:18] ok 03-viaturas-estacionadas
+20:47:30

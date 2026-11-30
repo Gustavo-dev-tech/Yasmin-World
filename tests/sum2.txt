@@ -1,0 +1,6 @@
+﻿✖ trânsito: motoristas NPC rodam pela cidade sem sair da rua nem entrar em prédios (1083.5784ms)
+✖ parceiro(a): rotina em casa pelo grafo, segue o jogador e vai de carona (porta do carona) e desce junto (184.5843ms)
+✖ failing tests:
+✖ trânsito: motoristas NPC rodam pela cidade sem sair da rua nem entrar em prédios (1083.5784ms)
+✖ parceiro(a): rotina em casa pelo grafo, segue o jogador e vai de carona (porta do carona) e desce junto (184.5843ms)
+EXIT 1

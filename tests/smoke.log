@@ -1,0 +1,103 @@
+--- 34 mensagens de console/erro (requisições: 67) ---
+Error observing HKLM: 5
+IsInstrumentationError: 0
+String type data key: errordescription, value:
+String type data key: error, value:
+String type data key: errorsource, value: none
+"Tracking Prevention blocked access to storage for https://cdnjs.cloudflare.com/ajax/libs/nipplejs/0.10.1/nipplejs.min.js.", source: http://127.0.0.1:5599/index.html (0)
+Every renderer should have at least one task provided by a primary task provider. If a "Renderer" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.
+String type data key: WAM_api_error_code, value: 0
+"[.WebGL-0x42ec006e6200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:5599/index.html (0)
+"[Dragon] Animação "montada_dragon.fbx" vinculada com sucesso!", source: http://127.0.0.1:5599/src/world/Dragon.js (207)
+"THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".", source: https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js (419)
+"[Dragon] Som de voo carregado com sucesso!", source: http://127.0.0.1:5599/src/world/Dragon.js (178)
+"[ForestManager] Árvores plantadas e alinhadas ao terreno!", source: http://127.0.0.1:5599/src/world/ForestManager.js (225)
+String type data key: MSAL_all_error_tags, value: 6i0ht
+String type data key: MSAL_msa_wam_find_accounts_error, value: 2147942405
+String type data key: MSAL_api_error_context, value: Account has previously been signed out of this application.
+String type data key: MSAL_api_error_tag, value: 6p73z
+String type data key: MSAL_all_error_tags, value: 6p73z|6p73z
+String type data key: error, value: 4000
+String type data key: MSAL_api_error_code, value: 0
+"[DebugHelper] Estrutura de "./assets/models/personagens/garota.glb"", source: http://127.0.0.1:5599/src/DebugHelper.js (21)
+"Animações encontradas: avaturn_animation", source: http://127.0.0.1:5599/src/DebugHelper.js (22)
+"Total de ossos: 54", source: http://127.0.0.1:5599/src/DebugHelper.js (23)
+"Nomes dos ossos: Hips,LeftUpLeg,LeftLeg,LeftFoot,LeftToeBase,RightUpLeg,RightLeg,RightFoot,RightToeBase,Spine,Spine1,Spine2,Neck,Head,LeftEye,RightEye,LeftShoulder,LeftArm,LeftForeArm,LeftHand,LeftHandIndex1,LeftHandIndex2,LeftHandIndex3,LeftHandMiddle1,LeftHandMiddle2,LeftHandMiddle3,LeftHandPinky1,LeftHandPinky2,LeftHandPinky3,LeftHandRing1,LeftHandRing2,LeftHandRing3,LeftHandThumb1,LeftHandThumb2,LeftHandThumb3,RightShoulder,RightArm,RightForeArm,RightHand,RightHandIndex1,RightHandIndex2,RightHandIndex3,RightHandMiddle1,RightHandMiddle2,RightHandMiddle3,RightHandPinky1,RightHandPinky2,Righ
+"console.groupEnd", source: http://127.0.0.1:5599/src/DebugHelper.js (28)
+"THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.", source: https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js (1880)
+"[Dragon] Dragão pronto! Osso de montaria ancorado em: neck_1124_22", source: http://127.0.0.1:5599/src/world/Dragon.js (281)
+"The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. ", source: https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js (47407)
+"[.WebGL-0x42ec006e6200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: http://127.0.0.1:5599/index.html (0)
+"[Dogs] Companheiro canino pronto!", source: http://127.0.0.1:5599/src/world/Dogs.js (155)
+"[Motorcycle] Honda Twister 300 pronta com farol e buzina!", source: http://127.0.0.1:5599/src/world/Motorcycle.js (367)
+"[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]", source: http://127.0.0.1:5599/src/world/Castle.js (303)
+"[Castle] Portão detectado pelo nó "FrontDoor_01".", source: http://127.0.0.1:5599/src/world/Castle.js (248)
+"[Castle] Pronto. Fonte: ./assets/models/city/castle.glb | escala 0.393 | base 163.0×140.9 (esc. 1)", source: http://127.0.0.1:5599/src/world/Castle.js (259)
+--- arquivos pedidos ---
+/index.html
+/style.css
+/src/main.js
+/assets/photos/yasmin.png
+/assets/photos/gustavo.png
+/assets/photos/vestido_branco.png
+/assets/photos/rosa.png
+/assets/photos/cabeca/capacete_moto_iii.png
+/assets/photos/cabeca/capacete_vintage.png
+/assets/photos/cabeca/capacete_racing.png
+/assets/photos/cabeca/capacete_off_road.png
+/assets/photos/cabeca/capacete_supertech_r10.png
+/assets/photos/cabeca/capacete_elementza.png
+/src/config.js
+/src/player/CharacterController.js
+/src/physics/Physics.js
+/src/player/OrbitCameraRig.js
+/src/world/DayNightCycle.js
+/src/world/CityGenerator.js
+/src/world/WaterSystem.js
+/src/world/RoadSystem.js
+/src/world/Castle.js
+/src/world/InstanceEditor.js
+/src/world/Escada.js
+/src/world/Animals.js
+/src/world/Collectibles.js
+/src/world/Dragon.js
+/src/world/Motorcycle.js
+/src/Input.js
+/src/DebugHelper.js
+/src/ui/Minimap.js
+/src/game/GameModeManager.js
+/src/world/Dogs.js
+/src/world/ForestManager.js
+/src/world/Shop.js
+/src/ui/UIManager.js
+/src/player/WardrobeManager.js
+/src/player/CharacterAnimator.js
+/src/world/CityLayout.js
+/src/game/ParkourMode.js
+/src/game/ControlPointsMode.js
+/src/utils/Storage.js
+/src/ui/MainMenu.js
+/src/ui/PauseMenu.js
+/assets/models/personagens/garota.glb
+/assets/models/city/castle.glb
+/assets/models/city/trees_animated.glb
+/assets/models/creatures/dragon.glb
+/assets/models/creatures/rabbit.glb
+/assets/audio/sfx/dragon-voando.mp3
+/assets/animacoes/interacoes/montada_dragon.fbx
+/assets/models/veiculos/moto_twister_300.glb
+/assets/models/creatures/dog_b.png
+/assets/models/creatures/dog_n.png
+/assets/models/creatures/dog_r.png
+/assets/animacoes/locomocao/anim_run.glb
+/assets/animacoes/locomocao/anim_dwarf.glb
+/assets/models/creatures/dog_mesh.fbx
+/assets/models/creatures/dog_walk.fbx
+/assets/models/creatures/dog_run.fbx
+/assets/models/creatures/dog_idle.fbx
+/assets/models/creatures/dog_play.fbx
+/assets/animacoes/locomocao/anim_run.glb
+/assets/animacoes/locomocao/anim_run.glb
+/assets/animacoes/locomocao/anim_falling.glb
+/assets/animacoes/locomocao/anim_falling.glb
+/assets/animacoes/locomocao/anim_dwarf2.glb

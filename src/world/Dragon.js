@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { Health } from '../core/Combat.js';
+
+export const DRAGON_MAX_HP = 1200;
+const DRAGON_KO_SECONDS = 30;
 import * as CANNON from 'cannon-es';
 
 export class Dragon {
@@ -75,6 +79,12 @@ export class Dragon {
     this.roamTargetAngle = 0;
 
     this.isLoaded = false;
+    // Vida: tiros e explosões ferem o dragão. Sem vida ele DESMAIA (pousa e fica no chão
+    // DRAGON_KO_SECONDS) e depois se recupera — ele é a montaria da história, não morre.
+    this.health = new Health(DRAGON_MAX_HP);
+    this.knockedOut = false;
+    this.koT = 0;
+    this.health.onDeath = () => this.knockOut();
     this._pickNewPatrolWaypoint();
     this._loadSounds();
     this._loadModel();
@@ -343,8 +353,45 @@ export class Dragon {
     this.group.rotation.y += diff * Math.min(delta * speedMultiplier, 1.0);
   }
 
+  /** Levou dano (DamageSystem): no chão, assusta e decola; sem vida, desmaia. */
+  onDamaged() {
+    if (this.knockedOut || this.isMounted || !this.health.alive) return;
+    if (['GROUND_ROAM', 'SUMMON_WAIT'].includes(this.aiState)) {
+      this.aiState = 'TAKING_OFF';
+      this.stateTimer = 0;
+    }
+  }
+
+  knockOut() {
+    if (this.knockedOut) return;
+    this.knockedOut = true;
+    this.koT = DRAGON_KO_SECONDS;
+    this.velocity.set(0, 0, 0);
+  }
+
+  _updateKnockedOut(delta) {
+    if (this.mixer) this.mixer.update(delta * 0.35);
+    const p = this.group.position;
+    if (p.y > this.GROUND_LIMIT) {
+      p.y = Math.max(this.GROUND_LIMIT, p.y - 14 * delta); // cai planando
+      this._playBestAnimation(['fly', 'flying', 'idle']);
+    } else {
+      this._playBestAnimation(['death', 'die', 'sleep', 'lie', 'idle', 'stand']);
+    }
+    this.group.rotation.z = THREE.MathUtils.lerp(this.group.rotation.z, p.y <= this.GROUND_LIMIT + 0.01 ? 0.5 : 0, Math.min(1, delta * 2));
+    this.koT -= delta;
+    if (this.koT <= 0) {
+      this.knockedOut = false;
+      this.group.rotation.z = 0;
+      this.health.reset();
+      this.aiState = 'GROUND_ROAM';
+      this.stateTimer = 0;
+    }
+  }
+
   toggleMount(player, dogsManager) {
     if (!this.isLoaded || !player) return;
+    if (this.knockedOut && !this.isMounted) return; // desacordado: não dá para montar
 
     if (this.isMounted) {
       this.isMounted = false;
@@ -461,6 +508,7 @@ export class Dragon {
 
   update(delta, player, input, cameraYaw, dogsManager) {
     if (!this.isLoaded || !player || !player.group) return;
+    if (this.knockedOut && !this.isMounted) { this._updateKnockedOut(delta); this.group.updateMatrixWorld(true); return; }
 
     if (this.mixer) this.mixer.update(delta);
     if (this.isMounted && player.mixer) player.mixer.update(delta);

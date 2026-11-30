@@ -1,0 +1,8 @@
+iniciando
+navegando
+carregou: true
+retratos: {"yasmin":"1","gustavo":"1","prontos":["yasmin","gustavo"],"cache":["nd_portrait_v3:yasmin","nd_portrait_v3:gustavo"]}
+ok 01-escolha-dois-retratos-3d
+modelo do jogador pronto ao checar? false
+depois de recarregar (antes do jogo carregar): {"yasmin":"1","gustavo":"1","prontos":[],"cache":["nd_portrait_v3:yasmin","nd_portrait_v3:gustavo"]}
+fim

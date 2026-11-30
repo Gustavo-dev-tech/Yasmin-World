@@ -1,0 +1,77 @@
+﻿        73 orld-main\assets\LEIA-ME.txt
+    931332 orld-main\assets\animacoes\combate\anim_boxing.glb
+   1673092 orld-main\assets\animacoes\interacoes\anim_excite2.glb
+   1514120 orld-main\assets\animacoes\interacoes\anim_excited.glb
+   1420172 orld-main\assets\animacoes\interacoes\anim_hiphop.glb
+   1587896 orld-main\assets\animacoes\interacoes\anim_macarena.glb
+   1571656 orld-main\assets\animacoes\interacoes\anim_victory.glb
+    569824 orld-main\assets\animacoes\interacoes\montada_dragon.fbx
+   1472420 orld-main\assets\animacoes\locomocao\anim_dwarf.glb
+   1843008 orld-main\assets\animacoes\locomocao\anim_dwarf2.glb
+   2320208 orld-main\assets\animacoes\locomocao\anim_dwarf4.glb
+   1406756 orld-main\assets\animacoes\locomocao\anim_falling.glb
+   1366708 orld-main\assets\animacoes\locomocao\anim_run.glb
+    359616 orld-main\assets\animacoes\locomocao\stairs
+   2134784 orld-main\assets\Animações FBX\Boxing Punch Combo.fbx
+   2355632 orld-main\assets\Animações FBX\Dwarf Idle.fbx
+   2517792 orld-main\assets\Animações FBX\Excited.fbx
+   2188832 orld-main\assets\Animações FBX\Falling Down.fbx
+   2279424 orld-main\assets\Animações FBX\Hip Hop Dancing.fbx
+   2243184 orld-main\assets\Animações FBX\Inside Crescent Kick.fbx
+   2113520 orld-main\assets\Animações FBX\Jab Cross.fbx
+   2027184 orld-main\assets\Animações FBX\Jump (correndo).fbx
+   2377584 orld-main\assets\Animações FBX\Kiss.fbx
+   2647824 orld-main\assets\Animações FBX\Macarena Dance.fbx
+   2135664 orld-main\assets\Animações FBX\Mma Kick.fbx
+   2002816 orld-main\assets\Animações FBX\Run Forward.fbx
+   2676480 orld-main\assets\Animações FBX\Victory.fbx
+    931332 orld-main\assets\Animações FBX\GLB\Boxing Punch Combo.glb
+   1041964 orld-main\assets\Animações FBX\GLB\Dwarf Idle.glb
+   1093196 orld-main\assets\Animações FBX\GLB\Excited.glb
+   1137044 orld-main\assets\Animações FBX\GLB\Macarena Dance.glb
+    908416 orld-main\assets\Animações FBX\GLB\Run Forward.glb
+   1166288 orld-main\assets\Animações FBX\GLB\Victory.glb
+    259134 orld-main\assets\audio\sfx\dragon-voando.mp3
+       249 orld-main\assets\models\armas\armas.json
+  38800228 orld-main\assets\models\city\castle.glb
+    275676 orld-main\assets\models\city\escada.glb
+   8912220 orld-main\assets\models\city\trees_animated.glb
+   7983766 orld-main\assets\models\creatures\dog_b.png
+    808988 orld-main\assets\models\creatures\dog_golden.glb
+    347196 orld-main\assets\models\creatures\dog_idle.fbx
+    225724 orld-main\assets\models\creatures\dog_mesh.fbx
+   6615239 orld-main\assets\models\creatures\dog_n.png
+    474028 orld-main\assets\models\creatures\dog_play.fbx
+   4199987 orld-main\assets\models\creatures\dog_r.png
+    331004 orld-main\assets\models\creatures\dog_run.fbx
+    350572 orld-main\assets\models\creatures\dog_walk.fbx
+  27778960 orld-main\assets\models\creatures\dragon.glb
+   2728316 orld-main\assets\models\creatures\rabbit.glb
+    333132 orld-main\assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Animations\1 type_Run Lean Left_v01.fbx
+    333324 orld-main\assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Animations\1 type_Run Lean Right_v01.fbx
+    331004 orld-main\assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Animations\1 type_Run Loop_v01 test.fbx
+    351564 orld-main\assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Animations\1 type_Walk_Turn_Left_v01.fbx
+    351548 orld-main\assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Animations\1 type_Walk_Turn_Right_v01.fbx
+    225724 orld-main\assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Mesh\SK_GermanShepherd_01.fbx
+   7983766 orld-main\assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Textures\T_GermanShepherd_B.png
+   6615239 orld-main\assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Textures\T_GermanShepherd_N.png
+   4199987 orld-main\assets\models\creatures\RSG_DogsPack_GermanShepherd_FBX\Textures\T_GermanShepherd_R.png
+  14541112 orld-main\assets\models\personagens\garota.glb
+   1452644 orld-main\assets\models\personagens\garota_animada.glb
+  13692520 orld-main\assets\models\personagens\gustavo.glb
+  38010216 orld-main\assets\models\veiculos\moto_twister_300.glb
+  13394224 orld-main\assets\models\vestuario\garota_vestido_branco.glb
+   4030640 orld-main\assets\models\vestuario\cabeca\capacete_elementza.glb
+  19248296 orld-main\assets\models\vestuario\cabeca\capacete_moto_iii.glb
+   2558932 orld-main\assets\models\vestuario\cabeca\capacete_off_road.glb
+   5192956 orld-main\assets\models\vestuario\cabeca\capacete_racing.glb
+   2301236 orld-main\assets\models\vestuario\cabeca\capacete_supertech_r10.glb
+   3349636 orld-main\assets\models\vestuario\cabeca\capacete_vintage.glb
+    107994 orld-main\assets\photos\gustavo.png
+     57746 orld-main\assets\photos\vestido_branco.png
+    203016 orld-main\assets\photos\cabeca\capacete_elementza.png
+    240937 orld-main\assets\photos\cabeca\capacete_moto_iii.png
+    236504 orld-main\assets\photos\cabeca\capacete_off_road.png
+    105867 orld-main\assets\photos\cabeca\capacete_racing.png
+    258333 orld-main\assets\photos\cabeca\capacete_supertech_r10.png
+    196327 orld-main\assets\photos\cabeca\capacete_vintage.png

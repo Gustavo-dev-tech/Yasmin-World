@@ -1,0 +1,13 @@
+mapRects: 510 plazaSpots: 13
+cafe (52,52) bloco 0,0 centro rua=false laje=true | perto: office@63,63 33x33 h53 | praças: 27,27 27,63 63,27
+mansao (-230,300) bloco -3,3 residencial rua=false laje=true | perto: - | praças: 
+esconderijo (210,-220) bloco 2,-3 residencial rua=false laje=true | perto: - | praças: 
+concessionaria (200,120) bloco 2,1 residencial rua=false laje=true | perto: casa@193,105 8x8 h5 ; casa@194,118 10x9 h5 ; casa@194,130 9x8 h8 | praças: 
+orla (0,352) bloco 0,4 fora rua=true laje=false | perto: - | praças: 
+galpao (44,330) bloco 0,3 docas rua=false laje=true | perto: - | praças: 
+cais (60,395) bloco 0,4 fora rua=false laje=false | perto: - | praças: 
+escada (0,-205) bloco 0,-3 castelo rua=false laje=false | perto: - | praças: 
+castelo (0,-250) bloco 0,-3 castelo rua=false laje=false | perto: - | praças: 
+praças no bloco 0,0: 27,27 27,63 63,27
+casas no bloco -3,3: 10
+FIM

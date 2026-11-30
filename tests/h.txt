@@ -1,0 +1,6 @@
+7: <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%89%3C/text%3E%3C/svg%3E">
+245: <script src="https://cdnjs.cloudflare.com/ajax/libs/nipplejs/0.10.1/nipplejs.min.js"></script>
+249: "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+250: "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+251: "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js",
+252: "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.19/+esm"

@@ -73,6 +73,7 @@ export class CharacterAnimator {
 
   scanSkeleton(model) {
     this.bindPose = new Map();
+    this.bindPositions = new Map(); // posição de repouso (o quadril sentado no veículo volta para ela)
     this.boneMap = {};
     this.bones = { leftArm: null, rightArm: null, head: null };
 
@@ -80,6 +81,7 @@ export class CharacterAnimator {
       if (!child.isBone) return;
 
       this.bindPose.set(child, child.quaternion.clone());
+      this.bindPositions.set(child, child.position.clone());
       const clean = normalizeBoneName(child.name);
       this.boneMap[clean] = child.name;
 

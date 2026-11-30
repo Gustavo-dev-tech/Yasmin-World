@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LAYOUT, LAYOUT_GLSL, junctionFlareHalf } from './CityLayout.js';
 
 const NOISE_GLSL = `
   float cityHash12(vec2 p) {
@@ -19,16 +20,18 @@ const NOISE_GLSL = `
   float cityFbm(vec2 p) {
     float v = 0.0;
     float amp = 0.5;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 2; i++) { // 2 oitavas (antes 5): custo por pixel bem menor
       v += amp * cityNoise2(p);
       p *= 2.02;
       amp *= 0.5;
     }
-    return v;
+    return v * 1.3333; // renormaliza para ~[0,1] como na versão de 5 oitavas
   }
 `;
 
 const ROAD_TYPES = { 'via-dupla': 0, 'mao-unica': 1 };
+const MAX_RING_MOUTHS = 8; // vias que podem encostar em uma mesma rotatória (bocas sem linha de bordo)
+const MAX_YIELD_SIGNS = 32; // placas "Dê a preferência" pré-alocadas
 const LATERAL_COLUMNS = 5;
 
 const EDIT_MAX_ROWS = 400;
@@ -63,7 +66,9 @@ export class RoadSystem {
     this.roadOffset = THREE.MathUtils.clamp(roadOffset, -0.2, 0.5);
     this.sampleSpacing = sampleSpacing;
 
-    this.junction = { enabled: true, angle: 25, leadIn: 18, snap: 8, overlap: 3, ...junction };
+    // angle: desvio da radial (0 = avenida aponta para o centro, como numa rotatória real).
+    // fillet: raio (m) da curva do meio-fio que alarga a boca da via até encostar tangente no anel.
+    this.junction = { enabled: true, angle: 0, leadIn: 18, snap: 8, overlap: 3, fillet: 12, ...junction };
 
     this.group = new THREE.Group();
     this.group.name = 'RoadSystem';
@@ -106,6 +111,8 @@ export class RoadSystem {
     this._player = null;
     this._listeners = null;
     this._markers = null;
+    this._markersDirty = true;
+    this._markerSig = null;
     this._hintEl = null;
     this._hintMinimized = false;
     this._keys = new Set();
@@ -450,6 +457,10 @@ export class RoadSystem {
       const dx = xz[i + 2] - ax, dz = xz[i + 3] - az;
       const l2 = dx * dx + dz * dz;
       let t = l2 > 0 ? ((x - ax) * dx + (z - az) * dz) / l2 : 0;
+      // Faixa retangular por trecho (não cápsula): senão os trechos largos da boca da
+      // rotatória "vazam" para os lados. Só as pontas da via têm tampa.
+      const isFirst = rowIdx === 0, isLast = rowIdx === rows - 2;
+      if ((t < -0.05 && !isFirst) || (t > 1.05 && !isLast)) continue;
       t = t < 0 ? 0 : t > 1 ? 1 : t;
       const wLocal = rw ? (rw[rowIdx] * (1 - t) + rw[rowIdx + 1] * t) : route.width;
       const reach = wLocal * 0.5 + margin;
@@ -565,6 +576,7 @@ export class RoadSystem {
       out.push(E);
       outW.push(endW);
       res.joinEnd = true;
+      res.ringEnd = { ring, rx, rz, outer };
     }
 
     const start = find(out[0]);
@@ -595,6 +607,7 @@ export class RoadSystem {
       out.unshift(E);
       outW.unshift(startW);
       res.joinStart = true;
+      res.ringStart = { ring, rx, rz, outer };
     }
     return res;
   }
@@ -679,10 +692,24 @@ export class RoadSystem {
     const uRoadLength = { value: 0 };
     const uJoinStart = { value: 0 };
     const uJoinEnd = { value: 0 };
+    // Anel ligado a cada ponta (cx, cz, raio externo; z = 0 => sem ligação). O fragment shader
+    // recorta o asfalto da via dentro do anel e desenha "Dê a preferência" + ilha divisória.
+    const uJoinRingS = { value: new THREE.Vector3(0, 0, 0) };
+    const uJoinRingE = { value: new THREE.Vector3(0, 0, 0) };
+    // Só para rotatórias: bocas das vias (x, z, meia-largura, ativo) onde a linha de bordo externa é interrompida.
+    const uIsRing = { value: 0 };
+    const uMouths = { value: Array.from({ length: MAX_RING_MOUTHS }, () => new THREE.Vector4(0, 0, 0, 0)) };
+    // Avenida alinhada à grade da cidade: 1 = corre no eixo X, 2 = no eixo Z (0 = não alinhada).
+    // uGridDir = sinal de d(coordenada)/d(comprimento), para saber o lado de quem chega no cruzamento.
+    const uGridAxis = { value: 0 };
+    const uGridDir = { value: 1 };
     const uTime = this._uTime;
-    material.userData.roadUniforms = { uRoadType, uRoadWidth, uRoadLength, uJoinStart, uJoinEnd };
+    material.userData.roadUniforms = {
+      uRoadType, uRoadWidth, uRoadLength, uJoinStart, uJoinEnd, uJoinRingS, uJoinRingE, uIsRing, uMouths,
+      uGridAxis, uGridDir,
+    };
 
-    material.customProgramCacheKey = () => 'road_system_v2_taper';
+    material.customProgramCacheKey = () => 'road_system_v4_grid';
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = uTime;
       shader.uniforms.uRoadType = uRoadType;
@@ -690,9 +717,16 @@ export class RoadSystem {
       shader.uniforms.uRoadLength = uRoadLength;
       shader.uniforms.uJoinStart = uJoinStart;
       shader.uniforms.uJoinEnd = uJoinEnd;
+      shader.uniforms.uJoinRingS = uJoinRingS;
+      shader.uniforms.uJoinRingE = uJoinRingE;
+      shader.uniforms.uIsRing = uIsRing;
+      shader.uniforms.uMouths = uMouths;
+      shader.uniforms.uGridAxis = uGridAxis;
+      shader.uniforms.uGridDir = uGridDir;
 
       const vertDecl = `
         attribute float aRoadWidth;
+        attribute float aRoadBase;
         uniform float uTime;
         uniform float uRoadType;
         uniform float uRoadWidth;
@@ -702,6 +736,7 @@ export class RoadSystem {
         varying vec3 vCityWorldPos;
         varying vec2 vCityUv;
         varying float vRoadWidth;
+        varying float vRoadBase;
         ${NOISE_GLSL}
       `;
 
@@ -712,10 +747,18 @@ export class RoadSystem {
         uniform float uRoadLength;
         uniform float uJoinStart;
         uniform float uJoinEnd;
+        uniform vec3 uJoinRingS;
+        uniform vec3 uJoinRingE;
+        uniform float uIsRing;
+        uniform vec4 uMouths[${MAX_RING_MOUTHS}];
+        uniform float uGridAxis;
+        uniform float uGridDir;
         varying vec3 vCityWorldPos;
         varying vec2 vCityUv;
         varying float vRoadWidth;
+        varying float vRoadBase;
         ${NOISE_GLSL}
+        ${LAYOUT_GLSL}
       `;
 
       shader.vertexShader = vertDecl + shader.vertexShader.replace(
@@ -723,7 +766,8 @@ export class RoadSystem {
         `#include <begin_vertex>
          vCityWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
          vCityUv = uv;
-         vRoadWidth = aRoadWidth > 0.1 ? aRoadWidth : uRoadWidth;`
+         vRoadWidth = aRoadWidth > 0.1 ? aRoadWidth : uRoadWidth;
+         vRoadBase = aRoadBase > 0.1 ? aRoadBase : vRoadWidth;`
       );
 
       shader.fragmentShader = (fragDecl + shader.fragmentShader)
@@ -741,10 +785,12 @@ export class RoadSystem {
     const positions = new Float32Array(nVertsMax * 3);
     const normals = new Float32Array(nVertsMax * 3);
     const uvs = new Float32Array(nVertsMax * 2);
-    const roadWidths = new Float32Array(nVertsMax);
+    const roadWidths = new Float32Array(nVertsMax); // largura geométrica (inclui o alargamento da boca)
+    const roadBases = new Float32Array(nVertsMax);  // largura das faixas (sem alargamento)
     for (let k = 0; k < nVertsMax; k++) {
       normals[k * 3 + 1] = 1;
       roadWidths[k] = width;
+      roadBases[k] = width;
     }
 
     const indices = new Uint16Array((EDIT_MAX_ROWS - 1) * (COLS - 1) * 6);
@@ -763,14 +809,17 @@ export class RoadSystem {
     const nrmAttr = new THREE.BufferAttribute(normals, 3);
     const uvAttr = new THREE.BufferAttribute(uvs, 2);
     const wAttr = new THREE.BufferAttribute(roadWidths, 1);
+    const bAttr = new THREE.BufferAttribute(roadBases, 1);
     posAttr.setUsage(THREE.DynamicDrawUsage);
     nrmAttr.setUsage(THREE.DynamicDrawUsage);
     uvAttr.setUsage(THREE.DynamicDrawUsage);
     wAttr.setUsage(THREE.DynamicDrawUsage);
+    bAttr.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('position', posAttr);
     geo.setAttribute('normal', nrmAttr);
     geo.setAttribute('uv', uvAttr);
     geo.setAttribute('aRoadWidth', wAttr);
+    geo.setAttribute('aRoadBase', bAttr);
     geo.setIndex(new THREE.BufferAttribute(indices, 1));
     geo.setDrawRange(0, 0);
 
@@ -823,6 +872,10 @@ export class RoadSystem {
     r.uniforms.uRoadWidth.value = rb.width;
     r.uniforms.uJoinStart.value = 0;
     r.uniforms.uJoinEnd.value = 0;
+    r.uniforms.uJoinRingS.value.set(0, 0, 0);
+    r.uniforms.uJoinRingE.value.set(0, 0, 0);
+    r.uniforms.uIsRing.value = 1;
+    const bArr = r.mesh.geometry.attributes.aRoadBase.array;
 
     const circumference = TAU * rb.radius;
     const segments = Math.min(EDIT_MAX_ROWS - 1, Math.max(48, Math.ceil(circumference / 2.0)));
@@ -863,6 +916,7 @@ export class RoadSystem {
         uvs[k * 2] = u;
         uvs[k * 2 + 1] = arc;
         wArr[k] = width;
+        bArr[k] = width;
       }
 
       let s = r.samples[i];
@@ -870,6 +924,7 @@ export class RoadSystem {
       s.x = px; s.z = pz; s.tx = tx; s.tz = tz; s.w = width;
     }
     r.samples.length = rows;
+    r.mesh.geometry.attributes.aRoadBase.needsUpdate = true;
 
     r.rowCount = rows;
     r.nVerts = rows * COLS;
@@ -917,15 +972,64 @@ export class RoadSystem {
 
     if (!curve || !(length > 0.5)) { this._hideEditorRoute(r); return; }
 
-    const rows = Math.min(EDIT_MAX_ROWS, Math.max(2, Math.ceil(length / this.sampleSpacing) + 1));
+    // Pontas ligadas a rotatórias: amostragem mais fina (curva do meio-fio suave) e alargamento.
+    const J = this.junction;
+    const ends = [];
+    if (adj.ringStart) ends.push({ atStart: true, info: adj.ringStart });
+    if (adj.ringEnd) ends.push({ atStart: false, info: adj.ringEnd });
+    const fillet = Math.max(0, J.fillet || 0);
+    const fineZone = fillet + J.overlap + 10;
+
+    const arcs = [];
+    for (let a = 0; a < length;) {
+      arcs.push(a);
+      const dS = adj.ringStart ? a : Infinity;
+      const dE = adj.ringEnd ? length - a : Infinity;
+      a += Math.min(dS, dE) < fineZone ? 0.75 : this.sampleSpacing;
+    }
+    if (arcs.length >= 2 && length - arcs[arcs.length - 1] < 0.25) arcs.pop();
+    arcs.push(length);
+    if (arcs.length > EDIT_MAX_ROWS) {
+      arcs.length = 0;
+      for (let i = 0; i < EDIT_MAX_ROWS; i++) arcs.push((i / (EDIT_MAX_ROWS - 1)) * length);
+    }
+    const rows = Math.max(2, arcs.length);
     const segments = rows - 1;
-    const spaced = curve.getSpacedPoints(segments);
+    const tmpP = this._tmpRowPoint || (this._tmpRowPoint = new THREE.Vector3());
+    const tmpT = this._tmpRowTangent || (this._tmpRowTangent = new THREE.Vector3());
+
+    // Meia-largura do asfalto com o meio-fio em arco (raio `fillet`) tangente à via e ao anel externo.
+    // Limitada para que a última linha da via fique dentro do anel (não sobra "dente" fora).
+    const flareHalf = (px, pz, baseHalf, arc) => {
+      let h = baseHalf;
+      if (fillet <= 0.01) return h;
+      for (const e of ends) {
+        if ((e.atStart ? arc : length - arc) > fineZone * 2) continue;
+        const { ring, outer: Ro } = e.info;
+        const hc = baseHalf + fillet;
+        const sc2 = (Ro + fillet) * (Ro + fillet) - hc * hc;
+        if (sc2 <= 0) continue;
+        const sc = Math.sqrt(sc2);
+        const s = Math.hypot(px - ring.cx, pz - ring.cz);
+        if (s >= sc) continue;
+        const st = (sc * Ro) / (Ro + fillet);
+        const ht = (hc * Ro) / (Ro + fillet);
+        let hh = s <= st ? ht : hc - Math.sqrt(Math.max(0, fillet * fillet - (s - sc) * (s - sc)));
+        const sEnd = Math.max(0, Ro - J.overlap);
+        const hMax = Math.sqrt(Math.max(0, Ro * Ro - sEnd * sEnd)) - 0.3;
+        hh = Math.min(hh, Math.max(baseHalf, hMax));
+        if (hh > h) h = hh;
+      }
+      return h;
+    };
 
     const xz = r.xz, xzc = r.xzCenter, rw = r.rowWidths;
     const uvAttr = r.mesh.geometry.attributes.uv;
     const wAttr = r.mesh.geometry.attributes.aRoadWidth;
+    const bAttr = r.mesh.geometry.attributes.aRoadBase;
     const uvs = uvAttr.array;
     const wArr = wAttr.array;
+    const bArr = bAttr.array;
     const ctrlWidths = adj.widths;
     const nCtrl = ctrlWidths.length;
 
@@ -933,12 +1037,12 @@ export class RoadSystem {
     let maxW = 0;
 
     for (let i = 0; i < rows; i++) {
-      const uArc = i / segments;
-      const p = spaced[i];
-      const t = curve.getTangentAt(Math.min(Math.max(uArc, 0.0001), 0.9999));
+      const arc = arcs[i];
+      const uArc = THREE.MathUtils.clamp(arc / length, 0, 1);
+      const p = curve.getPointAt(uArc, tmpP);
+      const t = curve.getTangentAt(Math.min(Math.max(uArc, 0.0001), 0.9999), tmpT);
       const tl = Math.hypot(t.x, t.z) || 1;
       const tx = t.x / tl, tz = t.z / tl;
-      const arc = uArc * length;
 
       // Interpola a largura no parâmetro exato da spline correspondente ao arco uArc
       const tSpline = curve.getUtoTmapping ? curve.getUtoTmapping(uArc) : uArc;
@@ -948,9 +1052,10 @@ export class RoadSystem {
       const frac = scaledIdx - idx0;
       const smoothFrac = frac * frac * (3 - 2 * frac);
       const rowW = THREE.MathUtils.lerp(ctrlWidths[idx0], ctrlWidths[idx1], smoothFrac);
+      const geoW = 2 * flareHalf(p.x, p.z, rowW * 0.5, arc); // asfalto real (boca alargada)
 
-      rw[i] = rowW;
-      if (rowW > maxW) maxW = rowW;
+      rw[i] = geoW;
+      if (geoW > maxW) maxW = geoW;
 
       xzc[i * 2] = p.x; xzc[i * 2 + 1] = p.z;
       if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
@@ -959,13 +1064,14 @@ export class RoadSystem {
       const sx = tz, sz = -tx;
       for (let j = 0; j < COLS; j++) {
         const u = j / (COLS - 1);
-        const off = (0.5 - u) * rowW;
+        const off = (0.5 - u) * geoW;
         const k = i * COLS + j;
         xz[k * 2] = p.x + sx * off;
         xz[k * 2 + 1] = p.z + sz * off;
         uvs[k * 2] = u;
         uvs[k * 2 + 1] = arc;
-        wArr[k] = rowW;
+        wArr[k] = geoW;
+        bArr[k] = rowW;
       }
 
       let s = r.samples[i];
@@ -982,13 +1088,125 @@ export class RoadSystem {
     r.uniforms.uRoadLength.value = length;
     r.uniforms.uJoinStart.value = adj && adj.joinStart ? 1 : 0;
     r.uniforms.uJoinEnd.value = adj && adj.joinEnd ? 1 : 0;
+    const setRing = (u, info) => {
+      if (info) u.value.set(info.ring.cx, info.ring.cz, info.outer);
+      else u.value.set(0, 0, 0);
+    };
+    setRing(r.uniforms.uJoinRingS, adj.ringStart);
+    setRing(r.uniforms.uJoinRingE, adj.ringEnd);
+
+    // Avenida reta sobre um eixo da grade da cidade? Então o shader desenha os cruzamentos.
+    let gridAxis = 0, gridDir = 1;
+    if (this.city && this.city.layout && adj.pts.length >= 2) {
+      const first = adj.pts[0], last = adj.pts[adj.pts.length - 1];
+      if (adj.pts.every((p) => Math.abs(p[1]) < 0.5)) { gridAxis = 1; gridDir = Math.sign(last[0] - first[0]) || 1; }
+      else if (adj.pts.every((p) => Math.abs(p[0]) < 0.5)) { gridAxis = 2; gridDir = Math.sign(last[1] - first[1]) || 1; }
+    }
+    r.uniforms.uGridAxis.value = gridAxis;
+    r.uniforms.uGridDir.value = gridDir;
     r.bbox.minX = minX; r.bbox.maxX = maxX; r.bbox.minZ = minZ; r.bbox.maxZ = maxZ;
+
+    // Bocas no anel: onde a linha de bordo externa da rotatória deve ser interrompida.
+    r.junctionMouths = ends.map((e) => {
+      const { ring, rx, rz, outer } = e.info;
+      // meia-largura do asfalto na ponta (já alargada): o meio-fio encontra o anel ali
+      const mouthHalf = (e.atStart ? rw[0] : rw[rows - 1]) * 0.5;
+      const baseHalf = (e.atStart ? bArr[0] : bArr[(rows - 1) * COLS]) * 0.5;
+      return {
+        ring, x: ring.cx + rx * outer, z: ring.cz + rz * outer, hw: mouthHalf + 0.4,
+        rx, rz, outer, baseHalf, atStart: e.atStart, oneWay: er.type === 'mao-unica',
+      };
+    });
 
     uvAttr.needsUpdate = true;
     wAttr.needsUpdate = true;
+    bAttr.needsUpdate = true;
     r.mesh.geometry.setDrawRange(0, segments * (COLS - 1) * 6);
     r.mesh.visible = !r.hidden;
     this._writeEditableHeights(r, true);
+    this._updateRingMouths();
+  }
+
+  /** Copia as bocas de todas as vias ligadas para os uniforms de cada rotatória (sem realocar nada). */
+  _updateRingMouths() {
+    for (const ring of this.routes) {
+      if (ring.kind !== 'roundabout') continue;
+      const arr = ring.uniforms.uMouths.value;
+      let n = 0;
+      if (!ring.hidden) {
+        for (const r of this.routes) {
+          if (r.kind === 'roundabout' || r.hidden || !r.rowCount || !r.junctionMouths) continue;
+          for (const m of r.junctionMouths) {
+            if (m.ring === ring && n < MAX_RING_MOUTHS) arr[n++].set(m.x, m.z, m.hw, 1);
+          }
+        }
+      }
+      for (; n < MAX_RING_MOUTHS; n++) arr[n].set(0, 0, 0, 0);
+    }
+    this._updateYieldSigns();
+  }
+
+  /**
+   * Placa R-2 "Dê a preferência" (triângulo invertido, borda vermelha) no meio-fio direito
+   * de cada entrada de rotatória — padrão do CTB em rotatórias. Instâncias pré-alocadas.
+   */
+  _ensureYieldSigns() {
+    if (this._yieldSigns || !this.group) return this._yieldSigns;
+    const tri = (side) => {
+      const h = side * Math.sqrt(3) / 2;
+      const s = new THREE.Shape();
+      s.moveTo(-side / 2, h / 3);
+      s.lineTo(side / 2, h / 3);
+      s.lineTo(0, -2 * h / 3);
+      s.closePath();
+      return new THREE.ShapeGeometry(s);
+    };
+    const red = new THREE.InstancedMesh(tri(0.9), new THREE.MeshStandardMaterial({ color: 0xc8161d, roughness: 0.5, side: THREE.DoubleSide }), MAX_YIELD_SIGNS);
+    const white = new THREE.InstancedMesh(tri(0.62), new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.5 }), MAX_YIELD_SIGNS);
+    const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.04, 0.04, 2.3, 6), new THREE.MeshStandardMaterial({ color: 0x8c8c8c, metalness: 0.6, roughness: 0.4 }), MAX_YIELD_SIGNS);
+    for (const m of [red, white, post]) {
+      m.count = 0;
+      m.frustumCulled = false;
+      m.castShadow = true;
+      m.name = 'YieldSign';
+      this.group.add(m);
+    }
+    this._yieldSigns = { red, white, post };
+    return this._yieldSigns;
+  }
+
+  _updateYieldSigns() {
+    const signs = this._ensureYieldSigns();
+    if (!signs) return;
+    const J = this.junction;
+    const d = this._dummy;
+    let n = 0;
+    for (const r of this.routes) {
+      if (r.kind === 'roundabout' || r.hidden || !r.rowCount || !r.junctionMouths) continue;
+      for (const m of r.junctionMouths) {
+        if (n >= MAX_YIELD_SIGNS || m.ring.hidden) continue;
+        if (m.oneWay && m.atStart) continue; // via de mão única que só SAI do anel
+        const s = m.outer + 5.5;
+        const lat = junctionFlareHalf(s, m.baseHalf, m.outer, J.fillet || 0, J.overlap) + 1.3;
+        // quem chega anda em -r̂; o lado direito dele é (r̂z, -r̂x)
+        const x = m.ring.cx + m.rx * s + m.rz * lat;
+        const z = m.ring.cz + m.rz * s - m.rx * lat;
+        const y = this.getTerrainHeight(x, z);
+        const ry = Math.atan2(m.rx, m.rz); // face da placa voltada para quem chega
+        d.position.set(x, y + 1.15, z); d.rotation.set(0, ry, 0); d.scale.set(1, 1, 1); d.updateMatrix();
+        signs.post.setMatrixAt(n, d.matrix);
+        d.position.set(x, y + 2.35, z); d.updateMatrix();
+        signs.red.setMatrixAt(n, d.matrix);
+        d.position.set(x + m.rx * 0.012, y + 2.35, z + m.rz * 0.012); d.updateMatrix();
+        signs.white.setMatrixAt(n, d.matrix);
+        n++;
+      }
+    }
+    for (const k of ['red', 'white', 'post']) {
+      signs[k].count = n;
+      signs[k].instanceMatrix.needsUpdate = true;
+    }
+    this.yieldSignCount = n;
   }
 
   _hideEditorRoute(r) {
@@ -999,6 +1217,8 @@ export class RoadSystem {
     r.bbox.minX = Infinity; r.bbox.maxX = -Infinity; r.bbox.minZ = Infinity; r.bbox.maxZ = -Infinity;
     r.mesh.geometry.setDrawRange(0, 0);
     r.mesh.visible = false;
+    r.junctionMouths = null;
+    this._updateRingMouths();
   }
 
   _writeEditableHeights(route, recomputeNormals) {
@@ -1181,6 +1401,7 @@ export class RoadSystem {
       if (this._dom) this._dom.style.cursor = '';
     }
     if (this._markers) this._markers.visible = enabled;
+    this._markersDirty = true;
     if (this._hintEl) this._hintEl.style.display = enabled ? 'block' : 'none';
     this._syncEditToggleGUI(enabled);
     if (this.onEditModeChange) this.onEditModeChange(enabled);
@@ -1777,6 +1998,25 @@ export class RoadSystem {
     const { routes, roundabouts, activeIndex, selected, hovered } = this.editor;
     let n = 0;
 
+    // Só reescreve os marcadores (matrizes + cores + upload à GPU) quando algo que os afeta mudou:
+    // câmera (escala por distância), seleção/hover, rota ativa, visibilidade ou posição dos waypoints.
+    const cp = this._camera.position;
+    let sig = cp.x * 1.0 + cp.y * 3.1 + cp.z * 5.3 + activeIndex * 7.7 + routes.length * 11 + roundabouts.length * 13;
+    const selKey = (s) => (s ? (s.kind === 'route' ? 1 : 2) * 1000 + (s.r || 0) * 37 + (s.w || 0) * 3 + 1 : 0);
+    sig += selKey(selected) * 17 + selKey(hovered) * 19 + (this.city ? this.city.terrainRevision || 0 : 0) * 23;
+    for (let r = 0; r < roundabouts.length; r++) {
+      const ra = roundabouts[r];
+      sig += (ra.route.hidden ? 0 : 1) * (ra.cx * 1.7 + ra.cz * 2.3 + 1);
+    }
+    for (let r = 0; r < routes.length; r++) {
+      const wps = routes[r].waypoints;
+      const vis = routes[r].route.hidden ? 0 : 1;
+      for (let w = 0; w < wps.length; w++) sig += vis * (wps[w][0] * 0.91 + wps[w][1] * 1.13 + 1);
+    }
+    if (!this._markersDirty && sig === this._markerSig) return;
+    this._markerSig = sig;
+    this._markersDirty = false;
+
     for (let r = 0; r < roundabouts.length && n < EDIT_MAX_MARKERS; r++) {
       if (roundabouts[r].route.hidden) continue;
       const x = roundabouts[r].cx, z = roundabouts[r].cz;
@@ -1948,13 +2188,15 @@ export class RoadSystem {
 
     // ---- Curvas de inserção na rotatória ----
     const fj = this._gui.addFolder('🔄 Junção com rotatória');
-    const jui = { ativa: this.junction.enabled, angulo: this.junction.angle, comprimento: this.junction.leadIn };
+    const jui = { ativa: this.junction.enabled, angulo: this.junction.angle, comprimento: this.junction.leadIn, raio: this.junction.fillet };
     fj.add(jui, 'ativa').name('Curva de inserção')
       .onChange((v) => { this._armRoadSliderUndo('Curva de inserção'); this.junction.enabled = v; this._markEditorRoutesDirty(); });
     fj.add(jui, 'angulo', 0, 70, 1).name('Desvio da radial (°)')
       .onChange((v) => { this._armRoadSliderUndo('Ângulo da junção'); this.junction.angle = v; this._markEditorRoutesDirty(); });
     fj.add(jui, 'comprimento', 8, 50, 1).name('Comprimento da curva (m)')
       .onChange((v) => { this._armRoadSliderUndo('Comprimento da junção'); this.junction.leadIn = v; this._markEditorRoutesDirty(); });
+    fj.add(jui, 'raio', 0, 30, 0.5).name('Raio do meio-fio na boca (m)')
+      .onChange((v) => { this._armRoadSliderUndo('Raio do meio-fio'); this.junction.fillet = v; this._markEditorRoutesDirty(); });
     fj.close();
 
     if (this.objectEditor) this.objectEditor.buildGUI(this._gui);
@@ -2072,11 +2314,22 @@ export class RoadSystem {
 }
 
 const ROAD_FRAGMENT_COLOR = `
-  float rdCurWidth = max(vRoadWidth, 2.0);
+  float rdGeoW = max(vRoadWidth, 2.0);              // asfalto real (inclui a boca alargada)
+  float rdCurWidth = max(min(vRoadBase, rdGeoW), 2.0); // largura das faixas
   float rdHalf = rdCurWidth * 0.5;
-  float rdLat = (vCityUv.x - 0.5) * rdCurWidth;
+  float rdLat = (vCityUv.x - 0.5) * rdGeoW;
   float rdAA = max(fwidth(rdLat), 0.003) * 1.25;
-  float rdEdge = rdHalf - abs(rdLat);
+  float rdEdge = rdGeoW * 0.5 - abs(rdLat);          // meio-fio acompanha a curva da boca
+
+  // ---- Junção com rotatória (distância do fragmento ao anel externo) ----
+  float rdGS = uJoinRingS.z > 0.0 ? length(vCityWorldPos.xz - uJoinRingS.xy) - uJoinRingS.z : 1.0e4;
+  float rdGE = uJoinRingE.z > 0.0 ? length(vCityWorldPos.xz - uJoinRingE.xy) - uJoinRingE.z : 1.0e4;
+  float rdG = min(rdGS, rdGE);
+  if (rdG < -0.04) discard;                          // dentro do anel: só a rotatória aparece (sem sobreposição)
+  float rdNear = 1.0 - step(5000.0, rdG);
+  float rdGAA = max(fwidth(rdG), 0.003) * 1.25;
+  // Sentido de quem ENTRA no anel (mão direita): na ponta final é rdLat > 0; na inicial, rdLat < 0.
+  float rdEntrySign = rdGE < rdGS ? 1.0 : -1.0;
 
   float rdGrainA = cityFbm(vCityWorldPos.xz * 3.2);
   float rdGrainB = cityFbm(vCityWorldPos.xz * 9.5 + vec2(53.7, -21.3));
@@ -2106,15 +2359,68 @@ const ROAD_FRAGMENT_COLOR = `
   float rdWear = 0.72 + 0.28 * cityHash12(floor(vCityWorldPos.xz * 30.0));
   rdWear *= mix(0.65, 1.0, smoothstep(0.25, 0.7, cityFbm(vCityWorldPos.xz * 1.7 + 5.0)));
 
-  float rdArc = vCityUv.y;
-  float rdJoin = mix(1.0, smoothstep(3.0, 10.0, rdArc), uJoinStart);
-  rdJoin = min(rdJoin, mix(1.0, smoothstep(3.0, 10.0, uRoadLength - rdArc), uJoinEnd));
-  rdYel *= rdJoin;
-  rdWhiteDash *= rdJoin;
+  // Faixas e linha central terminam antes da linha de "Dê a preferência".
+  float rdMarkFade = mix(1.0, smoothstep(1.6, 3.5, rdG), rdNear);
+  rdWhiteDash *= rdMarkFade;
 
-  float rdDust = 1.0 - smoothstep(0.0, 1.1, rdEdge);
+  // Ilha divisória pintada (via dupla): começa estreita na linha central e abre até a boca.
+  float rdIslLen = 16.0;
+  float rdIslMax = min(1.9, rdHalf * 0.3);
+  float rdIslHalf = mix(rdIslMax, 0.17, smoothstep(1.2, rdIslLen, rdG));
+  float rdIslZone = rdNear * step(1.2, rdG) * (1.0 - step(rdIslLen, rdG)) * (1.0 - rdIsOne);
+  float rdIslOutline = (1.0 - smoothstep(0.075, 0.075 + rdAA, abs(abs(rdLat) - rdIslHalf))) * rdIslZone;
+  float rdIslHatch = step(fract((vCityUv.y + abs(rdLat)) / 1.4), 0.28)
+    * step(abs(rdLat), rdIslHalf - 0.15) * rdIslZone;
+  rdYel *= (1.0 - rdIslZone) * rdMarkFade;
+  rdYel = max(rdYel, max(rdIslOutline, rdIslHatch));
+
+  // Linha de "Dê a preferência": tracejada, rente ao anel, só nas faixas que entram.
+  float rdGWBand = 1.0 - smoothstep(0.2, 0.2 + rdGAA, abs(rdG - 0.75));
+  float rdGWSide = mix(step(rdIslMax, rdLat * rdEntrySign), step(rdGE, rdGS), rdIsOne);
+  float rdGWDash = step(0.45, fract(rdLat / 1.0));
+  float rdGiveWay = rdNear * rdGWBand * rdGWSide * rdGWDash * step(abs(rdLat), rdGeoW * 0.5 - 0.5);
+
+  // Bordas: na boca o meio-fio da via encontra o anel; a linha de bordo some ao encostar nele.
+  float rdEdgeFade = mix(1.0, smoothstep(0.1, 0.9, rdG), rdNear);
+  rdEdgeLine *= rdEdgeFade;
+  float rdDust = (1.0 - smoothstep(0.0, 1.1, rdEdge)) * rdEdgeFade;
+
+  // Rotatória: interrompe a linha de bordo externa (e a poeira) onde há boca de via.
+  float rdMouth = 1.0;
+  for (int mi = 0; mi < ${MAX_RING_MOUTHS}; mi++) {
+    vec4 m = uMouths[mi];
+    if (m.w > 0.5) rdMouth = min(rdMouth, smoothstep(m.z - 0.6, m.z + 0.6, length(vCityWorldPos.xz - m.xy)));
+  }
+  float rdOuter = uIsRing * (1.0 - step(0.0, rdLat));
+  rdEdgeLine *= mix(1.0, rdMouth, rdOuter);
+  rdDust *= mix(1.0, rdMouth, rdOuter);
+
+  // ---- Cruzamentos da avenida com as ruas da grade da cidade ----
+  float rdXZebra = 0.0, rdXStop = 0.0, rdXNear = 0.0, rdXEdgeCut = 0.0;
+  if (uGridAxis > 0.5) {
+    bool rdAlongX = uGridAxis < 1.5;
+    float rdCoord = rdAlongX ? vCityWorldPos.x : vCityWorldPos.z;
+    float rdKc = lyK(rdCoord);
+    float rdDc = rdCoord - rdKc * LY_S;
+    bool rdOk = abs(rdKc) > 0.5 && (rdAlongX ? lyExistsV(rdKc, 0.0) : lyExistsH(rdKc, 0.0));
+    if (rdOk) {
+      float rdDd = abs(rdDc) - lyLineW(rdKc) * 0.5;            // distância da borda da transversal
+      rdXNear = 1.0 - step(5.6, rdDd);
+      rdXEdgeCut = 1.0 - step(${LAYOUT.corner.toFixed(1)}, rdDd); // esquina arredondada: sem linha de bordo
+      float rdInLaneX = step(abs(rdLat), rdHalf - 0.35);
+      rdXZebra = step(1.0, rdDd) * step(rdDd, 4.0) * step(0.5, fract(rdLat / 1.2 + 0.25)) * rdInLaneX;
+      float rdIncomingX = step(0.0, rdLat * (-sign(rdDc * uGridDir)));
+      rdXStop = step(4.4, rdDd) * step(rdDd, 5.0) * rdIncomingX * rdInLaneX; // linha de retenção de 0,60 m
+    }
+  }
+  rdWhiteDash *= 1.0 - rdXNear;
+  rdYel *= 1.0 - rdXNear;
+  rdEdgeLine *= 1.0 - rdXEdgeCut;
+  rdDust *= 1.0 - rdXEdgeCut;
+  float rdXMark = max(rdXZebra, rdXStop);
+
   vec3 rdColor = mix(rdAsphalt, vec3(0.20, 0.18, 0.14), rdDust * 0.5);
-  rdColor = mix(rdColor, vec3(0.88, 0.87, 0.82), max(rdWhiteDash, rdEdgeLine) * rdWear);
+  rdColor = mix(rdColor, vec3(0.88, 0.87, 0.82), max(max(max(rdWhiteDash, rdEdgeLine), rdGiveWay), rdXMark) * rdWear);
   rdColor = mix(rdColor, vec3(0.95, 0.78, 0.14), rdYel * rdWear);
 
   diffuseColor.rgb = rdColor;

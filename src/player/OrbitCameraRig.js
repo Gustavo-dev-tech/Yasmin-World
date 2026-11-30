@@ -22,8 +22,24 @@ export class OrbitCameraRig {
 
     this.yawSpeed = 0.006;
     this.pitchSpeed = 0.006;
+    this.lastInputT = 0;       // último giro manual (o carro só realinha a câmera depois de um tempo)
     this.pinchZoomSpeed = 0.05;
     this.target = new THREE.Vector3();
+
+    // ---- câmera de tiro estilo GTA (sobre o ombro direito) -----------------------------
+    // shoulderTarget: arma sacada (0/1) · aimTarget: mirando com o botão direito (0/1)
+    // scopeTarget: luneta (sniper). O WeaponSystem escreve estes alvos a cada quadro.
+    this.shoulderTarget = 0;
+    this.aimTarget = 0;
+    this.scopeTarget = 0;
+    this.shoulder = 0;
+    this.aim = 0;
+    this.scope = 0;
+    this.baseFov = camera ? camera.fov : 60;
+    this.shake = 0;            // tremor (explosões)
+    this.recoil = 0;           // coice vertical acumulado (rad), volta sozinho
+    this.sensitivityScale = 1; // mirando: mouse mais preciso
+    this.lookTarget = new THREE.Vector3();
     this.pointers = [];
     this.prevPinchDistance = null;
     this._lastX = 0;
@@ -84,9 +100,11 @@ export class OrbitCameraRig {
         this._lastX = e.clientX;
         this._lastY = e.clientY;
 
-        this.yaw -= deltaX * this.yawSpeed;
+        if (this.inputLocked) return; // roda de armas aberta: o mouse escolhe a arma
+        if (deltaX || deltaY) this.lastInputT = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        this.yaw -= deltaX * this.yawSpeed * this.sensitivityScale;
         this.pitch = THREE.MathUtils.clamp(
-          this.pitch - deltaY * this.pitchSpeed,
+          this.pitch - deltaY * this.pitchSpeed * this.sensitivityScale,
           this.minPitch,
           this.maxPitch
         );
@@ -156,18 +174,62 @@ export class OrbitCameraRig {
       ? 0.2
       : THREE.MathUtils.lerp(1.05, 1.18, zoomFactor);
 
-    const focusPoint = playerPosition.clone().add(new THREE.Vector3(0, targetHeight, 0));
+    // modo tiro: suaviza as transições (entrar/sair da mira em ~0,2 s)
+    const k = 1 - Math.pow(0.0001, Math.max(delta, 0.001));
+    this.shoulder += (this.shoulderTarget - this.shoulder) * k;
+    this.aim += (this.aimTarget - this.aim) * k;
+    this.scope += (this.scopeTarget - this.scope) * k;
+    const combat = this.editorMode ? 0 : Math.max(this.shoulder, this.aim);
+
+    const focusPoint = playerPosition.clone().add(new THREE.Vector3(0, THREE.MathUtils.lerp(targetHeight, 1.5, combat), 0));
     const lerpAlpha = 1 - Math.pow(0.001, delta);
-    this.target.lerp(focusPoint, lerpAlpha);
+    this.target.lerp(focusPoint, combat > 0.01 ? 1 - Math.pow(0.00001, delta) : lerpAlpha);
 
-    const horizontalR = this.distance * Math.cos(this.pitch);
-    const x = this.target.x + horizontalR * Math.sin(this.yaw);
-    const z = this.target.z + horizontalR * Math.cos(this.yaw);
+    // GTA: com arma a câmera chega perto e vai para o ombro direito (o personagem fica à
+    // esquerda e a mira no centro, então dá para ver o tiro sair da arma).
+    const combatDist = THREE.MathUtils.lerp(3.4, THREE.MathUtils.lerp(2.05, 1.7, this.scope), this.aim);
+    let dist = THREE.MathUtils.lerp(this.distance, Math.min(this.distance, combatDist), combat);
+    // dentro de casa: a câmera não atravessa as paredes (quem estiver "dentro" liga o gancho)
+    if (typeof this.capDistance === 'function' && !this.editorMode) {
+      const cp = Math.cos(this.pitch), dir = this._capDir || (this._capDir = new THREE.Vector3());
+      dir.set(cp * Math.sin(this.yaw), Math.sin(this.pitch), cp * Math.cos(this.yaw));
+      const cap = this.capDistance(this.target, dir, dist);
+      if (Number.isFinite(cap)) dist = Math.max(0.35, Math.min(dist, cap));
+    }
+    const side = THREE.MathUtils.lerp(0, THREE.MathUtils.lerp(0.5, 0.62, this.aim), combat);
+    if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - delta * 0.9);
+    const pitch = THREE.MathUtils.clamp(this.pitch - this.recoil * 0.35, this.minPitch, this.maxPitch);
 
-    let y = this.target.y + this.distance * Math.sin(this.pitch);
-    y = Math.max(0.4, y);
+    const horizontalR = dist * Math.cos(pitch);
+    const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw); // direita da câmera
+    let x = this.target.x + horizontalR * Math.sin(this.yaw) + rx * side;
+    let z = this.target.z + horizontalR * Math.cos(this.yaw) + rz * side;
 
+    let y = this.target.y + dist * Math.sin(pitch);
+    // nunca abaixo do piso real (o main.js liga getGroundHeight ao terreno da cidade)
+    const ground = typeof this.getGroundHeight === 'function' ? this.getGroundHeight(x, z) : 0;
+    y = Math.max((Number.isFinite(ground) ? ground : 0) + 0.4, y);
+
+    if (this.shake > 0) {
+      this.shake = Math.max(0, this.shake - delta * 1.6);
+      const s = this.shake * this.shake * 0.35;
+      x += (Math.random() - 0.5) * s; y += (Math.random() - 0.5) * s; z += (Math.random() - 0.5) * s;
+    }
     this.camera.position.set(x, y, z);
-    this.camera.lookAt(this.target);
+    this.lookTarget.set(this.target.x + rx * side, this.target.y, this.target.z + rz * side);
+    this.camera.lookAt(this.lookTarget);
+
+    // zoom ao mirar (e luneta do rifle de precisão)
+    const fov = THREE.MathUtils.lerp(this.baseFov, THREE.MathUtils.lerp(this.baseFov * 0.8, 15, this.scope), this.aim);
+    if (Math.abs(this.camera.fov - fov) > 0.01) {
+      this.camera.fov = fov;
+      this.camera.updateProjectionMatrix();
+    }
+    this.sensitivityScale = THREE.MathUtils.lerp(1, THREE.MathUtils.lerp(0.6, 0.22, this.scope), this.aim);
+  }
+
+  /** Direção "para onde a câmera olha" no plano (o corpo vira para cá ao mirar). */
+  facingYaw() {
+    return Math.atan2(-Math.sin(this.yaw), -Math.cos(this.yaw));
   }
 }

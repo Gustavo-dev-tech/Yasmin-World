@@ -1,0 +1,41 @@
+console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+ok 01-loading
+loading: {"pct":87,"arquivos":"44/53","mb":"79.8/126.8"}
+console.warning: THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.
+ok 02-loading-meio
+loading: {"pct":100,"arquivos":"132/132"}
+loading terminou: true
+ok 03-menu-principal
+menu visÃ­vel: true
+grÃ¡ficos: {"gpu":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","recomendado":"leve","atual":"leve","modo":"auto"}
+ok 04-menu-graficos
+ok 05-escolha-personagem
+npcs ativos: 50 de 170
+placas PARE: 188
+ok 06-pare-a
+ok 07-pare-b
+ok 08-linha-retencao
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.scale.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.scale.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.scale.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.scale.
+montou na moto: true
+radar segue: {"moto":["46.0","6.0"],"radar":["46.0","6.0"]}
+ok 09-radar-moto
+pausado: true
+ok 10-pausa-mapa-gps
+rota na pausa: 395 m, 28 pontos
+ok 11-pausa-graficos
+despausado: true
+fps (swiftshader, CPU): 0 FPS · 2463,0 ms
+renderer: {"calls":820,"tris":3699322,"programs":117,"pixelRatio":0.7}
+fim

@@ -1,0 +1,50 @@
+[21:32:02] iniciando
+[21:32:04] ERRO JS: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":0,"scriptId":"3","exception":{"type":"object","subtype":"error","className":"DOMException","description":"SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.","objectId":"2194804099240496281.1.2","preview":{"type":"object","subtype":"error","description":"SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.","overflow":false,"properties":[{"name":"stack","type":"string","value":"SecurityError: Failed to read the 'localStorage' p…rom 'Window': Access is denied for this document."},{"name":"code","type":"number","value
+[21:32:04] navegando
+[21:32:12] console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+[21:32:21] console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+[21:32:31] console.warning: THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.
+[21:33:04] carregou: true
+[21:33:05] estado: {"estacoes":["Delegacia Central","Delegacia Norte"],"viaturas":4,"velocidade":[2.6,7],"parceiro":"off"}
+[21:33:34] parceira: true {"nome":"Yasmin","estado":"follow","dist":2.1}
+[21:34:03] ok 01-parceira-ao-lado-no-inicio
+[21:34:12] ok 02-delegacia-central
+[21:34:18] ok 03-viaturas-estacionadas
+[21:34:43] ok 04-giroflex-noite
+[21:34:54] ok 05-giroflex-alterna
+[21:34:59] ok 06-delegacia-norte
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.position.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.quaternion.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.scale.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.position.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.quaternion.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.scale.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.position.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.quaternion.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.scale.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.position.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.quaternion.
+[21:35:03] console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.scale.
+[21:35:25] procurado: {"nivel":2,"hud":"on flash","estrelas":2}
+[21:35:57] ok 07-estrelas-procurado
+[21:45:16] viatura chegando: true [{"estado":"chase","d":90,"sirene":true},{"estado":"chase","d":69,"sirene":true}]
+[21:45:33] ok 08-viatura-perseguindo
+[21:46:09] ok 09-preso
+[21:48:59] saiu da cadeia: {"nivel":0,"pos":[17.6,113.5],"dinheiro":"1750","aviso":"🚔 Você foi preso(a). Saiu da cadeia (Delegacia Central) com $1750 (70% do dinheiro) e 90% da munição."}
+[21:49:12] ok 10-saiu-da-cadeia
+[21:49:21] celular na mão: {"visivel":true,"desenhos":1,"w":1}
+[21:49:32] ok 11-celular-na-mao
+[21:49:41] ok 12-celular-tela-e-canto
+[21:49:58] ok 13-celular-agenda-na-mao
+[21:50:23] caindo: {"caindo":true,"vy":-1.5,"y":59.9,"pose":1}
+[21:50:34] ok 14-queda-livre-paraquedista
+[21:52:33] pousou: {"pouso":{"speed":11.2453966423881,"height":7.217658506108755},"vida":153.70562948858964,"morto":false}
+[21:53:14] ok 15-pousou
+[21:53:30] assalto: {"rendida":true,"assaltada":true,"fechada":true,"estrelas":2,"dinheiro":"2606"}
+[21:53:47] ok 16-assalto-maos-ao-alto
+[21:53:47] atendente: {"acertou":"clerk","morto":true,"fechada":true,"sangue":true,"estrelas":3}
+[21:53:57] ok 17-atendente-morto-sangue
+[21:54:04] ok 18-placa-casa-gustavo-yasmin
+[21:54:04] final: {"calls":1360,"tri":4679562}
+[21:54:04] fim
+[21:54:04] websocket fechou

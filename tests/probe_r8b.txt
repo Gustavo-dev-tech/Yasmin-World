@@ -1,0 +1,17 @@
+t 0 lvl 1 seen true officers 0 arrestT 0.00 [chase pos -32,90 d 106 sp 9.9 thr 0.00 brk 0.00 ai true lane 120 s 50 lost false crash 0.0 blk 0.0 tgt 4,190 script - drv true active true stuck 0.0]
+t 1 lvl 1 seen true officers 0 arrestT 0.00 [chase pos -23,90 d 103 sp 8.9 thr 0.00 brk 0.15 ai true lane 120 s 59 lost false crash 0.0 blk 0.0 tgt 4,190 script - drv true active true stuck 0.0]
+t 2 lvl 1 seen true officers 0 arrestT 0.00 [chase pos -15,90 d 102 sp 6.2 thr 0.00 brk 0.16 ai true lane 120 s 67 lost false crash 0.0 blk 0.0 tgt 4,190 script - drv true active true stuck 0.0]
+t 3 lvl 1 seen true officers 0 arrestT 0.00 [chase pos -9,91 d 100 sp 7.5 thr 0.25 brk 0.00 ai true lane 624 s 3 lost false crash 0.0 blk 0.0 tgt 4,190 script - drv true active true stuck 0.0]
+t 4 lvl 1 seen true officers 0 arrestT 0.00 [chase pos -4,97 d 93 sp 10.7 thr 1.00 brk 0.00 ai true lane 159 s 3 lost false crash 0.0 blk 0.0 tgt 4,190 script - drv true active true stuck 0.0]
+t 5 lvl 1 seen true officers 0 arrestT 0.00 [chase pos -5,112 d 79 sp 18.1 thr 1.00 brk 0.00 ai true lane 159 s 17 lost false crash 0.0 blk 0.0 tgt 4,190 script - drv true active true stuck 0.0]
+t 6 lvl 1 seen true officers 0 arrestT 0.00 [chase pos -5,130 d 61 sp 16.4 thr 0.00 brk 0.17 ai true lane 159 s 36 lost false crash 0.0 blk 0.0 tgt 4,190 script - drv true active true stuck 0.0]
+t 7 lvl 1 seen true officers 0 arrestT 0.00 [chase pos -5,145 d 46 sp 13.7 thr 0.00 brk 0.13 ai true lane 159 s 51 lost false crash 0.0 blk 0.0 tgt 4,190 script - drv true active true stuck 0.0]
+t 8 lvl 1 seen true officers 0 arrestT 0.00 [arrive pos -5,157 d 34 sp 11.0 thr 0.00 brk 0.14 ai false script on drv true active true stuck 0.0]
+t 9 lvl 1 seen true officers 0 arrestT 0.00 [arrive pos -4,169 d 22 sp 11.8 thr 0.12 brk 0.00 ai false script on drv true active true stuck 0.0]
+t 10 lvl 1 seen true officers 0 arrestT 0.00 [arrive pos -1,180 d 11 sp 9.2 thr 0.00 brk 0.44 ai false script on drv true active true stuck 0.0]
+t 11 lvl 1 seen true officers 2 arrestT 0.00 [deployed pos 1,184 d 6 sp 0.0 thr 0.00 brk 1.00 ai false script done drv false active true stuck 0.0]
+t 12 lvl 1 seen true officers 2 arrestT 0.00 [deployed pos 1,184 d 6 sp 0.0 thr 0.00 brk 1.00 ai false script done drv false active true stuck 0.0]
+t 13 lvl 1 seen true officers 2 arrestT 0.00 [deployed pos 1,184 d 6 sp 0.0 thr 0.00 brk 1.00 ai false script done drv false active true stuck 0.0]
+t 14 lvl 1 seen true officers 2 arrestT 0.73 [deployed pos 1,184 d 6 sp 0.0 thr 0.00 brk 1.00 ai false script done drv false active true stuck 0.0]
+busted true stats {"crimes":1,"arrests":1,"jail":0,"copsKilled":0,"carsSpawned":1,"deployed":2,"maxLevel":1}
+FIM

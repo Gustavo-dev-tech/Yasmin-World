@@ -1,0 +1,14 @@
+jogo pronto: true
+console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+console.warning: THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.
+ok 1-cidade-aerea
+ok 2-centro-rotatoria
+ok 3-bairro-casas
+ok 4-rio-ponte
+ok 5-entrada-rotatoria-placa
+ok 6-cruzamento-grade
+ok 7-lago
+ok 8-praia-orla
+renderer: {"calls":744,"triangles":3038390,"geometries":421,"textures":127,"programs":120}
+fim

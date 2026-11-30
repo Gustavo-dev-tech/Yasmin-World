@@ -3,6 +3,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import * as CANNON from 'cannon-es';
 import { PATHS } from '../config.js';
+import { Health } from '../core/Combat.js';
+
+const RABBIT_HP = 25;
 
 export class Animals {
   // ADICIONAMOS "city" AQUI
@@ -174,9 +177,88 @@ export class Animals {
     }
   }
 
+  // ------------------------------------------------------------------ dano
+  /** Alvo de grupo para o DamageSystem (todos os coelhos). */
+  asDamageTarget() {
+    if (this._target) return this._target;
+    const sphereOf = (r) => {
+      const s = r.tipo === 'alfa' ? 0.75 : r.tipo === 'filhote' ? 0.3 : 0.5;
+      const p = r.body ? r.body.position : r.mesh.position;
+      return [p.x, p.y, p.z, s];
+    };
+    this._target = {
+      id: 'coelhos', label: 'Coelho', kind: 'animal',
+      alive: () => true,
+      raycast: (o, d, max) => {
+        let best = null;
+        for (const r of this.rabbits) {
+          if (r.dead) continue;
+          const [x, y, z, rad] = sphereOf(r);
+          const lx = o.x - x, ly = o.y - y, lz = o.z - z;
+          const b = lx * d.x + ly * d.y + lz * d.z, c = lx * lx + ly * ly + lz * lz - rad * rad, h = b * b - c;
+          if (h < 0) continue;
+          const t = -b - Math.sqrt(h);
+          if (t > 0 && t < (best ? best.dist : max)) best = { dist: t, rabbit: r, part: 'corpo' };
+        }
+        return best;
+      },
+      damage: (amount, info) => this.damageRabbit(info.hit && info.hit.rabbit, amount),
+      explode: (pos, radius, dmg, info) => {
+        let n = 0;
+        for (const r of this.rabbits) {
+          if (r.dead) continue;
+          const d = r.mesh.position.distanceTo(pos);
+          if (d > radius) continue;
+          this.damageRabbit(r, dmg * (1 - d / radius) + 5);
+          n++;
+        }
+        return n;
+      },
+      barKey: (hit) => hit.rabbit,
+      healthOf: (hit) => hit.rabbit && hit.rabbit.health,
+      barPosition: (hit) => hit.rabbit ? hit.rabbit.mesh.position.clone().add(new THREE.Vector3(0, 1.1 * hit.rabbit.mesh.scale.y * 0.6, 0)) : null,
+    };
+    return this._target;
+  }
+
+  damageRabbit(r, amount) {
+    if (!r || r.dead) return 0;
+    if (!r.health) r.health = new Health(RABBIT_HP);
+    const dealt = r.health.damage(amount);
+    if (!r.health.alive) {
+      r.dead = true;
+      r.deadT = 40;
+      r.mesh.rotation.z = Math.PI / 2;   // caído de lado
+      if (r.mixer) r.mixer.stopAllAction();
+      if (r.body) { r.body.velocity.set(0, 0, 0); }
+    } else {
+      r.state = 'walk'; r.timer = 3; r.speed = Math.max(r.speed, 3.2); // foge
+      r.rotationSpeed = (Math.random() - 0.5) * 4;
+    }
+    return dealt;
+  }
+
+  _respawnRabbit(r) {
+    const x = (Math.random() - 0.5) * 80, z = (Math.random() - 0.5) * 80;
+    const y = this.city ? this.city.getTerrainHeight(x, z) : 0;
+    r.dead = false;
+    r.health.reset();
+    r.mesh.rotation.z = 0;
+    if (r.body) { r.body.position.set(x, y + 1, z); r.body.velocity.set(0, 0, 0); }
+    r.mesh.position.set(x, y, z);
+    r.state = 'idle'; r.timer = 2;
+    this._playRabbitAnim(r);
+  }
+
   update(delta) {
     if (this.rabbits.length === 0) return;
     this.rabbits.forEach((rabbit) => {
+      if (rabbit.dead) {
+        rabbit.deadT -= delta;
+        if (rabbit.body) { rabbit.body.velocity.x = 0; rabbit.body.velocity.z = 0; }
+        if (rabbit.deadT <= 0) this._respawnRabbit(rabbit);
+        return;
+      }
       if (rabbit.mixer) rabbit.mixer.update(delta);
       rabbit.timer -= delta;
       if (rabbit.timer <= 0) {

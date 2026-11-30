@@ -1,0 +1,9 @@
+reservado food? false
+plazaSpots 13 mapRects 508
+pizza (63,113.5) frente(1,0) h=0.20 praça=false rects=office faixa=d=3.5 p=(86.0,113.5) dir=(0.00,1.00) hCurb=0.20 hFrente=0.20
+burger (113.5,63) frente(0,1) h=0.20 praça=false rects=glass faixa=d=3.5 p=(113.5,86.0) dir=(-1.00,0.00) hCurb=0.20 hFrente=0.20
+sushi (-63,113.5) frente(-1,0) h=0.20 praça=false rects=glass faixa=d=3.5 p=(-86.0,113.5) dir=(0.00,-1.00) hCurb=0.20 hFrente=0.20
+acai (-113.5,63) frente(0,1) h=0.20 praça=false rects=office faixa=d=3.5 p=(-113.5,86.0) dir=(-1.00,0.00) hCurb=0.20 hFrente=0.20
+pastel (63,-113.5) frente(1,0) h=0.20 praça=false rects=glass faixa=d=3.5 p=(86.0,-113.5) dir=(0.00,1.00) hCurb=0.20 hFrente=0.20
+churrasco (113.5,-63) frente(0,-1) h=0.20 praça=false rects=glass faixa=d=3.5 p=(113.5,-86.0) dir=(1.00,0.00) hCurb=0.20 hFrente=0.20
+FIM

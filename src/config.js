@@ -34,18 +34,35 @@ export const PATHS = {
 
 export const CONFIG = {
   DEBUG: true, 
+
+  // IA aberta (opcional) para as falas dos pedestres (tecla T perto de um NPC).
+  // Usa um modelo local via Ollama (https://ollama.com): `ollama pull llama3.2:3b` e `ollama serve`.
+  // Com enabled: false (padrão) os NPCs usam falas prontas, sem rede.
+  NPC_AI: {
+    enabled: false,
+    endpoint: 'http://localhost:11434/api/generate',
+    model: 'llama3.2:3b',
+    timeoutMs: 8000,
+  },
   
   ACTIVE_MODEL: './assets/models/personagens/garota.glb',
   PLAYER_RADIUS: 0.48,
   PLAYER_HEIGHT: 1.75,
-  PLAYER_SPEED: 90.0,
+  // Velocidades em m/s (antes: 90 e 162 => ~85 m/s andando e ~154 m/s correndo, medido).
+  // Rodada 8: o jogador achou 1,75 / 4,6 lento demais. Agora "andar" é uma caminhada rápida e
+  // "correr" é um sprint de jogo (referência GTA: ~2,5 m/s e ~7 m/s).
+  PLAYER_SPEED: 2.6,       // andar (W)
+  PLAYER_RUN_SPEED: 7.0,   // correr (Shift / A no controle)
+  // Velocidade "natural" de cada animação (m/s com timeScale 1): o passo acompanha o chão, sem patinar.
+  WALK_ANIM_SPEED: 1.45,
+  RUN_ANIM_SPEED: 4.2,
 
-  // AQUI FOI A CORREÇÃO: Apontando para os arquivos que realmente existem na pasta
-  WALK_ANIMATION_URL: './assets/animacoes/locomocao/anim_run.glb',
+  // Caminhada: o clipe de andar (Mixamo, 1,2 s) que já vem em garota_animada.glb.
+  WALK_ANIMATION_URL: './assets/models/personagens/garota_animada.glb',
   
   ANIMATIONS: {
     idle: './assets/animacoes/locomocao/anim_dwarf.glb',
-    walk: './assets/animacoes/locomocao/anim_run.glb',
+    walk: './assets/models/personagens/garota_animada.glb',
     run: './assets/animacoes/locomocao/anim_run.glb',
     jump: './assets/animacoes/locomocao/anim_falling.glb', 
     falling: './assets/animacoes/locomocao/anim_falling.glb',

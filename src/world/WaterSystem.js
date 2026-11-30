@@ -50,6 +50,7 @@ export class WaterSystem {
       causticIntensity: 0.35,
       crestFoamIntensity: 0.4,
       shoreFoamIntensity: 1.4,
+      quality: 'Alta', // 'Alta' | 'Performance' (Performance: sem cáusticas Worley e normais com 1 oitava)
       landSize,
       oceanSize,
       waterLevel: -0.15,
@@ -277,6 +278,7 @@ export class WaterSystem {
       uCausticIntensity: { value: this.params.causticIntensity },
       uCrestFoamIntensity: { value: this.params.crestFoamIntensity },
       uShoreFoamIntensity: { value: this.params.shoreFoamIntensity },
+      uQuality: { value: this.params.quality === 'Performance' ? 0.0 : 1.0 },
     };
 
     const vertexShader = `
@@ -411,6 +413,7 @@ export class WaterSystem {
 
       uniform vec3 uShallowColor, uDeepColor, uFoamColor, uSSSColor;
       uniform float uCausticIntensity, uCrestFoamIntensity, uShoreFoamIntensity;
+      uniform float uQuality;
 
       varying vec3 vWorldPos;
       varying vec3 vNormal;
@@ -486,10 +489,11 @@ export class WaterSystem {
         vec3 N = normalize(vNormal);
 
         float eps = 0.4;
-        float hL = fbm((vWorldPos.xz + vec2(-eps, 0.0)) * 0.15 + uTime * 0.05, 2);
-        float hR = fbm((vWorldPos.xz + vec2( eps, 0.0)) * 0.15 + uTime * 0.05, 2);
-        float hD = fbm((vWorldPos.xz + vec2(0.0, -eps)) * 0.15 + uTime * 0.05, 2);
-        float hU = fbm((vWorldPos.xz + vec2(0.0,  eps)) * 0.15 + uTime * 0.05, 2);
+        int nOct = uQuality > 0.5 ? 2 : 1;
+        float hL = fbm((vWorldPos.xz + vec2(-eps, 0.0)) * 0.15 + uTime * 0.05, nOct);
+        float hR = fbm((vWorldPos.xz + vec2( eps, 0.0)) * 0.15 + uTime * 0.05, nOct);
+        float hD = fbm((vWorldPos.xz + vec2(0.0, -eps)) * 0.15 + uTime * 0.05, nOct);
+        float hU = fbm((vWorldPos.xz + vec2(0.0,  eps)) * 0.15 + uTime * 0.05, nOct);
         vec3 noiseNormal = normalize(vec3(hL - hR, 2.0 * eps, hD - hU));
         N = normalize(mix(N, noiseNormal, 0.35));
 
@@ -501,7 +505,10 @@ export class WaterSystem {
 
         float opticalDepth = clamp(1.0 - exp(-realDepth / 2.2), 0.0, 1.0);
 
-        float causticPattern = worley(vWorldPos.xz * 0.8 + vec2(uTime * 0.15, -uTime * 0.1), uTime);
+        float causticPattern = 1.0; // 1.0 => caustic = 0 (modo Performance pula o Worley 3x3)
+        if (uQuality > 0.5) {
+          causticPattern = worley(vWorldPos.xz * 0.8 + vec2(uTime * 0.15, -uTime * 0.1), uTime);
+        }
         float caustic = smoothstep(0.05, 0.25, causticPattern) - smoothstep(0.25, 0.4, causticPattern);
         caustic *= (1.0 - toDeep) * uCausticIntensity * clamp(uSunIntensity + uMoonIntensity * 0.5, 0.0, 1.5);
         baseWaterColor += vec3(0.4, 0.9, 0.8) * caustic;
@@ -638,6 +645,8 @@ export class WaterSystem {
     fColor.addColor(p, 'sssColor').name('SSS (crista)').onChange((v) => this.uniforms.uSSSColor.value.set(v));
 
     const fSurf = gui.addFolder('✨ Superfície');
+    fSurf.add(p, 'quality', ['Alta', 'Performance']).name('Qualidade gráfica')
+      .onChange((v) => { this.uniforms.uQuality.value = v === 'Performance' ? 0.0 : 1.0; });
     fSurf.add(p, 'causticIntensity', 0, 3, 0.05).name('Cáusticas').onChange((v) => (this.uniforms.uCausticIntensity.value = v));
     fSurf.add(p, 'crestFoamIntensity', 0, 3, 0.05).name('Espuma de crista').onChange((v) => (this.uniforms.uCrestFoamIntensity.value = v));
     fSurf.add(p, 'shoreFoamIntensity', 0, 3, 0.05).name('Arrebentação na praia').onChange((v) => (this.uniforms.uShoreFoamIntensity.value = v));

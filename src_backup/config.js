@@ -1,0 +1,81 @@
+export const PATHS = {
+  characters: {
+    yasmin: './assets/models/personagens/garota.glb',
+    yasminWalk: './assets/models/personagens/garota_animada.glb',
+    gustavo: './assets/models/personagens/gustavo.glb',
+    vestidoBranco: './assets/models/vestuario/garota_vestido_branco.glb',
+    garotaRosa: './assets/models/vestuario/garota_rosa.glb',
+  },
+  vehicles: {
+    motoTwister: './assets/models/veiculos/moto_twister_300.glb',
+  },
+  city: {
+    castle: './assets/models/city/castle.glb',
+    escada: './assets/models/city/escada.glb',
+    trees: './assets/models/city/trees_animated.glb',
+  },
+  creatures: {
+    dragon: './assets/models/creatures/dragon.glb',
+    rabbit: './assets/models/creatures/rabbit.glb',
+    dogGolden: './assets/models/creatures/dog_golden.glb',
+    dogFolder: './assets/models/creatures/',
+    germanShepherdFolder: './assets/models/creatures/RSG_DogsPack_GermanShepherd_FBX/',
+  },
+  audio: {
+    dragonFly: './assets/audio/sfx/dragon-voando.mp3',
+  },
+  fmv: {
+    opening: './assets/fmv/fmv_01_abertura.mp4',
+    plazaAmbush: './assets/fmv/fmv_02_emboscada_praca.mp4',
+    dragonAwakening: './assets/fmv/fmv_03_despertar_dragao.mp4',
+    finale: './assets/fmv/fmv_04_final_capital.mp4',
+  }
+};
+
+export const CONFIG = {
+  DEBUG: true, 
+  
+  ACTIVE_MODEL: './assets/models/personagens/garota.glb',
+  PLAYER_RADIUS: 0.48,
+  PLAYER_HEIGHT: 1.75,
+  PLAYER_SPEED: 90.0,
+
+  // AQUI FOI A CORREÇÃO: Apontando para os arquivos que realmente existem na pasta
+  WALK_ANIMATION_URL: './assets/animacoes/locomocao/anim_run.glb',
+  
+  ANIMATIONS: {
+    idle: './assets/animacoes/locomocao/anim_dwarf.glb',
+    walk: './assets/animacoes/locomocao/anim_run.glb',
+    run: './assets/animacoes/locomocao/anim_run.glb',
+    jump: './assets/animacoes/locomocao/anim_falling.glb', 
+    falling: './assets/animacoes/locomocao/anim_falling.glb',
+    stairs: './assets/animacoes/locomocao/anim_dwarf2.glb',
+  }
+};
+
+
+/* VERSAO ANTIGA FUNCIONAL
+export const CONFIG = {
+  DEBUG: true, 
+  
+  // CORREÇÃO: Apontando para o arquivo real declarado nos PATHS
+  ACTIVE_MODEL: './assets/models/personagens/garota.glb',
+  PLAYER_RADIUS: 0.48,
+  PLAYER_HEIGHT: 1.75,
+  PLAYER_SPEED: 90.0,
+
+  // Sistema de Animações Centralizado
+  WALK_ANIMATION_URL: './assets/animacoes/locomocao/walk.fbx',
+  
+  ANIMATIONS: {
+    idle: './assets/animacoes/locomocao/idle.fbx',
+    walk: './assets/animacoes/locomocao/walk.fbx',
+    run: './assets/animacoes/locomocao/run.fbx',
+    jump: './assets/animacoes/locomocao/jump.fbx',
+    falling: './assets/animacoes/locomocao/falling.fbx',
+    
+    // Animação da escada
+    stairs: './assets/animacoes/locomocao/stairs.fbx',
+  }
+};
+*/

@@ -1,0 +1,6 @@
+carregou: true
+câmera: {"ombro":0.99,"mira":0.99,"fov":48.1}
+ERRO JS: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":50,"scriptId":"73","stackTrace":{"callFrames":[{"functionName":"","scriptId":"73","url":"","lineNumber":0,"columnNumber":50},{"functionName":"","scriptId":"73","url":"","lineNumber":1,"columnNumber":17}]},"exception":{"type":"object","subtype":"error","className":"ReferenceError","description":"ReferenceError: THREE is not defined\n    at <anonymous>:1:51\n    at <anonymous>:2:18","objectId":"4137892338590715322.2.5"}}
+npc: {"vida":68,"estado":"flee","acertos":1,"tiros":3}
+ok 05-mira-ombro-tiro
+fim

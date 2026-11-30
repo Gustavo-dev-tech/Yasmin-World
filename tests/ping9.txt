@@ -1,0 +1,2 @@
+alvos: page:edge://sync-confirmation-dialog/ | page:http://127.0.0.1:5701/index.html
+resposta em 1183 ms: {"result":{"type":"string","value":"{\"t\":702985.5,\"started\":true,\"calls\":1094,\"frame\":132}"}}

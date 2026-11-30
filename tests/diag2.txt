@@ -1,0 +1,10 @@
+carregou: true
+{"calls":{"orbit":0,"weap":0,"active":0},"st":0,"sh":0,"at":0,"aim":0,"ed":false,"fov":60,"drawn":true,"aiming":false,"canAct":true,"started":true,"paused":false,"editing":false,"big":false,"loja":false,"ars":false,"dead":false,"same":true}
+{"calls":{"orbit":0,"weap":0,"active":0},"st":0,"sh":0,"at":0,"aim":0,"ed":false,"fov":60,"drawn":true,"aiming":false,"canAct":true,"started":true,"paused":false,"editing":false,"big":false,"loja":false,"ars":false,"dead":false,"same":true}
+{"calls":{"orbit":0,"weap":0,"active":0},"st":0,"sh":0,"at":0,"aim":0,"ed":false,"fov":60,"drawn":true,"aiming":false,"canAct":true,"started":true,"paused":false,"editing":false,"big":false,"loja":false,"ars":false,"dead":false,"same":true}
+{"calls":{"orbit":0,"weap":0,"active":0},"st":0,"sh":0,"at":0,"aim":0,"ed":false,"fov":60,"drawn":true,"aiming":false,"canAct":true,"started":true,"paused":false,"editing":false,"big":false,"loja":false,"ars":false,"dead":false,"same":true}
+{"calls":{"orbit":0,"weap":0,"active":0},"st":0,"sh":0,"at":0,"aim":0,"ed":false,"fov":60,"drawn":true,"aiming":false,"canAct":true,"started":true,"paused":false,"editing":false,"big":false,"loja":false,"ars":false,"dead":false,"same":true}
+{"calls":{"orbit":1,"weap":1,"active":1},"st":1,"sh":0,"at":1,"aim":0,"ed":false,"fov":60,"drawn":true,"aiming":true,"canAct":true,"started":true,"paused":false,"editing":false,"big":false,"loja":false,"ars":false,"dead":false,"same":true}
+{"calls":{"orbit":1,"weap":1,"active":1},"st":1,"sh":0,"at":1,"aim":0,"ed":false,"fov":60,"drawn":true,"aiming":true,"canAct":true,"started":true,"paused":false,"editing":false,"big":false,"loja":false,"ars":false,"dead":false,"same":true}
+{"calls":{"orbit":1,"weap":1,"active":1},"st":1,"sh":0,"at":1,"aim":0,"ed":false,"fov":60,"drawn":true,"aiming":true,"canAct":true,"started":true,"paused":false,"editing":false,"big":false,"loja":false,"ars":false,"dead":false,"same":true}
+fim

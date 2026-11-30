@@ -1,0 +1,31 @@
+jogo pronto: true
+console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+console.warning: THREE.GLTFLoader: Unknown extension "KHR_materials_pbrSpecularGlossiness".
+console.warning: THREE.FBXLoader: Vertex has more than 4 skinning weights assigned to vertex. Deleting additional weights.
+estado: {"arvoresCidade":209,"npcs":60,"postes":218,"armas":6}
+ok 01-centro-predios-dia
+ok 02-predios-rua-dia
+ok 03-casas-portas-telhados
+ok 04-arvores-animadas-lago
+ok 05-loja-fachada
+ok 06-loja-interior
+ok 07-postes-noite-avenida
+ok 08-postes-noite-bairro
+ok 09-cidade-noite
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01L.scale.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02L.scale.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear01R.scale.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.position.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.quaternion.
+console.warning: THREE.PropertyBinding: No target node found for track: DEF-ear02R.scale.
+ok 10-jogo-npc-arma-radar-gps
+ok 11-mapa-gps
+fps (swiftshader, CPU): 0 FPS · 4232,1 ms
+renderer: {"calls":846,"tris":4616280,"programs":140}
+fim

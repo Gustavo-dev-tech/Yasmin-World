@@ -1,0 +1,4 @@
+carregou: true
+parceiro pronto: true
+carro: Sedã Aurora
+entrar: true

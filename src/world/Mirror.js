@@ -7,8 +7,9 @@ export function createMirror({ width = 2.5, height = 3.5, position, rotationY = 
 
   const mirror = new Reflector(geometry, {
     color: 0x889999,
-    textureWidth: window.innerWidth * window.devicePixelRatio,
-    textureHeight: window.innerHeight * window.devicePixelRatio,
+    // mínimo de 1px: janela 0x0 geraria render target sem anexos (GL_INVALID_FRAMEBUFFER_OPERATION)
+    textureWidth: Math.max(1, Math.floor(window.innerWidth * window.devicePixelRatio)),
+    textureHeight: Math.max(1, Math.floor(window.innerHeight * window.devicePixelRatio)),
   });
 
   const group = new THREE.Group();

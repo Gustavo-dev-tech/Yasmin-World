@@ -1,0 +1,10 @@
+heli ok tipo=heli L=8.8 rotores=2
+1 s parado: rotor=0.32 y=0.00
+5 s subindo: rotor=1.00 y=22.25 vy=9.00 landed=false
+3 s pairando: y=26.04 (variação 3.79)
+4 s para a frente: x=-0.0 z=68.9 vel=111 km/h yaw=-0.00 pitch=-0.30
+virou para a câmera: yaw=-1.57 (alvo -1.57)
+freio no ar: vel=0 km/h
+desceu e pousou em 3.0 s: y=0.00 landed=true vida=622 burnt=false
+exit fase: brake
+FIM

@@ -1,0 +1,2 @@
+[01:19:19] iniciando
+[01:19:19] ERRO servidor: listen EADDRINUSE: address already in use 127.0.0.1:5761

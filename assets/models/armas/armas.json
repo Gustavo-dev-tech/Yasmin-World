@@ -1,0 +1,4 @@
+{
+  "_leia": "Liste aqui os modelos do Blender (tipo: arquivo .glb nesta pasta). Tipos: pistola, revolver, submetralhadora, fuzil, espingarda, sniper, taco, granada. O script tools/blender/exportar_arma.py preenche isto sozinho.",
+  "modelos": {}
+}

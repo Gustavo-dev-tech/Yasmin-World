@@ -3,62 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
-    <title>Feliz Aniversário!</title>
+    <title>Nova Dracônia</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%89%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <!-- MENU PRINCIPAL -->
-    <div id="main-menu" class="menu-overlay">
-        <div class="menu-card">
-            <h1 class="game-title">REINO DE DRAGÕES</h1>
-            <p class="game-subtitle">Uma Aventura Espetacular</p>
-
-            <div class="menu-buttons">
-                <button id="btn-start" class="btn-primary">START GAME</button>
-                <button id="btn-controls" class="btn-secondary">CONTROLES</button>
-                <button id="btn-credits" class="btn-secondary">CRÉDITOS</button>
+    <div id="main-menu" class="nd-menu hidden">
+        <div class="nd-menu-side">
+            <div class="nd-logo">
+                <span class="nd-logo-emblem">🐉</span>
+                <h1>NOVA<br>DRACÔNIA</h1>
+                <p>Império de Cinzas e Fogo</p>
             </div>
+            <nav class="nd-menu-list">
+                <button id="btn-start" class="nd-item" data-hint="Escolha Yasmin ou Gustavo e explore a cidade."><span>JOGAR</span><small>História · Mundo aberto</small></button>
+                <button id="btn-graphics" class="nd-item" data-hint="Leve, Médio, Hard, Ultra ou Automático (pela sua placa de vídeo e pelo FPS)."><span>GRÁFICOS</span><small id="nd-menu-gfx">Automático</small></button>
+                <button id="btn-controls" class="nd-item" data-hint="Teclado, mouse e controle Xbox."><span>CONTROLES</span><small>Teclado · Controle</small></button>
+                <button id="btn-credits" class="nd-item" data-hint="Quem fez Nova Dracônia."><span>CRÉDITOS</span><small>Equipe</small></button>
+            </nav>
+            <div class="nd-menu-hint" id="nd-menu-hint">Escolha Yasmin ou Gustavo e explore a cidade.</div>
+            <div class="nd-menu-foot"><span>↑ ↓ navegar · Enter selecionar</span><span id="nd-menu-gpu"></span></div>
+        </div>
+    </div>
+
+    <div id="modal-graphics" class="nd-modal hidden">
+        <div class="nd-modal-card">
+            <h2>⚙️ Gráficos</h2>
+            <div id="nd-gfx-menu" class="nd-gfx"></div>
+            <button id="btn-close-graphics" class="nd-btn nd-btn-primary">Voltar</button>
         </div>
     </div>
 
     <!-- TELA DE ESCOLHA DE PERSONAGEM (Fora do main-menu para não sumir junto) -->
-    <div id="character-select-menu" class="menu-overlay hidden">
-        <div class="menu-card" style="max-width: 550px;">
-            <h2 class="game-title" style="font-size: 2rem;">Escolha seu Herói</h2>
-            <p class="game-subtitle">Quem irá explorar o Reino de Dragões?</p>
-
-            <div style="display: flex; gap: 20px; justify-content: center; margin-top: 20px;">
-                <!-- Card Yasmin -->
-                <button class="char-card" onclick="window.selectCharacter('yasmin')">
-                    <img src="./assets/photos/yasmin.png" alt="Yasmin" onerror="this.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='">
+    <!-- ESCOLHA DE PERSONAGEM (src/ui/CharacterSelect.js) -->
+    <div id="character-select-menu" class="nd-chars hidden">
+        <div class="cs-head">
+            <div class="cs-kicker">IMPÉRIO DE CINZAS E FOGO</div>
+            <h2>ESCOLHA SEU PERSONAGEM</h2>
+        </div>
+        <div class="cs-cards">
+            <button class="cs-card" data-char="yasmin" onclick="window.selectCharacter('yasmin')">
+                <div class="cs-portrait loading"><img data-char="yasmin" alt=""></div>
+                <div class="cs-info">
                     <h3>YASMIN</h3>
-                </button>
-                
-                <!-- Card Gustavo -->
-                <button class="char-card" onclick="window.selectCharacter('gustavo')">
-                    <img src="./assets/photos/gustavo.png" alt="Gustavo" onerror="this.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='">
+                    <p>Metade da dupla que decide tomar Nova Dracônia do Sindicato da Coroa.</p>
+                    <span class="cs-cta">JOGAR COM YASMIN ⏎</span>
+                </div>
+            </button>
+            <button class="cs-card" data-char="gustavo" onclick="window.selectCharacter('gustavo')">
+                <div class="cs-portrait loading"><img data-char="gustavo" data-fallback="./assets/photos/gustavo.png" alt=""></div>
+                <div class="cs-info">
                     <h3>GUSTAVO</h3>
-                </button>
-            </div>
-            
-            <button id="btn-back-menu" class="btn-secondary" style="margin-top: 25px;" onclick="document.getElementById('character-select-menu').classList.add('hidden'); document.getElementById('main-menu').classList.remove('hidden');">VOLTAR</button>
+                    <p>A outra metade. Juntos, eles enfrentam o General Kael e seus tenentes.</p>
+                    <span class="cs-cta">JOGAR COM GUSTAVO ⏎</span>
+                </div>
+            </button>
+        </div>
+        <div class="cs-foot">
+            <button id="btn-back-menu" class="nd-btn">← VOLTAR</button>
+            <span>← → escolher · Enter confirmar · Esc voltar</span>
         </div>
     </div>
 
     <!-- MENU DE PAUSE -->
-    <div id="pause-menu" class="menu-overlay hidden">
-        <div class="menu-card">
-            <h1 class="game-title">JOGO PAUSADO</h1>
-            <p class="game-subtitle">O Reino está em espera</p>
-
-            <div class="menu-buttons">
-                <button id="btn-resume" class="btn-primary">CONTINUAR</button>
-                <button id="btn-pause-controls" class="btn-secondary">CONTROLES</button>
-                <button id="btn-main-menu" class="btn-secondary">MENU PRINCIPAL</button>
-            </div>
-        </div>
-    </div>
+    <!-- MENU DE PAUSE (montado por src/ui/PauseMenu.js: mapa/GPS, gráficos, controles) -->
+    <div id="pause-menu" class="hidden"></div>
 
     <div id="modal-controls" class="modal hidden">
         <div class="modal-content">
@@ -68,6 +79,28 @@
                 <li><strong>Shift:</strong> Correr</li>
                 <li><strong>Arraste da Tela / Mouse:</strong> Girar a câmera</li>
                 <li><strong>Scroll do Mouse:</strong> Zoom da câmera</li>
+                <li><strong>E:</strong> Pilotar moto / montar no dragão · <strong>C:</strong> chamar dragão</li>
+                <li><strong>E perto de um carro, moto, caminhão ou ônibus:</strong> entrar (com motorista: roubar) · <strong>E dirigindo:</strong> sair (em alta velocidade pula do veículo)</li>
+                <li><strong>Dirigindo (carro e moto):</strong> W/S acelerar, frear e ré · A/D virar · <strong>Espaço:</strong> freio de mão · <strong>H:</strong> buzina · Controle: <strong>RT acelera, LT freia/ré</strong>, analógico esquerdo só vira · carro: A freio de mão, Y buzina · moto: A turbo · X sair</li>
+                <li><strong>Controle — câmera:</strong> analógico direito (para cima olha para cima, também mirando)</li>
+                <li><strong>M:</strong> Mapa e GPS (clique para marcar destino)</li>
+                <li><strong>N</strong> ou botão <strong>📱 Celular</strong>: celular (setas navegam, Enter escolhe, Backspace volta) · Controle: botão View, D-pad, A/B</li>
+                <li><strong>Controle Xbox:</strong> Menu = pausa (LB/RB trocam a aba) · clique do analógico direito = mapa · a pé o D-pad faz ↑ comemorar, ↓ dançar, ← mapa, → conversar · lista completa em docs/CONTROLES.md</li>
+                <li><strong>Parceiro(a):</strong> vai junto no carro, na garupa da moto e do dragão · tem vida própria e atira nos inimigos que atacam vocês · se cair, a ambulância leva para o hospital e ele(a) volta para casa</li>
+                <li><strong>Polícia (tolerância):</strong> bater numa viatura ou ficar parado(a) na frente dela dá aviso · insistir (ou bater com tudo) = 1 estrela, vêm te prender</li>
+                <li><strong>E perto de:</strong> porta de casa (entrar/sair) · portão de garagem · sofá e TV (←/→ muda o canal) · cama (dormir e salvar) · geladeira · guarda-roupa · chuveiro · roda-gigante · seu(sua) parceiro(a)</li>
+                <li><strong>Helicóptero (heliponto da praia):</strong> W/S sobe/desce · Shift para a frente · A/D de lado · mouse vira · Espaço freia no ar · E sai (no ar: salta) · Controle: RT/LT altitude, analógico move</li>
+                <li><strong>Casa de Gustavo e Yasmin (safe house):</strong> nº 27 no bairro oeste (🏠 no mapa). O carro que você deixar na garagem fica salvo · procurado(a), esconda-se lá e a polícia desiste</li>
+                <li><strong>Polícia (🚓 no mapa):</strong> crimes dão estrelas ★ · 1 estrela: vêm prender · 2+: atiram · despiste ficando longe das viaturas · preso(a) ou morto(a) pela polícia: sai da cadeia com 70% do dinheiro e 90% da munição</li>
+                <li><strong>Lojas:</strong> mire no(a) atendente da AURA para assaltar · atire na caixa registradora para pegar o dinheiro · o dono da ARSENAL <strong>não se rende</strong>: saca a espingarda e revida (saia de perto para ele guardar a arma)</li>
+                <li><strong>Comida (🍕🍔🍣🍇🥟🍖 no mapa):</strong> 6 restaurantes, cada um de uma comida · <strong>E no balcão:</strong> comer na hora · <strong>Celular › Delivery:</strong> pague no app e um motoboy sai do restaurante até onde você estiver · <strong>E perto da moto:</strong> pegar o pedido (no carro parado ao lado: entrega pela janela)</li>
+                <li><strong>TAB (segurar):</strong> roda de armas (câmera lenta, preto e branco) · <strong>1–8:</strong> categorias</li>
+                <li><strong>Botão direito:</strong> mirar (câmera no ombro) · <strong>Clique:</strong> atirar · <strong>R/X:</strong> recarregar · <strong>Q:</strong> guardar/sacar</li>
+                <li><strong>F8:</strong> calibrar como o personagem segura e mira cada arma</li>
+                <li><strong>Armas:</strong> loja ARSENAL (avenida oeste) · <strong>Roupas:</strong> AURA (avenida leste)</li>
+                <li><strong>T:</strong> Conversar com um pedestre</li>
+                <li><strong>F3:</strong> Detalhes de desempenho (FPS)</li>
+                <li><strong>F2:</strong> Editor de nível</li>
             </ul>
             <button id="btn-close-controls" class="btn-secondary">Voltar</button>
         </div>
@@ -120,8 +153,8 @@
     <!-- LOJA DE ROUPAS E CAPACETES -->
     <div id="shop-ui" class="hidden">
         <div class="shop-card">
-            <h2 class="shop-title">🏪 Loja do Reino</h2>
-            <p class="shop-subtitle">Use Touch, Mouse ou Setas para escolher.</p>
+            <h2 class="shop-title">AURA</h2>
+            <p class="shop-subtitle">ATELIÊ DE MODA · escolha com o mouse, toque ou setas</p>
             
             <div class="shop-items">
                 <!-- ROUPAS -->
@@ -265,8 +298,32 @@
         };
     </script>
 
+    <!-- Aviso de boot: se os módulos não carregarem (cache antigo, sem internet p/ o CDN, erro de código),
+         mostra o motivo em vez de uma tela preta. -->
+    <script>
+        (function () {
+            var erros = [];
+            window.addEventListener('error', function (e) {
+                if (window.__ndBooted) return;
+                var alvo = e.target && e.target !== window && (e.target.src || e.target.href);
+                erros.push(alvo ? 'Falha ao baixar: ' + alvo : (e.message || 'erro') + (e.filename ? ' (' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno + ')' : ''));
+            }, true);
+            setTimeout(function () {
+                if (window.__ndBooted) return;
+                var d = document.createElement('div');
+                d.id = 'boot-error';
+                d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b0b14;color:#eee;font:15px/1.5 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px';
+                var lista = erros.length ? erros.slice(0, 6).map(function (s) { return '<li><code>' + s.replace(/</g, '&lt;') + '</code></li>'; }).join('') : '<li>Nenhum erro registrado (o carregamento pode estar só lento).</li>';
+                d.innerHTML = '<div style="max-width:720px"><h2 style="color:#f5a623;margin:0 0 8px">O jogo não iniciou</h2>' +
+                    '<p>Tente, nesta ordem:</p><ol><li>Recarregar ignorando o cache: <b>Ctrl+F5</b>.</li>' +
+                    '<li>Usar o servidor sem cache: na pasta do jogo, <code>python servidor.py</code> e abrir <b>http://localhost:8000/</b>.</li>' +
+                    '<li>Conferir a internet: o Three.js vem de cdn.jsdelivr.net.</li></ol>' +
+                    '<p>Detalhes:</p><ul>' + lista + '</ul>' +
+                    '<button onclick="location.reload()" style="margin-top:8px;padding:8px 18px;font-weight:700;cursor:pointer">Recarregar</button></div>';
+                document.body.appendChild(d);
+            }, 15000);
+        })();
+    </script>
     <script type="module" src="src/main.js"></script>
 </body>
 </html>
-
-<div id="actions-panel"></div>

@@ -1,0 +1,14 @@
+{
+  "name": "yasmin-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --import ./register.mjs --test logic.test.mjs",
+    "smoke": "node browser-smoke.mjs 45"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "lil-gui": "^0.19.2",
+    "three": "^0.160.0"
+  }
+}

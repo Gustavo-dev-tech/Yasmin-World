@@ -6,6 +6,8 @@ export class Input {
 
     this.currentMode = null;
     this.joystickZone = document.getElementById('joystick-zone');
+    // celular aberto: as setas (e o D-pad) navegam no celular e não andam (WASD continua andando)
+    this.captureArrows = false;
     
     // NOVO: O Input agora TRAVA no controle exato que o jogador escolher
     this.activePadIndex = null; 
@@ -34,6 +36,7 @@ export class Input {
   _normalizeKey(e) {
     const k = (e.key || '').toLowerCase();
     const c = (e.code || '').toLowerCase();
+    if (this.captureArrows && k.startsWith('arrow')) return null;
     if (k === 'w' || c === 'keyw' || k === 'arrowup' || c === 'arrowup') return 'w';
     if (k === 's' || c === 'keys' || k === 'arrowdown' || c === 'arrowdown') return 's';
     if (k === 'a' || c === 'keya' || k === 'arrowleft' || c === 'arrowleft') return 'a';
@@ -190,26 +193,19 @@ export class Input {
       const ax0 = Math.abs(pad.axes[0]) > 0.2 ? pad.axes[0] : 0; // Analógico Esquerdo X
       const ax1 = Math.abs(pad.axes[1]) > 0.2 ? pad.axes[1] : 0; // Analógico Esquerdo Y
 
-      // Captura movimento das Setas (D-Pad) do Xbox via Bluetooth
-      const dpadUp = pad.buttons[12]?.pressed ? 1 : 0;
-      const dpadDown = pad.buttons[13]?.pressed ? 1 : 0;
-      const dpadLeft = pad.buttons[14]?.pressed ? 1 : 0;
-      const dpadRight = pad.buttons[15]?.pressed ? 1 : 0;
-
-      if (ax0 !== 0 || ax1 !== 0 || dpadUp || dpadDown || dpadLeft || dpadRight || pad.buttons.some(b => b && b.pressed)) {
+      // Rodada 10: o D-pad NÃO anda mais a pé (o analógico esquerdo anda). A pé ele ficou com
+      // atalhos (UIManager.updateGamepad): ↑ comemorar · ↓ dançar · ← mapa · → conversar.
+      if (ax0 !== 0 || ax1 !== 0 || pad.buttons.some(b => b && b.pressed)) {
         this.setMode('gamepad');
       }
 
       forward -= ax1;
-      forward += dpadUp;
-      forward -= dpadDown;
-
       right += ax0;
-      right -= dpadLeft;
-      right += dpadRight;
 
-      // Corrida (Botão A [0], LT/RT [6,7] ou Clicar no analógico [10,11])
-      if (pad.buttons[0]?.pressed || pad.buttons[6]?.pressed || pad.buttons[7]?.pressed || pad.buttons[10]?.pressed) {
+      // Corrida (Botão A [0], LT/RT [6,7] ou clicar o analógico esquerdo [10]).
+      // Com arma sacada, LT = mirar e RT = atirar (não correm). Celular aberto: A é do celular.
+      const triggersRun = !this.weaponMode && (pad.buttons[6]?.pressed || pad.buttons[7]?.pressed);
+      if ((!this.captureArrows && pad.buttons[0]?.pressed) || triggersRun || pad.buttons[10]?.pressed) {
         isRunning = true;
       }
     }
@@ -219,6 +215,43 @@ export class Input {
     if (len > 1.0) { forward /= len; right /= len; }
 
     return { forward, right, isRunning };
+  }
+
+  /**
+   * Comandos de direção (moto e carros).
+   * Controle: RT acelera, LT freia/dá ré (analógicos de pressão), o analógico esquerdo
+   * (e o D-pad ← →) só vira — o eixo Y do analógico NÃO acelera. A ou clicar o analógico = turbo.
+   * Teclado: W acelera, S freia/ré, A/D viram, Shift = turbo. Touch: joystick para cima/baixo.
+   */
+  getDriveInput() {
+    let throttle = 0, brake = 0, steer = 0, boost = !!this.keys.shift;
+    if (this.keys.w) throttle = 1;
+    if (this.keys.s) brake = 1;
+    if (this.keys.a) steer -= 1;
+    if (this.keys.d) steer += 1;
+
+    if (this.joystick.y < -0.05) throttle = Math.max(throttle, -this.joystick.y);
+    if (this.joystick.y > 0.05) brake = Math.max(brake, this.joystick.y);
+    if (this.joystick.x !== 0) steer = this.joystick.x;
+
+    const pad = this.getGamepad();
+    if (pad && pad.buttons) {
+      const val = (i) => {
+        const b = pad.buttons[i];
+        if (!b) return 0;
+        return typeof b.value === 'number' && b.value > 0 ? b.value : (b.pressed ? 1 : 0);
+      };
+      const rt = val(7), lt = val(6);
+      const ax0 = Math.abs(pad.axes[0] || 0) > 0.2 ? pad.axes[0] : 0;
+      const dp = (i) => (!this.captureArrows && pad.buttons[i] && pad.buttons[i].pressed ? 1 : 0);
+      if (rt > 0.05 || lt > 0.05 || ax0 !== 0) this.setMode('gamepad');
+      if (rt > 0.05) throttle = Math.max(throttle, rt);
+      if (lt > 0.05) brake = Math.max(brake, lt);
+      steer += ax0 + dp(15) - dp(14);
+      if ((pad.buttons[0] && pad.buttons[0].pressed) || (pad.buttons[10] && pad.buttons[10].pressed)) boost = true;
+    }
+    const c01 = (x) => Math.max(0, Math.min(1, x));
+    return { throttle: c01(throttle), brake: c01(brake), steer: Math.max(-1, Math.min(1, steer)), boost };
   }
 
   getGamepadState() {
@@ -235,7 +268,17 @@ export class Input {
       btnB: this._isButtonPressed(pad, 1),
       btnX: this._isButtonPressed(pad, 2),
       btnY: this._isButtonPressed(pad, 3),
-      btnStart: this._isButtonPressed(pad, 9)
+      btnLB: this._isButtonPressed(pad, 4),
+      btnRB: this._isButtonPressed(pad, 5),
+      btnStart: this._isButtonPressed(pad, 9),
+      btnRS: this._isButtonPressed(pad, 11),
+      dUp: this._isButtonPressed(pad, 12),
+      dDown: this._isButtonPressed(pad, 13),
+      dLeft: this._isButtonPressed(pad, 14),
+      dRight: this._isButtonPressed(pad, 15),
+      yHeld: !!(pad.buttons[3] && pad.buttons[3].pressed),
+      stickY: Math.abs(pad.axes[1] || 0) > 0.5 ? pad.axes[1] : 0,
+      stickX: Math.abs(pad.axes[0] || 0) > 0.5 ? pad.axes[0] : 0,
     };
 
     // Armazena o clique atual para não disparar ações repetidas

@@ -1,0 +1,11 @@
+fps 60: andar (90) = 84.7 m/s · correr (162) = 154.0 m/s
+fps 30: andar (90) = 82.2 m/s · correr (162) = 150.2 m/s
+fps 9: andar (90) = 71.1 m/s · correr (162) = 133.4 m/s
+assets/models/personagens/garota_animada.glb: Armature.001|mixamo.com|Layer0 (1.20 s, 195 canais) | mixamo.com (1.20 s, 195 canais) | mixamo.com.001 (1.20 s, 195 canais)
+assets/animacoes/locomocao/anim_run.glb: mixamo.com (0.63 s, 195 canais)
+assets/animacoes/locomocao/anim_dwarf.glb: mixamo.com (4.47 s, 195 canais)
+assets/animacoes/locomocao/anim_dwarf2.glb: mixamo.com (0.63 s, 195 canais) | mixamo.com.001 (4.47 s, 195 canais) | mixamo.com.002 (8.27 s, 195 canais) | mixamo.com.003 (8.27 s, 195 canais) | mixamo.com.004 (8.27 s, 195 canais) | mixamo.com.005 (4.47 s, 195 canais) | mixamo.com.006 (4.47 s, 195 canais)
+assets/animacoes/locomocao/anim_dwarf4.glb: mixamo.com (0.63 s, 195 canais) | mixamo.com.001 (4.47 s, 195 canais) | mixamo.com.002 (8.27 s, 195 canais) | mixamo.com.003 (8.27 s, 195 canais) | mixamo.com.004 (8.27 s, 195 canais) | mixamo.com.005 (4.47 s, 195 canais) | mixamo.com.006 (4.47 s, 195 canais) | mixamo.com.007 (6.60 s, 195 canais) | mixamo.com.008 (8.57 s, 195 canais) | mixamo.com.009 (4.47 s, 195 canais)
+assets/models/personagens/garota.glb: avaturn_animation (8.08 s, 59 canais)
+assets/models/personagens/gustavo.glb: (sem animações)
+ossos garota: Head, Neck, LeftHandIndex3, LeftHandIndex2, LeftHandIndex1, LeftHandMiddle3, LeftHandMiddle2, LeftHandMiddle1, LeftHandPinky3, LeftHandPinky2, LeftHandPinky1, LeftHandRing3, LeftHandRing2, LeftHandRing1, LeftHandThumb3, LeftHandThumb2, LeftHandThumb1, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHandIndex3, RightHandIndex2, RightHandIndex1, RightHandMiddle3, RightHandMiddle2, RightHandMiddle1, RightHandPinky3, RightHandPinky2, RightHandPinky1, RightHandRing3, RightHandRing2, RightHandRing1, RightHandThumb3, RightHandThumb2, RightHandThumb1, RightHand, RightForeArm, RightArm, RightShoulder, Spine2, Spine1, Spine, Hips, Head_Mesh, Armature

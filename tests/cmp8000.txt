@@ -1,0 +1,3 @@
+arquivos: 82 · diferentes: 0
+cabeçalhos main.js: content-length=50636; content-type=text/javascript; date=Sun, 29 Nov 2026 23:45:42 GMT; last-modified=Sun, 29 Nov 2026 21:36:54 GMT; server=SimpleHTTP/0.6 Python/3.13.17
+raiz /: 200 <!DOCTYPE html> <html lang="pt-BR"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-wi

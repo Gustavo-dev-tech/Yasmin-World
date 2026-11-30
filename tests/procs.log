@@ -1,0 +1,80 @@
+
+
+Name      : msedge
+Id        : 7120
+StartTime : 27/11/2026 16:18:06
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --no-sandbox --disable-gpu-sandbox --use-angle=swiftshader --enable-unsa
+
+Name      : msedge
+Id        : 7536
+StartTime : 27/11/2026 14:28:47
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=pt-BR --service-s
+
+Name      : msedge
+Id        : 11176
+StartTime : 27/11/2026 16:18:06
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=gpu-process --gpu-recent-crash-count=0 --disable-gpu-sandbox --no-sandbox --head
+
+Name      : msedge
+Id        : 16492
+StartTime : 27/11/2026 16:18:07
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=renderer --noerrdialogs --user-data-dir="C:\Users\GUSTAV~1.TEI\AppData\Local\Tem
+
+Name      : msedge
+Id        : 19344
+StartTime : 27/11/2026 16:18:08
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=utility --utility-sub-type=audio.mojom.AudioService --lang=pt-BR --service-sandb
+
+Name      : msedge
+Id        : 27112
+StartTime : 27/11/2026 16:18:06
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=crashpad-handler --user-data-dir=C:\Users\GUSTAV~1.TEI\AppData\Local\Temp\yasmin
+
+Name      : msedge
+Id        : 28484
+StartTime : 27/11/2026 14:28:46
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=crashpad-handler "--user-data-dir=C:\Users\gustavo.teixeira\AppData\Local\Micros
+
+Name      : msedge
+Id        : 28896
+StartTime : 27/11/2026 16:18:27
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=utility --utility-sub-type=entity_extraction_service.mojom.Extractor --lang=pt-B
+
+Name      : msedge
+Id        : 32324
+StartTime : 27/11/2026 16:18:07
+Cmd       : 
+
+Name      : msedge
+Id        : 33616
+StartTime : 27/11/2026 14:28:48
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=utility --utility-sub-type=storage.mojom.StorageService --lang=pt-BR --service-s
+
+Name      : msedge
+Id        : 48608
+StartTime : 27/11/2026 14:28:47
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=gpu-process --gpu-recent-crash-count=0 --gpu-preferences=WAAAAAAAAABgAACBAAAAAAA
+
+Name      : msedge
+Id        : 49060
+StartTime : 
+Cmd       : 
+
+Name      : msedge
+Id        : 53024
+StartTime : 
+Cmd       : 
+
+Name      : msedge
+Id        : 55600
+StartTime : 27/11/2026 14:28:46
+Cmd       : "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --no-startup-window /prefetch:5
+
+Name      : node
+Id        : 55444
+StartTime : 
+Cmd       : 
+
+
+
+

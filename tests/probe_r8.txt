@@ -1,0 +1,32 @@
+h0 1.200
+0 y 2.072 vy -0.16 h 1.197 on false falls 0
+3 y 2.049 vy -0.62 h 1.174 on false falls 0
+6 y 2.004 vy -1.02 h 1.129 on false falls 0
+9 y 1.941 vy -1.39 h 1.066 on false falls 0
+12 y 1.861 vy -1.71 h 0.986 on false falls 0
+15 y 1.765 vy -1.99 h 0.890 on false falls 0
+18 y 1.657 vy -2.25 h 0.782 on false falls 0
+21 y 1.537 vy -2.48 h 0.662 on false falls 0
+24 y 1.406 vy -2.68 h 0.531 on false falls 0
+27 y 1.266 vy -2.86 h 0.391 on false falls 0
+30 y 1.117 vy -3.02 h 0.242 on false falls 0
+33 y 0.961 vy -3.17 h 0.086 on false falls 0
+36 y 0.855 vy 0.11 h 0.000 on false falls 0
+39 y 0.869 vy 0.18 h 0.000 on false falls 0
+42 y 0.873 vy 0.05 h 0.000 on false falls 0
+45 y 0.874 vy 0.02 h 0.000 on false falls 0
+48 y 0.874 vy 0.00 h 0.000 on false falls 0
+51 y 0.875 vy 0.00 h 0.000 on false falls 0
+54 y 0.875 vy 0.00 h 0.000 on false falls 0
+57 y 0.875 vy 0.00 h 0.000 on false falls 0
+60 y 0.875 vy 0.00 h 0.000 on false falls 0
+63 y 0.875 vy 0.00 h 0.000 on false falls 0
+66 y 0.875 vy 0.00 h 0.000 on false falls 0
+69 y 0.875 vy 0.00 h 0.000 on false falls 0
+72 y 0.875 vy 0.00 h 0.000 on false falls 0
+75 y 0.875 vy 0.00 h 0.000 on false falls 0
+78 y 0.875 vy 0.00 h 0.000 on false falls 0
+81 y 0.875 vy 0.00 h 0.000 on false falls 0
+84 y 0.875 vy 0.00 h 0.000 on false falls 0
+87 y 0.875 vy 0.00 h 0.000 on false falls 0
+FIM

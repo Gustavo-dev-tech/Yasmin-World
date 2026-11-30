@@ -1,0 +1,12 @@
+iniciando
+navegando
+carregou: true
+veículos: {"ativos":14,"transito":8,"estacionados":6,"estado":"foot","fase":null,"malhas":41,"stats":{"spawned":15,"despawned":1,"jacked":0,"crashes":0,"explosions":0,"runOver":0},"obst":808}
+ok 01-transito-rua
+carro para entrar: sedan Sedã Aurora
+entrar: true
+porta: {"atual":false,"fase":null,"doorL":0,"iDoor":[0,0],"atributos":["instanceMatrix","instanceColor","position","normal","aDoor","iDoor"],"jogador":[94.31,30.79],"carro":[91.8,30,0]}
+ok 02-porta-aberta
+ok 03-entrando
+depois de entrar: {"ativos":14,"transito":8,"estacionados":6,"estado":"foot","fase":null,"malhas":41,"stats":{"spawned":18,"despawned":4,"jacked":0,"crashes":0,"explosions":0,"runOver":0},"obst":808}
+ok 04-sentado-pela-janela

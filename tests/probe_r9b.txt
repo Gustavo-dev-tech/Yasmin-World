@@ -1,0 +1,96 @@
+   toast: 🍕 Pedido feito: Pizza de calabresa (Pizzaria do Dragão) · pago $23
+== pizza -> (3.5,190) ok=true
+  t=0.0 preparando v=-
+   ... t=10 preparando d=-1 v=()
+   toast: 🛵 Biel saiu do Pizzaria do Dragão com o seu pedido · acompanhe no mapa
+  t=10.0 saindo v=moto (77,107) ai=false sc=true
+  t=14.0 rota v=moto (86,120) ai=true sc=false
+   ... t=20 rota d=86 v=(86,165 sp=0.0)
+  t=27.1 chegando v=moto (29,174) ai=false sc=true
+   ... t=30 chegando d=7 v=(7,184 sp=5.9)
+   toast: 🛵 Biel chegou com Pizza de calabresa! Vá até a moto e aperte E
+  t=31.0 esperando v=moto (4,188) ai=false sc=true
+  chegou em 31.0 s · dist=2.31 · interações=🍕 Pegar o pedido com Biel
+   toast: 🍕 Pedido entregue por Biel: Pizza de calabresa · vida +45. Bom apetite!
+  entregue=true cura=45 reposições=0
+   toast: 🍔 Pedido feito: X-Bacon artesanal (Burger Brasa) · pago $27
+== burger -> (140,30) ok=true
+  t=0.0 preparando v=-
+   toast: 🛵 Rafa saiu do Burger Brasa com o seu pedido · acompanhe no mapa
+  t=8.0 saindo v=moto (120,77) ai=false sc=true
+   ... t=10 saindo d=59 v=(117,84 sp=4.8)
+  t=12.0 rota v=moto (107,86) ai=true sc=false
+   ... t=20 rota d=52 v=(90,45 sp=12.1)
+  t=29.0 chegando v=moto (123,5) ai=false sc=true
+   ... t=30 chegando d=23 v=(134,8 sp=8.8)
+  t=33.9 esperando v=moto (139,9) ai=false sc=true
+  chegou em 33.9 s · dist=20.70 · interações=
+   toast: 🍔 Pedido entregue por Rafa: X-Bacon artesanal · vida +50. Bom apetite!
+  entregue=true cura=50 reposições=0
+   toast: 🍣 Pedido feito: Combinado de sushi (16 peças) (Sushi Sakura) · pago $40
+== sushi -> (-40,60) ok=true
+  t=0.0 preparando v=-
+   ... t=10 preparando d=-1 v=()
+   toast: 🛵 Jonas saiu do Sushi Sakura com o seu pedido · acompanhe no mapa
+  t=12.0 saindo v=moto (-77,120) ai=false sc=true
+  t=16.0 rota v=moto (-86,107) ai=true sc=false
+   ... t=20 rota d=56 v=(-85,94 sp=6.0)
+   ... t=30 rota d=44 v=(-8,90 sp=7.0)
+   ... t=40 rota d=80 v=(32,27 sp=8.8)
+   ... t=50 rota d=112 v=(8,-41 sp=8.8)
+   ... t=60 rota d=47 v=(-40,13 sp=8.6)
+   ... t=70 rota d=39 v=(-5,76 sp=1.5)
+  t=74.4 chegando v=moto (-26,86) ai=false sc=true
+   toast: 🛵 Jonas chegou com Combinado de sushi (16 peças)! Vá até a moto e aperte E
+  t=78.9 esperando v=moto (-41,62) ai=false sc=true
+  chegou em 78.9 s · dist=2.32 · interações=🍣 Pegar o pedido com Jonas
+   toast: 🍣 Pedido entregue por Jonas: Combinado de sushi (16 peças) · vida +60. Bom apetite!
+  entregue=true cura=60 reposições=0
+   toast: 🍇 Pedido feito: Açaí 500 ml com granola e banana (Açaí da Orla) · pago $21
+== acai -> (-150,100) ok=true
+  t=0.0 preparando v=-
+   toast: 🛵 Téo saiu do Açaí da Orla com o seu pedido · acompanhe no mapa
+  t=6.0 saindo v=moto (-107,77) ai=false sc=true
+   ... t=10 saindo d=35 v=(-118,86 sp=2.7)
+  t=10.0 rota v=moto (-120,86) ai=true sc=false
+  t=10.7 chegando v=moto (-124,86) ai=false sc=true
+   toast: 🛵 Téo chegou com Açaí 500 ml com granola e banana! Vá até a moto e aperte E
+  t=15.7 esperando v=moto (-148,95) ai=false sc=true
+  chegou em 15.7 s · dist=4.96 · interações=
+   toast: 🍇 Pedido entregue por Téo: Açaí 500 ml com granola e banana · vida +35. Bom apetite!
+  entregue=true cura=35 reposições=0
+   toast: 🥟 Pedido feito: Pastel de carne + caldo de cana (Pastelaria Feira Livre) · pago $17
+== pastel -> (30,-60) ok=true
+  t=0.0 preparando v=-
+   toast: 🛵 Téo saiu do Pastelaria Feira Livre com o seu pedido · acompanhe no mapa
+  t=6.0 saindo v=moto (77,-120) ai=false sc=true
+   ... t=10 saindo d=75 v=(86,-109 sp=2.7)
+  t=10.0 rota v=moto (86,-107) ai=true sc=false
+   ... t=20 rota d=31 v=(24,-90 sp=8.3)
+   ... t=30 rota d=38 v=(-6,-46 sp=7.7)
+   ... t=40 rota d=105 v=(-36,22 sp=8.8)
+   ... t=50 rota d=81 v=(37,21 sp=8.8)
+  t=56.3 chegando v=moto (29,-30) ai=false sc=true
+   ... t=60 chegando d=5 v=(26,-57 sp=5.8)
+   toast: 🛵 Téo chegou com Pastel de carne + caldo de cana! Vá até a moto e aperte E
+  t=60.6 esperando v=moto (28,-59) ai=false sc=true
+  chegou em 60.6 s · dist=2.31 · interações=🥟 Pegar o pedido com Téo
+   toast: 🥟 Pedido entregue por Téo: Pastel de carne + caldo de cana · vida +30. Bom apetite!
+  entregue=true cura=30 reposições=0
+   toast: 🍖 Pedido feito: Espeto misto com farofa (Churrascaria Fogo Gaúcho) · pago $45
+== churrasco -> (200,-120) ok=true
+  t=0.0 preparando v=-
+   ... t=10 preparando d=-1 v=()
+   toast: 🛵 Jonas saiu do Churrascaria Fogo Gaúcho com o seu pedido · acompanhe no mapa
+  t=14.0 saindo v=moto (107,-77) ai=false sc=true
+  t=18.0 rota v=moto (120,-86) ai=true sc=false
+   ... t=20 rota d=70 v=(139,-86 sp=12.1)
+  t=27.7 chegando v=moto (179,-99) ai=false sc=true
+   ... t=30 chegando d=13 v=(187,-117 sp=8.8)
+   toast: 🛵 Jonas chegou com Espeto misto com farofa! Vá até a moto e aperte E
+  t=31.9 esperando v=moto (198,-120) ai=false sc=true
+  chegou em 31.9 s · dist=2.28 · interações=🍖 Pegar o pedido com Jonas
+   toast: 🍖 Pedido entregue por Jonas: Espeto misto com farofa · vida +75. Bom apetite!
+  entregue=true cura=75 reposições=0
+stats {"orders":6,"delivered":6,"cancelled":0,"counter":0,"repositions":0,"refunds":0} dinheiro 4827
+FIM

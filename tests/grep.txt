@@ -1,0 +1,9 @@
+﻿40: [THREE.BufferGeometry.prototype, 'BufferGeometry.dispose'],
+41: [THREE.Material.prototype, 'Material.dispose'],
+42: [THREE.Texture.prototype, 'Texture.dispose'],
+141: assert.equal(forbidden.length, 0, 'sem dispose/remove: ' + forbidden.join(','));
+179: // P1.3 Escala de altura opcional (scaleY) + clone/split/undo sem dispose
+202: test('clonar, separar e desfazer split sem dispose/remove', () => {
+214: assert.equal(forbidden.length, before, 'zero dispose/remove: ' + forbidden.slice(before).join(','));
+400: assert.equal(forbidden.length, before, 'setWorldSize sem dispose');
+2702: test('nenhum dispose/remove disparado em todo o teste', () => {
